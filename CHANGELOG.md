@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- CI's slow planning jobs (`nightly-*` in `pypi.yml`) run monthly, on the 1st, instead of
+  every night; run them on demand with `gh workflow run pypi.yml --ref <branch>`. The BT
+  session check now runs even when the drawer check before it fails.
 - Path optimization (#233): each planned edge runs its optimizer chain once. HPP's
   `computePath` already ends with `optimizePath`, and the backend ran the chain again on
   the result: a second pass per edge, and a "keep it only if shorter" check that compared
@@ -45,6 +48,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The drawer example opens the drawer on CI (#161). HPP sometimes sampled a handle grasp
+  with the arm pinned at a joint limit, from which the 15 cm slide has no IK; CI drew one
+  every night. `DrawerRun.grasp()` now samples again until the slide is reachable.
+- The screw cell's grasp/release check retries the part grasp. Its seed doesn't make it
+  deterministic (the planner stops on wall-clock budgets), and about one run in five
+  could not generate that grasp's target.
 - Planning helpers that did nothing (#229). `SceneBuilder.move_obstacle` moves a loaded
   environment (it logged a warning and returned): collision checking sees the new pose at
   once, on configurations and on the paths of a graph already built; contact surfaces do not

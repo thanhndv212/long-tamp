@@ -4,8 +4,10 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  # The slow planning jobs below are a monthly check (1st of the month);
+  # run them on demand with `gh workflow run pypi.yml --ref <branch>`.
   schedule:
-    - cron: "23 2 * * *"
+    - cron: "23 2 1 * *"
 
 permissions:
   contents: read
@@ -64,6 +66,7 @@ jobs:
           --timeout=540 --timeout-method=thread
       # The session the BehaviorTree.CPP host calls, on the same cell (#58).
       - name: BT session path on the screw-assembly cell
+        if: ${{ !cancelled() }}
         run: >-
           timeout --kill-after=30s 10m python -m pytest
           tests/test_screw_bt_session.py -m slow_planning

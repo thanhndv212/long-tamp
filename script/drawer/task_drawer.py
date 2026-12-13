@@ -124,8 +124,31 @@ class DrawerRun:
             "verbose": False,
         }
 
-    def grasp(self, q: list[float]) -> dict[str, Any]:
-        return self.sequence.grasp(GRIPPER, HANDLE, q, **self._kwargs())
+    def grasp(
+        self, q: list[float], slide_to: float | None = None, attempts: int = 5
+    ) -> dict[str, Any]:
+        """Grasp the handle; with ``slide_to``, in a posture the arm can slide
+        the drawer to that opening from.
+
+        The grasp configuration is sampled, so it can land on an IK branch
+        pinned at a joint limit (joint 6 at 3.75, or joint 3 at +-2.9), from
+        which no posture 15 cm along the slide is reachable: ``slid`` fails
+        however the slide is planned. Nothing has moved yet, so undo the
+        planner's record of that grasp and draw again."""
+        result: dict[str, Any] = {"success": False, "message": "no attempt"}
+        for _ in range(attempts):
+            result = self.sequence.grasp(GRIPPER, HANDLE, q, **self._kwargs())
+            if not result["success"] or slide_to is None:
+                return result
+            if self.slid(list(result["final_config"]), slide_to) is not None:
+                return result
+            # Else grasp() would answer "already holds" without planning.
+            self.sequence.grasp_tracker.update_grasp(GRIPPER, None)
+            self.sequence.phase_results.pop()
+        return {
+            "success": False,
+            "message": f"no grasp in {attempts} slides to opening {slide_to}",
+        }
 
     def slide(self, q: list[float], opening: float) -> dict[str, Any]:
         target = self.slid(q, opening)
@@ -143,10 +166,10 @@ class DrawerRun:
         drawer's opening where it ended (``steps``)."""
         q, steps = list(self.q0), []
         for name, step in (
-            ("grasp", self.grasp),
+            ("grasp", lambda q: self.grasp(q, slide_to=opening)),
             ("open", lambda q: self.slide(q, opening)),
             ("release", self.release),
-            ("grasp", self.grasp),
+            ("grasp", lambda q: self.grasp(q, slide_to=0.0)),
             ("close", lambda q: self.slide(q, 0.0)),
             ("release", self.release),
         ):

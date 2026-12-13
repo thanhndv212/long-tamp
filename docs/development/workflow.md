@@ -67,7 +67,8 @@ one, per PR. A milestone is delivered by several PRs, not one.
 - Tests come with the code, in the same PR. New behaviour gets a test that fails
   without it; a bug fix gets a regression test.
 - Tests that need HPP but not a full planning run go in the normal suite. Real-scene
-  planning checks are marked `@pytest.mark.slow_planning` (run nightly).
+  planning checks are marked `@pytest.mark.slow_planning` (run monthly, or on demand
+  with `gh workflow run pypi.yml --ref <branch>`).
 - Commits follow Conventional Commits (`type(scope): description`); the body says why.
 - Keep `task_planning/` free of mission-specific code: missions live in `script/`.
 
