@@ -4,8 +4,10 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  # The slow planning jobs below are a monthly check (1st of the month);
+  # run them on demand with `gh workflow run pypi.yml --ref <branch>`.
   schedule:
-    - cron: "23 2 * * *"
+    - cron: "23 2 1 * *"
 
 permissions:
   contents: read
