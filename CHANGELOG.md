@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-13
+
+Fixes and hardening after 0.9.0; no new features. Missions plan faster: the 4-part screw
+assembly's median went from 862 s to 678 s (V3, 10 seeds, source-built), with one
+optimizer pass per edge instead of two.
+
+**Two defaults change, for security.** The Viser scene listens on `127.0.0.1`, not
+`0.0.0.0`: a container on a bridge network needs `LONG_TAMP_VIEWER_HOST=0.0.0.0`. The
+live viewer accepts only JSON `POST`s from its own page: a script posting to
+`/api/control` or `/api/chat` must send `Content-Type: application/json`.
+
 ### Changed
 
 - CI's slow planning jobs (`nightly-*` in `pypi.yml`) run monthly, on the 1st, instead of
@@ -1361,7 +1372,8 @@ First public release, on PyPI as `long-tamp`.
   in ~18s as the *second* phase of a multi-grasp sequence but failed 6/6 draws when built as
   the *only* phase of a single-gripper session. Not root-caused.
 
-[Unreleased]: https://github.com/thanhndv212/long-tamp/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/thanhndv212/long-tamp/compare/v0.9.1...HEAD
+[0.9.1]: https://github.com/thanhndv212/long-tamp/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/thanhndv212/long-tamp/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/thanhndv212/long-tamp/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/thanhndv212/long-tamp/compare/v0.6.0...v0.7.0
