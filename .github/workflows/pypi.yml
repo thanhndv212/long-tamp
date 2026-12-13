@@ -66,6 +66,7 @@ jobs:
           --timeout=540 --timeout-method=thread
       # The session the BehaviorTree.CPP host calls, on the same cell (#58).
       - name: BT session path on the screw-assembly cell
+        if: ${{ !cancelled() }}
         run: >-
           timeout --kill-after=30s 10m python -m pytest
           tests/test_screw_bt_session.py -m slow_planning
