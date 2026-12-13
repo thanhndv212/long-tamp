@@ -273,6 +273,7 @@ Run missions on a robot driven from another host (a container and a USB-attached
 ## M8 — Mission runtime as a library (0.9.0)
 
 **Released as 0.9.0 on 2026-11-10** (with M7's library work and the RoboCerebra Ideal results of M11 so far).
+Patch 0.9.1 on 2026-12-13: fixes, security hardening and a single optimizer pass, no milestone work.
 
 [Milestone 8](https://github.com/thanhndv212/long-tamp/milestone/8)
 
