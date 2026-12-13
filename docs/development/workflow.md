@@ -67,7 +67,8 @@ one, per PR. A milestone is delivered by several PRs, not one.
 - Tests come with the code, in the same PR. New behaviour gets a test that fails
   without it; a bug fix gets a regression test.
 - Tests that need HPP but not a full planning run go in the normal suite. Real-scene
-  planning checks are marked `@pytest.mark.slow_planning` (run nightly).
+  planning checks are marked `@pytest.mark.slow_planning` (run monthly, or on demand
+  with `gh workflow run pypi.yml --ref <branch>`).
 - Commits follow Conventional Commits (`type(scope): description`); the body says why.
 - Keep `task_planning/` free of mission-specific code: missions live in `script/`.
 
@@ -97,7 +98,7 @@ Open the PR **against `dev`** with the template (`Closes #<issue>`). The merge c
 drive-to-green procedure are in `.claude/skills/dev-maintain-release-workflow/SKILL.md`
 and apply to everyone:
 
-- every required check green on the current head (`lint`, `lint-style` advisory,
+- every required check green on the current head (`lint`, `types`,
   `test-standalone`, `test-hpp`, `distribution`, `docs`, `changelog`);
 - no conflict with `dev`, every review thread answered, no "changes requested";
 - the validation evidence the issue asked for is in the PR;
@@ -120,8 +121,8 @@ Never skip, disable or quarantine a test to get green.
 Each completed milestone is a minor release (`0.x.0`). Patch releases (`0.x.y`) carry
 fixes only. In order:
 
-1. On `dev` (through a PR): bump the version (`pyproject.toml`, `version.py`,
-   `__init__.py`, `package.xml`) and move `CHANGELOG` `[Unreleased]` into a dated section.
+1. On `dev` (through a PR): bump the version (`src/long_tamp/version.py`, and
+   `package.xml` for ROS; a test fails if they differ) and move `CHANGELOG` `[Unreleased]` into a dated section.
 2. Release PR `dev → main`, with the milestone's V3 (and V4) result files linked; merge it
    with a **merge commit**.
 3. Tag `vX.Y.Z` on `main`. That runs `release.yml`; approve the `pypi` deployment.

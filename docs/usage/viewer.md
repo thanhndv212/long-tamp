@@ -241,6 +241,16 @@ handler)`. The server binds to `127.0.0.1` by default because the control and ch
 robot. Pass `host="0.0.0.0"` only on a network you trust: the server has no
 authentication.
 
+A `POST` must carry `Content-Type: application/json`, and a browser's `Origin` header must
+name the viewer itself. A web page from another site therefore cannot post to the viewer
+behind the operator's back. Bound to `127.0.0.1`, the server also answers only to
+`localhost`, `127.0.0.1` or `[::1]` in the `Host` header. From a script:
+
+```bash
+curl -X POST -H 'Content-Type: application/json' \
+     -d '{"action": "pause"}' http://localhost:8090/api/control
+```
+
 ## The 3D scene in its own process
 
 HPP planning holds Python's interpreter lock for seconds at a time. A Viser server in the
@@ -257,6 +267,14 @@ scene.show(q)                 # now
 scene.play(frames, dt=1/30)   # queued, played at its pace; returns at once
 scene.client.frame(t, q)      # a stream stamped with (simulated) time
 ```
+
+The scene listens on this machine only (`127.0.0.1`), in its own process or in the
+mission's: Viser has no authentication, and anyone who reaches the port sees the cell and
+can move the camera and the GUI controls. To show it elsewhere, pass `host=` to
+`SceneProcess` or `MissionViewer` (`--host` for `replay.py`), or set
+`LONG_TAMP_VIEWER_HOST` for a whole run; the argument wins over the variable. A container
+on host networking needs neither: its `localhost` is the host's. On a bridge network,
+publish the port and set `LONG_TAMP_VIEWER_HOST=0.0.0.0`.
 
 - **`MissionViewer(separate_process=True)`** sends each planned path as frames, with the
   gripper closing and opening, and doesn't wait for them to play. This is the screw

@@ -8,6 +8,12 @@ ur10_left grasps part 1 on the staging row, a conflicting grasp is refused
 without planning, then both release where they grasped (nothing has moved,
 so each release goes back the way its grasp came).
 
+The seed does not make it deterministic: the planner stops on wall-clock
+budgets, so how many random draws an attempt takes depends on the runner's
+speed. About one run in five, ur10_left's grasp of part 1 cannot generate
+its grasp target (residual 1e-3); a failed grasp() leaves the planner as it
+was, so the test grasps again before failing.
+
 Needs the PyHPP backend; skips otherwise. Uses the scene on disk (any part
 count >= 1; ``build_scene.py`` regenerates it).
 """
@@ -25,6 +31,7 @@ except ImportError:
 SCREW_DIR = Path(__file__).resolve().parents[1] / "script" / "screw_assembly"
 LEFT, RIGHT = "ur10_left/gripper", "ur10_right/gripper"
 DRIVER, PART = "driver/h_grip", "part1/h_grasp"
+GRASP_ATTEMPTS = 3
 
 
 @pytest.mark.skipif(not HAS_PYHPP, reason="PyHPP backend not available")
@@ -40,7 +47,10 @@ def test_grasp_release_lifecycle_on_the_screw_cell(tmp_path):
 
     r1 = planner.grasp(RIGHT, DRIVER, task.q_init)
     assert r1["success"], f"driver grasp failed: {r1['message']}"
-    r2 = planner.grasp(LEFT, PART, r1["final_config"])
+    for _ in range(GRASP_ATTEMPTS):
+        r2 = planner.grasp(LEFT, PART, r1["final_config"])
+        if r2["success"]:
+            break
     assert r2["success"], f"part grasp failed: {r2['message']}"
     assert tracker.current_grasps[RIGHT] == DRIVER
     assert tracker.current_grasps[LEFT] == PART

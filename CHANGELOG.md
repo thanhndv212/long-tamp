@@ -8,6 +8,96 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-13
+
+Fixes and hardening after 0.9.0; no new features. Missions plan faster: the 4-part screw
+assembly's median went from 862 s to 678 s (V3, 10 seeds, source-built), with one
+optimizer pass per edge instead of two.
+
+**Two defaults change, for security.** The Viser scene listens on `127.0.0.1`, not
+`0.0.0.0`: a container on a bridge network needs `LONG_TAMP_VIEWER_HOST=0.0.0.0`. The
+live viewer accepts only JSON `POST`s from its own page: a script posting to
+`/api/control` or `/api/chat` must send `Content-Type: application/json`.
+
+### Changed
+
+- CI's slow planning jobs (`nightly-*` in `pypi.yml`) run monthly, on the 1st, instead of
+  every night; run them on demand with `gh workflow run pypi.yml --ref <branch>`. The BT
+  session check now runs even when the drawer check before it fails.
+- Path optimization (#233): each planned edge runs its optimizer chain once. HPP's
+  `computePath` already ends with `optimizePath`, and the backend ran the chain again on
+  the result: a second pass per edge, and a "keep it only if shorter" check that compared
+  two optimized paths. The planner now returns the raw path and one guarded pass follows.
+  On the profiled four-part mission (seed 4) the second passes took 278 s of 772 s.
+- Types (#228): CI runs `mypy` as a blocking job (`types`). 83 of the 122 modules are
+  checked; the 39 that had errors are listed in `pyproject.toml` and are taken out as they
+  are fixed. `mypy` is pinned in the `dev` extra.
+- Lint (#226): `src` is clean under the project's whole ruff rule set (about 600 findings
+  cleared: annotation spellings, import order, `noqa` comments that suppressed nothing),
+  and CI and pre-commit now run that set as a blocking check, where only pyflakes errors
+  blocked and the rest was an advisory job. No behaviour change. Three rules are switched
+  off with their reason in `pyproject.toml`; `RUF005` because its rewrite of `a + [x]`
+  would turn NumPy additions into concatenations.
+- Packaging and CI (#221): the version is written once, in `src/long_tamp/version.py`;
+  `pyproject.toml` and `long_tamp.__version__` read it, and a test fails if `package.xml`
+  differs. The `dev` extra pins `black==24.8.0` and `ruff==0.6.9`, the versions of
+  pre-commit, and the CI lint jobs install the same (a test compares them). It gains
+  `pytest-timeout` and no longer installs Sphinx: the docs toolchain is the `docs` extra.
+  Python 3.12 is listed among the supported versions, the `Documentation` link points at
+  `docs/` in the repository, and the unused `.gitlab-ci.yml` is removed.
+- The live viewer refuses a `POST` that its own page could not have sent (#219): the body
+  must be `Content-Type: application/json` (else 415), and an `Origin` header must name the
+  viewer itself (else 403). A server bound to loopback also answers only to `localhost`,
+  `127.0.0.1` or `[::1]` in `Host` (else 403). Before, any web page open in the operator's
+  browser could post `stop` or a chat message to `localhost:8090`. The page already sent
+  JSON; a script posting to `/api/control` or `/api/chat` must set the header.
+- The Viser scene listens on `127.0.0.1` by default (#223), where `SceneProcess`,
+  `MissionViewer` and `script/screw_assembly/replay.py` bound `0.0.0.0` and showed an
+  unauthenticated scene to the whole network. Pass `host=` (`--host` for `replay.py`) or
+  set `LONG_TAMP_VIEWER_HOST` to serve it elsewhere; a container on a bridge network
+  needs `LONG_TAMP_VIEWER_HOST=0.0.0.0`, one on host networking needs nothing.
+
+### Fixed
+
+- The drawer example opens the drawer on CI (#161). HPP sometimes sampled a handle grasp
+  with the arm pinned at a joint limit, from which the 15 cm slide has no IK; CI drew one
+  every night. `DrawerRun.grasp()` now samples again until the slide is reachable.
+- The screw cell's grasp/release check retries the part grasp. Its seed doesn't make it
+  deterministic (the planner stops on wall-clock budgets), and about one run in five
+  could not generate that grasp's target.
+- Planning helpers that did nothing (#229). `SceneBuilder.move_obstacle` moves a loaded
+  environment (it logged a warning and returned): collision checking sees the new pose at
+  once, on configurations and on the paths of a graph already built; contact surfaces do not
+  follow, and the call says which. `freeze_joints_by_substrings` copies the matching joints
+  from the reference configuration (it returned its input). `disable_collision_pair` and
+  `disable_collisions_between_subtrees` honour `remove_collision=False` (they removed the
+  pairs whatever it said); `remove_distance` is documented as having no effect.
+  `GraphBuilder.build_graph_for_task` is now tested on a real graph. `ManipulationTask.run`
+  no longer has a list as a default argument.
+- The live viewer's page loader passed two segments to one `joinpath`, which the resource
+  API of Python 3.10 and 3.11 does not accept for every loader (#228).
+- A task whose `VALID_PAIRS` allows no grasp now says so (#225). `{}` is the default, of
+  `BaseTaskConfig` and of a YAML task with no `valid_pairs:`, and the factory reads it as
+  "no gripper may grasp anything": the graph held the `free` state alone, without a word,
+  and the mission failed later as if planning had. `ManipulationTask.create_graph` and
+  `GraphBuilder.build_graph_for_task` log a warning; the graphs built are unchanged, and
+  phase graphs, which pass empty pairs on purpose, stay quiet.
+- `PlanExecutor(plan_ahead=True)`: a backend that raised during a motion (a `RemoteBackend`
+  whose served backend raised, for one) killed the motion's thread, and the step was then
+  recorded as executed and the plan went on. The exception is now a failed step
+  ("execution failed (backend error): ..."), the backend is told to cancel, and nothing is
+  recorded (#219).
+- A mission killed while writing an event left a line without its end in `events.jsonl`.
+  The resumed run appended its first event to that line, `read_events` then raised on the
+  file, and the live viewer answered 500 to every poll. `JsonlEventWriter` now starts on a
+  new line, and `read_events` and the viewer skip a line that is not JSON (#219).
+- `serve_backend` stopped serving when a client sent a frame that was JSON but not an
+  object. It now answers with an error, drops that client and keeps serving (#219).
+- `GraphBuilder.build_graph_for_task(task, mode="factory")` raised `TypeError`: it called
+  `create_factory_graph` with arguments that function no longer takes. It now passes the
+  task config. `BaseTaskConfig` gains `RULES = None`, which `create_factory_graph` reads
+  and only YAML-loaded configs had (#219).
+
 ## [0.9.0] - 2026-11-10
 
 The mission runtime as a library (M8), and long_tamp on an open benchmark.
@@ -1282,7 +1372,8 @@ First public release, on PyPI as `long-tamp`.
   in ~18s as the *second* phase of a multi-grasp sequence but failed 6/6 draws when built as
   the *only* phase of a single-gripper session. Not root-caused.
 
-[Unreleased]: https://github.com/thanhndv212/long-tamp/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/thanhndv212/long-tamp/compare/v0.9.1...HEAD
+[0.9.1]: https://github.com/thanhndv212/long-tamp/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/thanhndv212/long-tamp/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/thanhndv212/long-tamp/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/thanhndv212/long-tamp/compare/v0.6.0...v0.7.0

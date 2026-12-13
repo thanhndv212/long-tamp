@@ -1,10 +1,12 @@
 [build-system]
-requires = ["setuptools>=45", "wheel"]
+requires = ["setuptools>=61", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "long-tamp"
-version = "0.9.0"
+# The version is written once, in src/long_tamp/version.py (and in package.xml
+# for ROS, which tests/test_version.py keeps in step).
+dynamic = ["version"]
 description = "Long-TAMP - Manipulation Planning Framework"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -23,6 +25,7 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
     "Topic :: Scientific/Engineering",
 ]
 
@@ -103,14 +106,16 @@ sim = [
     "pycollada>=0.8",
 ]
 
+# black and ruff are pinned to the versions of .pre-commit-config.yaml and the
+# CI lint job (tests/test_lint_pins.py), so a check passes or fails the same
+# everywhere. The docs toolchain is the [docs] extra below.
 dev = [
     "pytest>=6.0",
     "pytest-cov",
-    "black",
-    "ruff",
-    "mypy",
-    "sphinx",
-    "sphinx-rtd-theme",
+    "pytest-timeout",
+    "black==24.8.0",
+    "ruff==0.6.9",
+    "mypy==2.4.1",
 ]
 
 # MkDocs site over docs/ — `mkdocs serve` / `mkdocs build` (see mkdocs.yml).
@@ -126,12 +131,15 @@ all = [
 
 [project.urls]
 Homepage = "https://github.com/thanhndv212/long-tamp"
-Documentation = "https://long-tamp.readthedocs.io"
+Documentation = "https://github.com/thanhndv212/long-tamp/tree/main/docs"
 Repository = "https://github.com/thanhndv212/long-tamp"
 Issues = "https://github.com/thanhndv212/long-tamp/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.dynamic]
+version = {attr = "long_tamp.version.__version__"}
 
 [tool.setuptools.package-data]
 long_tamp = ["py.typed", "viewer/static/*"]
@@ -142,6 +150,79 @@ line-length = 88
 
 [tool.ruff.lint]
 extend-select = ["I", "NPY", "RUF", "UP", "W"]
+# `# noqa: BLE001 - <reason>` marks each deliberate catch-all and says why, and
+# `# noqa: N802` the names other libraries impose. Neither rule is selected yet, so
+# without this line RUF100 would delete those comments.
+external = ["BLE001", "N802"]
+ignore = [
+    # `a + [x]` is element-wise addition when `a` is a NumPy array (grasp poses,
+    # way points); the suggested `[*a, x]` would concatenate instead.
+    "RUF005",
+    # `isinstance(x, A | B)` is slower than the tuple form and no clearer.
+    "UP038",
+    # Messages, docstrings and comments use `×`, `–` and `✓` on purpose.
+    "RUF001",
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Config classes are namespaces of class-level defaults: a subclass overrides an
+# attribute, nothing mutates one in place.
+"src/long_tamp/config/base_config.py" = ["RUF012"]
+
+[tool.mypy]
+files = ["src/long_tamp"]
+# pyhpp, pinocchio, mujoco and the like ship no type information.
+ignore_missing_imports = true
+
+# Modules with errors when the check was introduced (#228). They are parsed, and
+# other modules still see their signatures, but their own errors are not
+# reported. The list only shrinks: fix a module, take it out. A new module is
+# never added. tasks.grasp_sequence and backends.pyhpp wait for their split.
+[[tool.mypy.overrides]]
+module = [
+    "long_tamp.ai.config",
+    "long_tamp.backends.pyhpp",
+    "long_tamp.config.base_config",
+    "long_tamp.config.yaml_loader",
+    "long_tamp.eval.robocerebra",
+    "long_tamp.eval.robocerebra_grasps",
+    "long_tamp.eval.robocerebra_plan",
+    "long_tamp.eval.robocerebra_policy",
+    "long_tamp.eval.robocerebra_runner",
+    "long_tamp.execution.executor",
+    "long_tamp.execution.playback",
+    "long_tamp.execution.remote",
+    "long_tamp.execution.watchdog",
+    "long_tamp.grasping.geometry",
+    "long_tamp.grasping.gripper",
+    "long_tamp.planning.config",
+    "long_tamp.planning.constraints",
+    "long_tamp.planning.graph",
+    "long_tamp.planning.grasp_state",
+    "long_tamp.planning.scene",
+    "long_tamp.planning.sequential_grasp_filter",
+    "long_tamp.sim.backend",
+    "long_tamp.sim.mjcf",
+    "long_tamp.sim.skills",
+    "long_tamp.tasks.base",
+    "long_tamp.tasks.block_recovery",
+    "long_tamp.tasks.grasp_sequence",
+    "long_tamp.tasks.sequence_orchestrator",
+    "long_tamp.tasks.task_planning.host",
+    "long_tamp.tasks.task_planning.model",
+    "long_tamp.tasks.task_planning.session",
+    "long_tamp.tasks.task_planning.skeleton",
+    "long_tamp.tasks.task_planning.supervisor",
+    "long_tamp.tasks.task_planning.visualize",
+    "long_tamp.viewer.front",
+    "long_tamp.viewer.server",
+    "long_tamp.visualization.live_graph_viz",
+    "long_tamp.visualization.scene",
+    "long_tamp.visualization.video_recorder",
+]
+ignore_errors = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

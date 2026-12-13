@@ -7,7 +7,7 @@ Provides GraphBuilder for creating constraint graphs on the PyHPP backend.
 
 from __future__ import annotations
 
-from typing import Any, Type, Union
+from typing import Any
 
 import numpy as np
 
@@ -36,6 +36,41 @@ except ImportError:
     PyHPPGraph = None
     PyHPPConstraintGraphFactory = None
     PyHPPRule = None
+
+
+def allows_no_grasp(config) -> bool:
+    """Whether the factory would refuse every grasp for ``config``.
+
+    ``VALID_PAIRS`` has two "nothing listed" values with opposite meanings:
+    ``None`` puts no restriction (any gripper may grasp any handle), while an
+    empty dict, or one with only empty lists, allows no grasp at all and the
+    graph holds the ``free`` state alone. ``RULES`` replace the pairs.
+
+    Only the factory reads ``None`` that way: ``BaseTaskConfig.validate``,
+    ``get_handles_per_object`` and the YAML loader iterate the dict, so
+    ``None`` is not a supported setting for a whole task yet.
+    """
+    if getattr(config, "RULES", None) is not None:
+        return False
+    pairs = getattr(config, "VALID_PAIRS", None)
+    return pairs is not None and not any(pairs.values())
+
+
+def warn_if_no_grasp(config) -> None:
+    """Say so when a task's own config allows no grasp (#225): ``{}`` is the
+    default of ``BaseTaskConfig`` and of a YAML file without ``valid_pairs:``,
+    and the graph it gives looks like a planning failure later on.
+
+    For a task's config only. A phase graph passes empty pairs on purpose
+    (``plan_loop`` with nothing held), so ``create_factory_graph`` stays quiet.
+    """
+    if allows_no_grasp(config):
+        logger.warning(
+            "VALID_PAIRS allows no grasp (%r): the graph will hold the 'free' "
+            "state only. List the handles each gripper may grasp "
+            "(valid_pairs: in a YAML task).",
+            getattr(config, "VALID_PAIRS", None),
+        )
 
 
 class GraphBuilder:
@@ -325,7 +360,7 @@ class GraphBuilder:
 
         return self.graph
 
-    def _prepapre_factory_inputs(self, config):
+    def _prepare_factory_inputs(self, config):
         """Prepare and validate factory inputs from config.
 
         Args:
@@ -400,7 +435,7 @@ class GraphBuilder:
         )
 
         # Prepare valid factory inputs
-        config = self._prepapre_factory_inputs(config)
+        config = self._prepare_factory_inputs(config)
 
         # Set grippers
         self.factory.setGrippers(config.GRIPPERS)
@@ -569,7 +604,7 @@ class GraphBuilder:
     # Task-config-driven entrypoints
     # ---------------------------------------------------------------------
 
-    TaskConfigT = Union[Type[BaseTaskConfig], BaseTaskConfig]
+    TaskConfigT = type[BaseTaskConfig] | BaseTaskConfig
 
     @staticmethod
     def _as_task_config(task: TaskConfigT) -> type[BaseTaskConfig]:
@@ -603,19 +638,8 @@ class GraphBuilder:
                 chosen_mode = "factory"
 
         if chosen_mode == "factory":
-            contact_surfaces = list(
-                getattr(task_cls, "CONTACT_SURFACES_PER_OBJECT", [])
-            )
-            env_contacts = list(getattr(task_cls, "ENVIRONMENT_CONTACTS", []))
-            return self.create_factory_graph(
-                grippers=list(getattr(task_cls, "GRIPPERS", [])),
-                objects=list(getattr(task_cls, "OBJECTS", [])),
-                handles_per_object=task_cls.get_handles_per_object(),
-                contact_surfaces_per_object=(contact_surfaces or None),
-                environment_contacts=(env_contacts or None),
-                rules=None,
-                valid_pairs=dict(getattr(task_cls, "VALID_PAIRS", {})) or None,
-            )
+            warn_if_no_grasp(task_cls)
+            return self.create_factory_graph(task_cls)
 
         if chosen_mode == "manual":
             return self.build_manual_graph_from_task(task_cls, name=name)
