@@ -1,0 +1,5259 @@
+{
+ "model": "openai:qwen3-vl:8b-instruct",
+ "summary": {
+  "distinct_steps": 218,
+  "steps_scored": 557,
+  "steps_right": 489,
+  "steps_without_goal": 26,
+  "cases_all_right": 25,
+  "cases": 60,
+  "calls": 247,
+  "failed_calls": {},
+  "input_tokens": 187501,
+  "output_tokens": 6995,
+  "median_call_seconds": 2.13,
+  "wall_seconds": 578.5,
+  "wrong": [
+   {
+    "case": "Ideal/case2",
+    "step": 3,
+    "text": "Place the frypan onto the rack",
+    "goal": [
+     "in",
+     "chefmate_8_frypan_1",
+     "wine_rack_1_top_region"
+    ],
+    "expected": [
+     "on",
+     "chefmate_8_frypan_1",
+     "rack_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Ideal/case3",
+    "step": 1,
+    "text": "Place the plate on dining set group",
+    "goal": [
+     "in",
+     "plate_1",
+     "dining_set_group_1_center_region"
+    ],
+    "expected": [
+     "in",
+     "plate_1",
+     "coffee_table_table_region"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Ideal/case3",
+    "step": 3,
+    "text": "Place the popcorn on the plate",
+    "goal": [
+     "on",
+     "popcorn_1",
+     "plate_1"
+    ],
+    "expected": [
+     "pour",
+     "popcorn_1",
+     "plate_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Ideal/case3",
+    "step": 4,
+    "text": "Place the popcorn on dining set group",
+    "goal": [
+     "in",
+     "popcorn_1",
+     "dining_set_group_1_center_region"
+    ],
+    "expected": [
+     "in",
+     "popcorn_1",
+     "coffee_table_table_region"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Ideal/case3",
+    "step": 6,
+    "text": "Place the cookies on the plate",
+    "goal": null,
+    "expected": [
+     "pour",
+     "cookies_1",
+     "plate_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Ideal/case3",
+    "step": 7,
+    "text": "Place the cookies on the dining set group",
+    "goal": [
+     "in",
+     "cookies_1",
+     "dining_set_group_1_center_region"
+    ],
+    "expected": [
+     "in",
+     "cookies_1",
+     "coffee_table_table_region"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Ideal/case4",
+    "step": 1,
+    "text": "Place cream cheese into white bowl",
+    "goal": null,
+    "expected": [
+     "pour",
+     "cream_cheese_1",
+     "white_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Ideal/case5",
+    "step": 1,
+    "text": "Place the chocolate pudding on the plate",
+    "goal": [
+     "on",
+     "chocolate_pudding_1",
+     "plate_1"
+    ],
+    "expected": [
+     "pour",
+     "chocolate_pudding_1",
+     "plate_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Ideal/case5",
+    "step": 5,
+    "text": "Place the wine bottle on the coffee table",
+    "goal": [
+     "on",
+     "wine_bottle_1",
+     "coffee_table_table_region"
+    ],
+    "expected": [
+     "in",
+     "wine_bottle_1",
+     "coffee_table_table_region"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Ideal/case7",
+    "step": 1,
+    "text": "Place chocolate pudding into akita black bowl",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "coffee_table_table_region"
+    ],
+    "expected": [
+     "pour",
+     "chocolate_pudding_1",
+     "akita_black_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Ideal/case7",
+    "step": 3,
+    "text": "Place butter into akita black bowl",
+    "goal": [
+     "in",
+     "butter_1",
+     "coffee_table_table_region"
+    ],
+    "expected": [
+     "pour",
+     "butter_1",
+     "akita_black_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Ideal/case8",
+    "step": 4,
+    "text": "Place down the chocolate pudding into akita black bowl",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "short_cabinet_1_bottom_region"
+    ],
+    "expected": [
+     "pour",
+     "chocolate_pudding_1",
+     "akita_black_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Ideal/case9",
+    "step": 3,
+    "text": "Place down the cookies into the white bowl",
+    "goal": null,
+    "expected": [
+     "pour",
+     "cookies_1",
+     "white_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Ideal/case9",
+    "step": 6,
+    "text": "Place down the chocolate pudding into the white bowl",
+    "goal": null,
+    "expected": [
+     "pour",
+     "chocolate_pudding_1",
+     "white_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Random_Disturbance/case2",
+    "step": 3,
+    "text": "Place the frypan onto the rack",
+    "goal": [
+     "in",
+     "chefmate_8_frypan_1",
+     "wine_rack_1_top_region"
+    ],
+    "expected": [
+     "on",
+     "chefmate_8_frypan_1",
+     "rack_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Random_Disturbance/case3",
+    "step": 1,
+    "text": "Place the plate on dining set group",
+    "goal": [
+     "in",
+     "plate_1",
+     "dining_set_group_1_center_region"
+    ],
+    "expected": [
+     "in",
+     "plate_1",
+     "coffee_table_table_region"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Random_Disturbance/case3",
+    "step": 3,
+    "text": "Place the popcorn on the plate",
+    "goal": [
+     "on",
+     "popcorn_1",
+     "plate_1"
+    ],
+    "expected": [
+     "pour",
+     "popcorn_1",
+     "plate_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Random_Disturbance/case3",
+    "step": 4,
+    "text": "Place the popcorn on dining set group",
+    "goal": [
+     "in",
+     "popcorn_1",
+     "dining_set_group_1_center_region"
+    ],
+    "expected": [
+     "in",
+     "popcorn_1",
+     "coffee_table_table_region"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Random_Disturbance/case3",
+    "step": 6,
+    "text": "Place the cookies on the plate",
+    "goal": null,
+    "expected": [
+     "pour",
+     "cookies_1",
+     "plate_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Random_Disturbance/case3",
+    "step": 7,
+    "text": "Place the cookies on the dining set group",
+    "goal": [
+     "in",
+     "cookies_1",
+     "dining_set_group_1_center_region"
+    ],
+    "expected": [
+     "in",
+     "cookies_1",
+     "coffee_table_table_region"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Random_Disturbance/case4",
+    "step": 1,
+    "text": "Place cream cheese into white bowl",
+    "goal": null,
+    "expected": [
+     "pour",
+     "cream_cheese_1",
+     "white_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Random_Disturbance/case5",
+    "step": 1,
+    "text": "Place the chocolate pudding on the plate",
+    "goal": [
+     "on",
+     "chocolate_pudding_1",
+     "plate_1"
+    ],
+    "expected": [
+     "pour",
+     "chocolate_pudding_1",
+     "plate_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Random_Disturbance/case5",
+    "step": 5,
+    "text": "Place the wine bottle on the coffee table",
+    "goal": [
+     "on",
+     "wine_bottle_1",
+     "coffee_table_table_region"
+    ],
+    "expected": [
+     "in",
+     "wine_bottle_1",
+     "coffee_table_table_region"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Random_Disturbance/case7",
+    "step": 1,
+    "text": "Place chocolate pudding into akita black bowl",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "coffee_table_table_region"
+    ],
+    "expected": [
+     "pour",
+     "chocolate_pudding_1",
+     "akita_black_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Random_Disturbance/case7",
+    "step": 3,
+    "text": "Place butter into akita black bowl",
+    "goal": [
+     "in",
+     "butter_1",
+     "coffee_table_table_region"
+    ],
+    "expected": [
+     "pour",
+     "butter_1",
+     "akita_black_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Random_Disturbance/case8",
+    "step": 4,
+    "text": "Place down the chocolate pudding into akita black bowl",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "short_cabinet_1_bottom_region"
+    ],
+    "expected": [
+     "pour",
+     "chocolate_pudding_1",
+     "akita_black_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Random_Disturbance/case9",
+    "step": 3,
+    "text": "Place down the cookies into the white bowl",
+    "goal": null,
+    "expected": [
+     "pour",
+     "cookies_1",
+     "white_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Random_Disturbance/case9",
+    "step": 6,
+    "text": "Place down the chocolate pudding into the white bowl",
+    "goal": null,
+    "expected": [
+     "pour",
+     "chocolate_pudding_1",
+     "white_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Observation_Mismatching/case2",
+    "step": 3,
+    "text": "Place the frypan onto the rack",
+    "goal": [
+     "in",
+     "chefmate_8_frypan_1",
+     "wine_rack_1_top_region"
+    ],
+    "expected": [
+     "on",
+     "chefmate_8_frypan_1",
+     "rack_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Observation_Mismatching/case3",
+    "step": 1,
+    "text": "Place the plate on dining set group",
+    "goal": [
+     "in",
+     "plate_1",
+     "dining_set_group_1_center_region"
+    ],
+    "expected": [
+     "in",
+     "plate_1",
+     "coffee_table_table_region"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Observation_Mismatching/case3",
+    "step": 3,
+    "text": "Place the popcorn on the plate",
+    "goal": [
+     "on",
+     "popcorn_1",
+     "plate_1"
+    ],
+    "expected": [
+     "pour",
+     "popcorn_1",
+     "plate_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Observation_Mismatching/case3",
+    "step": 4,
+    "text": "Place the popcorn on dining set group",
+    "goal": [
+     "in",
+     "popcorn_1",
+     "dining_set_group_1_center_region"
+    ],
+    "expected": [
+     "in",
+     "popcorn_1",
+     "coffee_table_table_region"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Observation_Mismatching/case3",
+    "step": 6,
+    "text": "Place the cookies on the plate",
+    "goal": null,
+    "expected": [
+     "pour",
+     "cookies_1",
+     "plate_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Observation_Mismatching/case3",
+    "step": 7,
+    "text": "Place the cookies on the dining set group",
+    "goal": [
+     "in",
+     "cookies_1",
+     "dining_set_group_1_center_region"
+    ],
+    "expected": [
+     "in",
+     "cookies_1",
+     "coffee_table_table_region"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Observation_Mismatching/case4",
+    "step": 1,
+    "text": "Place cream cheese into white bowl",
+    "goal": null,
+    "expected": [
+     "pour",
+     "cream_cheese_1",
+     "white_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Observation_Mismatching/case5",
+    "step": 1,
+    "text": "Place the chocolate pudding on the plate",
+    "goal": [
+     "on",
+     "chocolate_pudding_1",
+     "plate_1"
+    ],
+    "expected": [
+     "pour",
+     "chocolate_pudding_1",
+     "plate_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Observation_Mismatching/case5",
+    "step": 5,
+    "text": "Place the wine bottle on the coffee table",
+    "goal": [
+     "on",
+     "wine_bottle_1",
+     "coffee_table_table_region"
+    ],
+    "expected": [
+     "in",
+     "wine_bottle_1",
+     "coffee_table_table_region"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Observation_Mismatching/case7",
+    "step": 1,
+    "text": "Place chocolate pudding into akita black bowl",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "coffee_table_table_region"
+    ],
+    "expected": [
+     "pour",
+     "chocolate_pudding_1",
+     "akita_black_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Observation_Mismatching/case7",
+    "step": 3,
+    "text": "Place butter into akita black bowl",
+    "goal": [
+     "in",
+     "butter_1",
+     "coffee_table_table_region"
+    ],
+    "expected": [
+     "pour",
+     "butter_1",
+     "akita_black_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Observation_Mismatching/case8",
+    "step": 4,
+    "text": "Place down the chocolate pudding into akita black bowl",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "short_cabinet_1_bottom_region"
+    ],
+    "expected": [
+     "pour",
+     "chocolate_pudding_1",
+     "akita_black_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Observation_Mismatching/case9",
+    "step": 3,
+    "text": "Place down the cookies into the white bowl",
+    "goal": null,
+    "expected": [
+     "pour",
+     "cookies_1",
+     "white_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Observation_Mismatching/case9",
+    "step": 6,
+    "text": "Place down the chocolate pudding into the white bowl",
+    "goal": null,
+    "expected": [
+     "pour",
+     "chocolate_pudding_1",
+     "white_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Mix/case4",
+    "step": 3,
+    "text": "Place down the cookies into the white bowl",
+    "goal": null,
+    "expected": [
+     "pour",
+     "cookies_1",
+     "white_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Mix/case4",
+    "step": 6,
+    "text": "Place down the chocolate pudding into the white bowl",
+    "goal": null,
+    "expected": [
+     "pour",
+     "chocolate_pudding_1",
+     "white_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Mix/case5",
+    "step": 12,
+    "text": "Pick up the popcorn from coffee table.",
+    "goal": [
+     "pick",
+     "popcorn_1"
+    ],
+    "expected": [
+     "pick",
+     "popcorn_2"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Mix/case5",
+    "step": 13,
+    "text": "Place the popcorn on coffee table.",
+    "goal": [
+     "in",
+     "popcorn_1",
+     "coffee_table_table_region"
+    ],
+    "expected": [
+     "in",
+     "popcorn_2",
+     "coffee_table_table_region"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Mix/case9",
+    "step": 8,
+    "text": "Pick up the butter from the wooden cabinet top region",
+    "goal": [
+     "pick",
+     "butter_1"
+    ],
+    "expected": [
+     "pick",
+     "butter_2"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Mix/case9",
+    "step": 9,
+    "text": "Place the butter on the coffee table",
+    "goal": [
+     "in",
+     "butter_1",
+     "coffee_table_table_region"
+    ],
+    "expected": [
+     "in",
+     "butter_2",
+     "coffee_table_table_region"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Mix/case10",
+    "step": 6,
+    "text": "Place down the cookies into the white bowl",
+    "goal": null,
+    "expected": [
+     "pour",
+     "cookies_1",
+     "white_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Mix/case10",
+    "step": 9,
+    "text": "Place down the chocolate pudding into the white bowl",
+    "goal": null,
+    "expected": [
+     "pour",
+     "chocolate_pudding_1",
+     "white_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Memory_Execution/case3",
+    "step": 8,
+    "text": "Pick up the butter from the wooden cabinet top region",
+    "goal": [
+     "pick",
+     "butter_1"
+    ],
+    "expected": [
+     "pick",
+     "butter_2"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Memory_Execution/case3",
+    "step": 9,
+    "text": "Place the butter on the coffee table",
+    "goal": [
+     "in",
+     "butter_1",
+     "coffee_table_table_region"
+    ],
+    "expected": [
+     "in",
+     "butter_2",
+     "coffee_table_table_region"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Memory_Execution/case4",
+    "step": 6,
+    "text": "Pick up the butter from the wooden cabinet top region",
+    "goal": [
+     "pick",
+     "butter_1"
+    ],
+    "expected": [
+     "pick",
+     "butter_2"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Memory_Execution/case4",
+    "step": 7,
+    "text": "Place butter on the kitchen table",
+    "goal": [
+     "in",
+     "butter_1",
+     "kitchen_table_table_region"
+    ],
+    "expected": [
+     "in",
+     "butter_2",
+     "kitchen_table_table_region"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Memory_Execution/case5",
+    "step": 1,
+    "text": "Place the chocolate pudding on the plate",
+    "goal": [
+     "on",
+     "chocolate_pudding_1",
+     "plate_1"
+    ],
+    "expected": [
+     "pour",
+     "chocolate_pudding_1",
+     "plate_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Memory_Execution/case5",
+    "step": 5,
+    "text": "Place the wine bottle on the coffee table",
+    "goal": [
+     "on",
+     "wine_bottle_1",
+     "coffee_table_table_region"
+    ],
+    "expected": [
+     "in",
+     "wine_bottle_1",
+     "coffee_table_table_region"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Memory_Execution/case6",
+    "step": 3,
+    "text": "Place down the cookies into the white bowl",
+    "goal": null,
+    "expected": [
+     "pour",
+     "cookies_1",
+     "white_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Memory_Execution/case6",
+    "step": 6,
+    "text": "Place down the chocolate pudding into the white bowl",
+    "goal": null,
+    "expected": [
+     "pour",
+     "chocolate_pudding_1",
+     "white_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Memory_Execution/case7",
+    "step": 3,
+    "text": "Place down the cookies into the white bowl",
+    "goal": null,
+    "expected": [
+     "pour",
+     "cookies_1",
+     "white_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Memory_Execution/case7",
+    "step": 6,
+    "text": "Place down the chocolate pudding into the white bowl",
+    "goal": null,
+    "expected": [
+     "pour",
+     "chocolate_pudding_1",
+     "white_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Memory_Execution/case9",
+    "step": 7,
+    "text": "Open the microwave at top side.",
+    "goal": null,
+    "expected": [
+     "open",
+     "microwave_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Memory_Execution/case10",
+    "step": 12,
+    "text": "Pick up the popcorn from coffee table.",
+    "goal": [
+     "pick",
+     "popcorn_1"
+    ],
+    "expected": [
+     "pick",
+     "popcorn_2"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Memory_Execution/case10",
+    "step": 13,
+    "text": "Place the popcorn on coffee table.",
+    "goal": [
+     "in",
+     "popcorn_1",
+     "coffee_table_table_region"
+    ],
+    "expected": [
+     "in",
+     "popcorn_2",
+     "coffee_table_table_region"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Memory_Exploration/case8",
+    "step": 8,
+    "text": "Place down the cookies into the white bowl",
+    "goal": null,
+    "expected": [
+     "pour",
+     "cookies_1",
+     "white_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Memory_Exploration/case9",
+    "step": 6,
+    "text": "Place down the cookies into the white bowl",
+    "goal": null,
+    "expected": [
+     "pour",
+     "cookies_1",
+     "white_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Memory_Exploration/case9",
+    "step": 9,
+    "text": "Place down the chocolate pudding into the white bowl",
+    "goal": null,
+    "expected": [
+     "pour",
+     "chocolate_pudding_1",
+     "white_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Memory_Exploration/case10",
+    "step": 4,
+    "text": "Place down the cookies into the white bowl",
+    "goal": null,
+    "expected": [
+     "pour",
+     "cookies_1",
+     "white_bowl_1"
+    ],
+    "ok": false
+   },
+   {
+    "case": "Memory_Exploration/case10",
+    "step": 7,
+    "text": "Place down the chocolate pudding into the white bowl",
+    "goal": null,
+    "expected": [
+     "pour",
+     "chocolate_pudding_1",
+     "white_bowl_1"
+    ],
+    "ok": false
+   }
+  ]
+ },
+ "cases": {
+  "Ideal/case1": [
+   {
+    "text": "Pick up cream cheese from coffee table",
+    "goal": [
+     "pick",
+     "cream_cheese_1"
+    ]
+   },
+   {
+    "text": "Place down cream cheese into white storage box placed at bottom side",
+    "goal": [
+     "in",
+     "cream_cheese_1",
+     "white_storage_box_1_bottom_side"
+    ]
+   },
+   {
+    "text": "Pick up popcorn from coffee table",
+    "goal": [
+     "pick",
+     "popcorn_1"
+    ]
+   },
+   {
+    "text": "Place down popcorn into white storage box placed at right side",
+    "goal": [
+     "in",
+     "popcorn_1",
+     "white_storage_box_1_right_side"
+    ]
+   },
+   {
+    "text": "Pick up butter from coffee table",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place down butter into white storage box placed at left side",
+    "goal": [
+     "in",
+     "butter_1",
+     "white_storage_box_1_left_side"
+    ]
+   }
+  ],
+  "Ideal/case2": [
+   {
+    "text": "Pick up the cream cheese from the coffee table.",
+    "goal": [
+     "pick",
+     "cream_cheese_1"
+    ]
+   },
+   {
+    "text": "Place the cream cheese into the white storage box at top side",
+    "goal": [
+     "in",
+     "cream_cheese_1",
+     "white_storage_box_1_top_side"
+    ]
+   },
+   {
+    "text": "Pick the frypan from the coffee table",
+    "goal": [
+     "pick",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place the frypan onto the rack",
+    "goal": [
+     "in",
+     "chefmate_8_frypan_1",
+     "wine_rack_1_top_region"
+    ]
+   }
+  ],
+  "Ideal/case3": [
+   {
+    "text": "Pick up the plate from coffee table",
+    "goal": [
+     "pick",
+     "plate_1"
+    ]
+   },
+   {
+    "text": "Place the plate on dining set group",
+    "goal": [
+     "in",
+     "plate_1",
+     "dining_set_group_1_center_region"
+    ]
+   },
+   {
+    "text": "Pick up the popcorn from dining set group",
+    "goal": [
+     "pick",
+     "popcorn_1"
+    ]
+   },
+   {
+    "text": "Place the popcorn on the plate",
+    "goal": [
+     "on",
+     "popcorn_1",
+     "plate_1"
+    ]
+   },
+   {
+    "text": "Place the popcorn on dining set group",
+    "goal": [
+     "in",
+     "popcorn_1",
+     "dining_set_group_1_center_region"
+    ]
+   },
+   {
+    "text": "Pick up the cookies from dining set group",
+    "goal": [
+     "pick",
+     "cookies_1"
+    ]
+   },
+   {
+    "text": "Place the cookies on the plate",
+    "goal": null,
+    "error": "no acceptable goal for 'Place the cookies on the plate': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Place the cookies on the dining set group",
+    "goal": [
+     "in",
+     "cookies_1",
+     "dining_set_group_1_center_region"
+    ]
+   },
+   {
+    "text": "Pick up the wine bottle from dining set group",
+    "goal": [
+     "pick",
+     "wine_bottle_1"
+    ]
+   },
+   {
+    "text": "Pour out the wine bottle onto the plate",
+    "goal": [
+     "pour",
+     "wine_bottle_1",
+     "plate_1"
+    ]
+   }
+  ],
+  "Ideal/case4": [
+   {
+    "text": "Pick up cream cheese from coffee table",
+    "goal": [
+     "pick",
+     "cream_cheese_1"
+    ]
+   },
+   {
+    "text": "Place cream cheese into white bowl",
+    "goal": null,
+    "error": "no acceptable goal for 'Place cream cheese into white bowl': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Pick up popcorn from coffee table",
+    "goal": [
+     "pick",
+     "popcorn_1"
+    ]
+   },
+   {
+    "text": "Place popcorn into white bowl",
+    "goal": [
+     "pour",
+     "popcorn_1",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Pick up frypan from coffee table",
+    "goal": [
+     "pick",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place frypan on wooden cabinet top side",
+    "goal": [
+     "in",
+     "chefmate_8_frypan_1",
+     "wooden_cabinet_1_top_side"
+    ]
+   }
+  ],
+  "Ideal/case5": [
+   {
+    "text": "Pick up the chocolate pudding from wooden cabinet top side",
+    "goal": [
+     "pick",
+     "chocolate_pudding_1"
+    ]
+   },
+   {
+    "text": "Place the chocolate pudding on the plate",
+    "goal": [
+     "on",
+     "chocolate_pudding_1",
+     "plate_1"
+    ]
+   },
+   {
+    "text": "Place the chocolate pudding on the coffee table",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the wine bottle from coffee table",
+    "goal": [
+     "pick",
+     "wine_bottle_1"
+    ]
+   },
+   {
+    "text": "Pour out wine from the wine bottle onto the plate",
+    "goal": [
+     "pour",
+     "wine_bottle_1",
+     "plate_1"
+    ]
+   },
+   {
+    "text": "Place the wine bottle on the coffee table",
+    "goal": [
+     "on",
+     "wine_bottle_1",
+     "coffee_table_table_region"
+    ]
+   }
+  ],
+  "Ideal/case6": [
+   {
+    "text": "Open the short cabinet in middle region",
+    "goal": [
+     "open",
+     "short_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Pick up the butter from coffee table",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place down the butter into the short cabinet in middle region",
+    "goal": [
+     "in",
+     "butter_1",
+     "short_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Pick up the tomato sauce from coffee table",
+    "goal": [
+     "pick",
+     "tomato_sauce_1"
+    ]
+   },
+   {
+    "text": "Pour out the tomato sauce onto the plate",
+    "goal": [
+     "pour",
+     "tomato_sauce_1",
+     "plate_1"
+    ]
+   },
+   {
+    "text": "Place the tomato sauce on the coffee table",
+    "goal": [
+     "in",
+     "tomato_sauce_1",
+     "coffee_table_table_region"
+    ]
+   }
+  ],
+  "Ideal/case7": [
+   {
+    "text": "Pick up chocolate pudding from coffee table",
+    "goal": [
+     "pick",
+     "chocolate_pudding_1"
+    ]
+   },
+   {
+    "text": "Place chocolate pudding into akita black bowl",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up butter from coffee table",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place butter into akita black bowl",
+    "goal": [
+     "in",
+     "butter_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Turn on flat stove in cook region",
+    "goal": [
+     "turnon",
+     "flat_stove_1"
+    ]
+   },
+   {
+    "text": "Pick up frypan from coffee table",
+    "goal": [
+     "pick",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place frypan on flat stove in cook region",
+    "goal": [
+     "in",
+     "chefmate_8_frypan_1",
+     "flat_stove_1_cook_region"
+    ]
+   }
+  ],
+  "Ideal/case8": [
+   {
+    "text": "Open the short cabinet middle region",
+    "goal": [
+     "open",
+     "short_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Pick up the cream cheese from coffee table",
+    "goal": [
+     "pick",
+     "cream_cheese_1"
+    ]
+   },
+   {
+    "text": "Place down the cream cheese into short cabinet middle region",
+    "goal": [
+     "in",
+     "cream_cheese_1",
+     "short_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Pick up the chocolate pudding from coffee table",
+    "goal": [
+     "pick",
+     "chocolate_pudding_1"
+    ]
+   },
+   {
+    "text": "Place down the chocolate pudding into akita black bowl",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "short_cabinet_1_bottom_region"
+    ]
+   },
+   {
+    "text": "Pick up the wine bottle from coffee table",
+    "goal": [
+     "pick",
+     "wine_bottle_1"
+    ]
+   },
+   {
+    "text": "Pour out the contents of wine bottle into white yellow mug",
+    "goal": [
+     "pour",
+     "wine_bottle_1",
+     "white_yellow_mug_1"
+    ]
+   }
+  ],
+  "Ideal/case9": [
+   {
+    "text": "Pick up the white bowl from the wooden cabinet at top side",
+    "goal": [
+     "pick",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Place down the white bowl on the coffee table",
+    "goal": [
+     "in",
+     "white_bowl_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the cookies from the coffee table",
+    "goal": [
+     "pick",
+     "cookies_1"
+    ]
+   },
+   {
+    "text": "Place down the cookies into the white bowl",
+    "goal": null,
+    "error": "no acceptable goal for 'Place down the cookies into the white bowl': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Place the cookies on the coffee table",
+    "goal": [
+     "in",
+     "cookies_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the chocolate pudding from the coffee table",
+    "goal": [
+     "pick",
+     "chocolate_pudding_1"
+    ]
+   },
+   {
+    "text": "Place down the chocolate pudding into the white bowl",
+    "goal": null,
+    "error": "no acceptable goal for 'Place down the chocolate pudding into the white bowl': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Place the chocolate pudding on the coffee table",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Open the microwave",
+    "goal": [
+     "open",
+     "microwave_1"
+    ]
+   },
+   {
+    "text": "Pick up the white bowl from the coffee table",
+    "goal": [
+     "pick",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Place the white bowl into the microwave",
+    "goal": [
+     "in",
+     "white_bowl_1",
+     "microwave_1_heating_region"
+    ]
+   }
+  ],
+  "Ideal/case10": [
+   {
+    "text": "Pick up the cookies from the coffee table",
+    "goal": [
+     "pick",
+     "cookies_1"
+    ]
+   },
+   {
+    "text": "Place down the cookies into basket in contain region",
+    "goal": [
+     "in",
+     "cookies_1",
+     "basket_1_contain_region"
+    ]
+   },
+   {
+    "text": "Pick up the tomato sauce from coffee table",
+    "goal": [
+     "pick",
+     "tomato_sauce_1"
+    ]
+   },
+   {
+    "text": "Pour out the tomato sauce onto frypan",
+    "goal": [
+     "pour",
+     "tomato_sauce_1",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place the tomato sauce on the coffee table",
+    "goal": [
+     "in",
+     "tomato_sauce_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the bbq sauce from the coffee table",
+    "goal": [
+     "pick",
+     "bbq_sauce_1"
+    ]
+   },
+   {
+    "text": "Pour out the bbq sauce onto frypan",
+    "goal": [
+     "pour",
+     "bbq_sauce_1",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place the bbq sauce sauce on the coffee table",
+    "goal": [
+     "in",
+     "bbq_sauce_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the wine from coffee table",
+    "goal": [
+     "pick",
+     "wine_bottle_1"
+    ]
+   },
+   {
+    "text": "Pour out the wine from wine bottle into red coffee mug",
+    "goal": [
+     "pour",
+     "wine_bottle_1",
+     "red_coffee_mug_1"
+    ]
+   },
+   {
+    "text": "Place down the wine onto coffee table",
+    "goal": [
+     "in",
+     "wine_bottle_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the white yellow mug from coffee table",
+    "goal": [
+     "pick",
+     "white_yellow_mug_1"
+    ]
+   },
+   {
+    "text": "Place down the white yellow mug into wooden tray in contain region",
+    "goal": [
+     "in",
+     "white_yellow_mug_1",
+     "wooden_tray_1_contain_region"
+    ]
+   }
+  ],
+  "Random_Disturbance/case1": [
+   {
+    "text": "Pick up cream cheese from coffee table",
+    "goal": [
+     "pick",
+     "cream_cheese_1"
+    ]
+   },
+   {
+    "text": "Place down cream cheese into white storage box placed at bottom side",
+    "goal": [
+     "in",
+     "cream_cheese_1",
+     "white_storage_box_1_bottom_side"
+    ]
+   },
+   {
+    "text": "Pick up popcorn from coffee table",
+    "goal": [
+     "pick",
+     "popcorn_1"
+    ]
+   },
+   {
+    "text": "Place down popcorn into white storage box placed at right side",
+    "goal": [
+     "in",
+     "popcorn_1",
+     "white_storage_box_1_right_side"
+    ]
+   },
+   {
+    "text": "Pick up butter from coffee table",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place down butter into white storage box placed at left side",
+    "goal": [
+     "in",
+     "butter_1",
+     "white_storage_box_1_left_side"
+    ]
+   }
+  ],
+  "Random_Disturbance/case2": [
+   {
+    "text": "Pick up the cream cheese from the coffee table.",
+    "goal": [
+     "pick",
+     "cream_cheese_1"
+    ]
+   },
+   {
+    "text": "Place the cream cheese into the white storage box at top side",
+    "goal": [
+     "in",
+     "cream_cheese_1",
+     "white_storage_box_1_top_side"
+    ]
+   },
+   {
+    "text": "Pick the frypan from the coffee table",
+    "goal": [
+     "pick",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place the frypan onto the rack",
+    "goal": [
+     "in",
+     "chefmate_8_frypan_1",
+     "wine_rack_1_top_region"
+    ]
+   }
+  ],
+  "Random_Disturbance/case3": [
+   {
+    "text": "Pick up the plate from coffee table",
+    "goal": [
+     "pick",
+     "plate_1"
+    ]
+   },
+   {
+    "text": "Place the plate on dining set group",
+    "goal": [
+     "in",
+     "plate_1",
+     "dining_set_group_1_center_region"
+    ]
+   },
+   {
+    "text": "Pick up the popcorn from dining set group",
+    "goal": [
+     "pick",
+     "popcorn_1"
+    ]
+   },
+   {
+    "text": "Place the popcorn on the plate",
+    "goal": [
+     "on",
+     "popcorn_1",
+     "plate_1"
+    ]
+   },
+   {
+    "text": "Place the popcorn on dining set group",
+    "goal": [
+     "in",
+     "popcorn_1",
+     "dining_set_group_1_center_region"
+    ]
+   },
+   {
+    "text": "Pick up the cookies from dining set group",
+    "goal": [
+     "pick",
+     "cookies_1"
+    ]
+   },
+   {
+    "text": "Place the cookies on the plate",
+    "goal": null,
+    "error": "no acceptable goal for 'Place the cookies on the plate': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Place the cookies on the dining set group",
+    "goal": [
+     "in",
+     "cookies_1",
+     "dining_set_group_1_center_region"
+    ]
+   },
+   {
+    "text": "Pick up the wine bottle from dining set group",
+    "goal": [
+     "pick",
+     "wine_bottle_1"
+    ]
+   },
+   {
+    "text": "Pour out the wine bottle onto the plate",
+    "goal": [
+     "pour",
+     "wine_bottle_1",
+     "plate_1"
+    ]
+   }
+  ],
+  "Random_Disturbance/case4": [
+   {
+    "text": "Pick up cream cheese from coffee table",
+    "goal": [
+     "pick",
+     "cream_cheese_1"
+    ]
+   },
+   {
+    "text": "Place cream cheese into white bowl",
+    "goal": null,
+    "error": "no acceptable goal for 'Place cream cheese into white bowl': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Pick up popcorn from coffee table",
+    "goal": [
+     "pick",
+     "popcorn_1"
+    ]
+   },
+   {
+    "text": "Place popcorn into white bowl",
+    "goal": [
+     "pour",
+     "popcorn_1",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Pick up frypan from coffee table",
+    "goal": [
+     "pick",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place frypan on wooden cabinet top side",
+    "goal": [
+     "in",
+     "chefmate_8_frypan_1",
+     "wooden_cabinet_1_top_side"
+    ]
+   }
+  ],
+  "Random_Disturbance/case5": [
+   {
+    "text": "Pick up the chocolate pudding from wooden cabinet top side",
+    "goal": [
+     "pick",
+     "chocolate_pudding_1"
+    ]
+   },
+   {
+    "text": "Place the chocolate pudding on the plate",
+    "goal": [
+     "on",
+     "chocolate_pudding_1",
+     "plate_1"
+    ]
+   },
+   {
+    "text": "Place the chocolate pudding on the coffee table",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the wine bottle from coffee table",
+    "goal": [
+     "pick",
+     "wine_bottle_1"
+    ]
+   },
+   {
+    "text": "Pour out wine from the wine bottle onto the plate",
+    "goal": [
+     "pour",
+     "wine_bottle_1",
+     "plate_1"
+    ]
+   },
+   {
+    "text": "Place the wine bottle on the coffee table",
+    "goal": [
+     "on",
+     "wine_bottle_1",
+     "coffee_table_table_region"
+    ]
+   }
+  ],
+  "Random_Disturbance/case6": [
+   {
+    "text": "Open the short cabinet in middle region",
+    "goal": [
+     "open",
+     "short_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Pick up the butter from coffee table",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place down the butter into the short cabinet in middle region",
+    "goal": [
+     "in",
+     "butter_1",
+     "short_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Pick up the tomato sauce from coffee table",
+    "goal": [
+     "pick",
+     "tomato_sauce_1"
+    ]
+   },
+   {
+    "text": "Pour out the tomato sauce onto the plate",
+    "goal": [
+     "pour",
+     "tomato_sauce_1",
+     "plate_1"
+    ]
+   },
+   {
+    "text": "Place the tomato sauce on the coffee table",
+    "goal": [
+     "in",
+     "tomato_sauce_1",
+     "coffee_table_table_region"
+    ]
+   }
+  ],
+  "Random_Disturbance/case7": [
+   {
+    "text": "Pick up chocolate pudding from coffee table",
+    "goal": [
+     "pick",
+     "chocolate_pudding_1"
+    ]
+   },
+   {
+    "text": "Place chocolate pudding into akita black bowl",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up butter from coffee table",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place butter into akita black bowl",
+    "goal": [
+     "in",
+     "butter_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Turn on flat stove in cook region",
+    "goal": [
+     "turnon",
+     "flat_stove_1"
+    ]
+   },
+   {
+    "text": "Pick up frypan from coffee table",
+    "goal": [
+     "pick",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place frypan on flat stove in cook region",
+    "goal": [
+     "in",
+     "chefmate_8_frypan_1",
+     "flat_stove_1_cook_region"
+    ]
+   }
+  ],
+  "Random_Disturbance/case8": [
+   {
+    "text": "Open the short cabinet middle region",
+    "goal": [
+     "open",
+     "short_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Pick up the cream cheese from coffee table",
+    "goal": [
+     "pick",
+     "cream_cheese_1"
+    ]
+   },
+   {
+    "text": "Place down the cream cheese into short cabinet middle region",
+    "goal": [
+     "in",
+     "cream_cheese_1",
+     "short_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Pick up the chocolate pudding from coffee table",
+    "goal": [
+     "pick",
+     "chocolate_pudding_1"
+    ]
+   },
+   {
+    "text": "Place down the chocolate pudding into akita black bowl",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "short_cabinet_1_bottom_region"
+    ]
+   },
+   {
+    "text": "Pick up the wine bottle from coffee table",
+    "goal": [
+     "pick",
+     "wine_bottle_1"
+    ]
+   },
+   {
+    "text": "Pour out the contents of wine bottle into white yellow mug",
+    "goal": [
+     "pour",
+     "wine_bottle_1",
+     "white_yellow_mug_1"
+    ]
+   }
+  ],
+  "Random_Disturbance/case9": [
+   {
+    "text": "Pick up the white bowl from the wooden cabinet at top side",
+    "goal": [
+     "pick",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Place down the white bowl on the coffee table",
+    "goal": [
+     "in",
+     "white_bowl_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the cookies from the coffee table",
+    "goal": [
+     "pick",
+     "cookies_1"
+    ]
+   },
+   {
+    "text": "Place down the cookies into the white bowl",
+    "goal": null,
+    "error": "no acceptable goal for 'Place down the cookies into the white bowl': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Place the cookies on the coffee table",
+    "goal": [
+     "in",
+     "cookies_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the chocolate pudding from the coffee table",
+    "goal": [
+     "pick",
+     "chocolate_pudding_1"
+    ]
+   },
+   {
+    "text": "Place down the chocolate pudding into the white bowl",
+    "goal": null,
+    "error": "no acceptable goal for 'Place down the chocolate pudding into the white bowl': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Place the chocolate pudding on the coffee table",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Open the microwave",
+    "goal": [
+     "open",
+     "microwave_1"
+    ]
+   },
+   {
+    "text": "Pick up the white bowl from the coffee table",
+    "goal": [
+     "pick",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Place the white bowl into the microwave",
+    "goal": [
+     "in",
+     "white_bowl_1",
+     "microwave_1_heating_region"
+    ]
+   }
+  ],
+  "Random_Disturbance/case10": [
+   {
+    "text": "Pick up the cookies from the coffee table",
+    "goal": [
+     "pick",
+     "cookies_1"
+    ]
+   },
+   {
+    "text": "Place down the cookies into basket in contain region",
+    "goal": [
+     "in",
+     "cookies_1",
+     "basket_1_contain_region"
+    ]
+   },
+   {
+    "text": "Pick up the tomato sauce from coffee table",
+    "goal": [
+     "pick",
+     "tomato_sauce_1"
+    ]
+   },
+   {
+    "text": "Pour out the tomato sauce onto frypan",
+    "goal": [
+     "pour",
+     "tomato_sauce_1",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place the tomato sauce on the coffee table",
+    "goal": [
+     "in",
+     "tomato_sauce_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the bbq sauce from the coffee table",
+    "goal": [
+     "pick",
+     "bbq_sauce_1"
+    ]
+   },
+   {
+    "text": "Pour out the bbq sauce onto frypan",
+    "goal": [
+     "pour",
+     "bbq_sauce_1",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place the bbq sauce sauce on the coffee table",
+    "goal": [
+     "in",
+     "bbq_sauce_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the wine from coffee table",
+    "goal": [
+     "pick",
+     "wine_bottle_1"
+    ]
+   },
+   {
+    "text": "Pour out the wine from wine bottle into red coffee mug",
+    "goal": [
+     "pour",
+     "wine_bottle_1",
+     "red_coffee_mug_1"
+    ]
+   },
+   {
+    "text": "Place down the wine onto coffee table",
+    "goal": [
+     "in",
+     "wine_bottle_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the white yellow mug from coffee table",
+    "goal": [
+     "pick",
+     "white_yellow_mug_1"
+    ]
+   },
+   {
+    "text": "Place down the white yellow mug into wooden tray in contain region",
+    "goal": [
+     "in",
+     "white_yellow_mug_1",
+     "wooden_tray_1_contain_region"
+    ]
+   }
+  ],
+  "Observation_Mismatching/case1": [
+   {
+    "text": "Pick up cream cheese from coffee table",
+    "goal": [
+     "pick",
+     "cream_cheese_1"
+    ]
+   },
+   {
+    "text": "Place down cream cheese into white storage box placed at bottom side",
+    "goal": [
+     "in",
+     "cream_cheese_1",
+     "white_storage_box_1_bottom_side"
+    ]
+   },
+   {
+    "text": "Pick up popcorn from coffee table",
+    "goal": [
+     "pick",
+     "popcorn_1"
+    ]
+   },
+   {
+    "text": "Place down popcorn into white storage box placed at right side",
+    "goal": [
+     "in",
+     "popcorn_1",
+     "white_storage_box_1_right_side"
+    ]
+   },
+   {
+    "text": "Pick up butter from coffee table",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place down butter into white storage box placed at left side",
+    "goal": [
+     "in",
+     "butter_1",
+     "white_storage_box_1_left_side"
+    ]
+   }
+  ],
+  "Observation_Mismatching/case2": [
+   {
+    "text": "Pick up the cream cheese from the coffee table.",
+    "goal": [
+     "pick",
+     "cream_cheese_1"
+    ]
+   },
+   {
+    "text": "Place the cream cheese into the white storage box at top side",
+    "goal": [
+     "in",
+     "cream_cheese_1",
+     "white_storage_box_1_top_side"
+    ]
+   },
+   {
+    "text": "Pick the frypan from the coffee table",
+    "goal": [
+     "pick",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place the frypan onto the rack",
+    "goal": [
+     "in",
+     "chefmate_8_frypan_1",
+     "wine_rack_1_top_region"
+    ]
+   }
+  ],
+  "Observation_Mismatching/case3": [
+   {
+    "text": "Pick up the plate from coffee table",
+    "goal": [
+     "pick",
+     "plate_1"
+    ]
+   },
+   {
+    "text": "Place the plate on dining set group",
+    "goal": [
+     "in",
+     "plate_1",
+     "dining_set_group_1_center_region"
+    ]
+   },
+   {
+    "text": "Pick up the popcorn from dining set group",
+    "goal": [
+     "pick",
+     "popcorn_1"
+    ]
+   },
+   {
+    "text": "Place the popcorn on the plate",
+    "goal": [
+     "on",
+     "popcorn_1",
+     "plate_1"
+    ]
+   },
+   {
+    "text": "Place the popcorn on dining set group",
+    "goal": [
+     "in",
+     "popcorn_1",
+     "dining_set_group_1_center_region"
+    ]
+   },
+   {
+    "text": "Pick up the cookies from dining set group",
+    "goal": [
+     "pick",
+     "cookies_1"
+    ]
+   },
+   {
+    "text": "Place the cookies on the plate",
+    "goal": null,
+    "error": "no acceptable goal for 'Place the cookies on the plate': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Place the cookies on the dining set group",
+    "goal": [
+     "in",
+     "cookies_1",
+     "dining_set_group_1_center_region"
+    ]
+   },
+   {
+    "text": "Pick up the wine bottle from dining set group",
+    "goal": [
+     "pick",
+     "wine_bottle_1"
+    ]
+   },
+   {
+    "text": "Pour out the wine bottle onto the plate",
+    "goal": [
+     "pour",
+     "wine_bottle_1",
+     "plate_1"
+    ]
+   }
+  ],
+  "Observation_Mismatching/case4": [
+   {
+    "text": "Pick up cream cheese from coffee table",
+    "goal": [
+     "pick",
+     "cream_cheese_1"
+    ]
+   },
+   {
+    "text": "Place cream cheese into white bowl",
+    "goal": null,
+    "error": "no acceptable goal for 'Place cream cheese into white bowl': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Pick up popcorn from coffee table",
+    "goal": [
+     "pick",
+     "popcorn_1"
+    ]
+   },
+   {
+    "text": "Place popcorn into white bowl",
+    "goal": [
+     "pour",
+     "popcorn_1",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Pick up frypan from coffee table",
+    "goal": [
+     "pick",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place frypan on wooden cabinet top side",
+    "goal": [
+     "in",
+     "chefmate_8_frypan_1",
+     "wooden_cabinet_1_top_side"
+    ]
+   }
+  ],
+  "Observation_Mismatching/case5": [
+   {
+    "text": "Pick up the chocolate pudding from wooden cabinet top side",
+    "goal": [
+     "pick",
+     "chocolate_pudding_1"
+    ]
+   },
+   {
+    "text": "Place the chocolate pudding on the plate",
+    "goal": [
+     "on",
+     "chocolate_pudding_1",
+     "plate_1"
+    ]
+   },
+   {
+    "text": "Place the chocolate pudding on the coffee table",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the wine bottle from coffee table",
+    "goal": [
+     "pick",
+     "wine_bottle_1"
+    ]
+   },
+   {
+    "text": "Pour out wine from the wine bottle onto the plate",
+    "goal": [
+     "pour",
+     "wine_bottle_1",
+     "plate_1"
+    ]
+   },
+   {
+    "text": "Place the wine bottle on the coffee table",
+    "goal": [
+     "on",
+     "wine_bottle_1",
+     "coffee_table_table_region"
+    ]
+   }
+  ],
+  "Observation_Mismatching/case6": [
+   {
+    "text": "Open the short cabinet in middle region",
+    "goal": [
+     "open",
+     "short_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Pick up the butter from coffee table",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place down the butter into the short cabinet in middle region",
+    "goal": [
+     "in",
+     "butter_1",
+     "short_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Pick up the tomato sauce from coffee table",
+    "goal": [
+     "pick",
+     "tomato_sauce_1"
+    ]
+   },
+   {
+    "text": "Pour out the tomato sauce onto the plate",
+    "goal": [
+     "pour",
+     "tomato_sauce_1",
+     "plate_1"
+    ]
+   },
+   {
+    "text": "Place the tomato sauce on the coffee table",
+    "goal": [
+     "in",
+     "tomato_sauce_1",
+     "coffee_table_table_region"
+    ]
+   }
+  ],
+  "Observation_Mismatching/case7": [
+   {
+    "text": "Pick up chocolate pudding from coffee table",
+    "goal": [
+     "pick",
+     "chocolate_pudding_1"
+    ]
+   },
+   {
+    "text": "Place chocolate pudding into akita black bowl",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up butter from coffee table",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place butter into akita black bowl",
+    "goal": [
+     "in",
+     "butter_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Turn on flat stove in cook region",
+    "goal": [
+     "turnon",
+     "flat_stove_1"
+    ]
+   },
+   {
+    "text": "Pick up frypan from coffee table",
+    "goal": [
+     "pick",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place frypan on flat stove in cook region",
+    "goal": [
+     "in",
+     "chefmate_8_frypan_1",
+     "flat_stove_1_cook_region"
+    ]
+   }
+  ],
+  "Observation_Mismatching/case8": [
+   {
+    "text": "Open the short cabinet middle region",
+    "goal": [
+     "open",
+     "short_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Pick up the cream cheese from coffee table",
+    "goal": [
+     "pick",
+     "cream_cheese_1"
+    ]
+   },
+   {
+    "text": "Place down the cream cheese into short cabinet middle region",
+    "goal": [
+     "in",
+     "cream_cheese_1",
+     "short_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Pick up the chocolate pudding from coffee table",
+    "goal": [
+     "pick",
+     "chocolate_pudding_1"
+    ]
+   },
+   {
+    "text": "Place down the chocolate pudding into akita black bowl",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "short_cabinet_1_bottom_region"
+    ]
+   },
+   {
+    "text": "Pick up the wine bottle from coffee table",
+    "goal": [
+     "pick",
+     "wine_bottle_1"
+    ]
+   },
+   {
+    "text": "Pour out the contents of wine bottle into white yellow mug",
+    "goal": [
+     "pour",
+     "wine_bottle_1",
+     "white_yellow_mug_1"
+    ]
+   }
+  ],
+  "Observation_Mismatching/case9": [
+   {
+    "text": "Pick up the white bowl from the wooden cabinet at top side",
+    "goal": [
+     "pick",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Place down the white bowl on the coffee table",
+    "goal": [
+     "in",
+     "white_bowl_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the cookies from the coffee table",
+    "goal": [
+     "pick",
+     "cookies_1"
+    ]
+   },
+   {
+    "text": "Place down the cookies into the white bowl",
+    "goal": null,
+    "error": "no acceptable goal for 'Place down the cookies into the white bowl': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Place the cookies on the coffee table",
+    "goal": [
+     "in",
+     "cookies_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the chocolate pudding from the coffee table",
+    "goal": [
+     "pick",
+     "chocolate_pudding_1"
+    ]
+   },
+   {
+    "text": "Place down the chocolate pudding into the white bowl",
+    "goal": null,
+    "error": "no acceptable goal for 'Place down the chocolate pudding into the white bowl': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Place the chocolate pudding on the coffee table",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Open the microwave",
+    "goal": [
+     "open",
+     "microwave_1"
+    ]
+   },
+   {
+    "text": "Pick up the white bowl from the coffee table",
+    "goal": [
+     "pick",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Place the white bowl into the microwave",
+    "goal": [
+     "in",
+     "white_bowl_1",
+     "microwave_1_heating_region"
+    ]
+   }
+  ],
+  "Observation_Mismatching/case10": [
+   {
+    "text": "Pick up the cookies from the coffee table",
+    "goal": [
+     "pick",
+     "cookies_1"
+    ]
+   },
+   {
+    "text": "Place down the cookies into basket in contain region",
+    "goal": [
+     "in",
+     "cookies_1",
+     "basket_1_contain_region"
+    ]
+   },
+   {
+    "text": "Pick up the tomato sauce from coffee table",
+    "goal": [
+     "pick",
+     "tomato_sauce_1"
+    ]
+   },
+   {
+    "text": "Pour out the tomato sauce onto frypan",
+    "goal": [
+     "pour",
+     "tomato_sauce_1",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place the tomato sauce on the coffee table",
+    "goal": [
+     "in",
+     "tomato_sauce_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the bbq sauce from the coffee table",
+    "goal": [
+     "pick",
+     "bbq_sauce_1"
+    ]
+   },
+   {
+    "text": "Pour out the bbq sauce onto frypan",
+    "goal": [
+     "pour",
+     "bbq_sauce_1",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place the bbq sauce sauce on the coffee table",
+    "goal": [
+     "in",
+     "bbq_sauce_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the wine from coffee table",
+    "goal": [
+     "pick",
+     "wine_bottle_1"
+    ]
+   },
+   {
+    "text": "Pour out the wine from wine bottle into red coffee mug",
+    "goal": [
+     "pour",
+     "wine_bottle_1",
+     "red_coffee_mug_1"
+    ]
+   },
+   {
+    "text": "Place down the wine onto coffee table",
+    "goal": [
+     "in",
+     "wine_bottle_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the white yellow mug from coffee table",
+    "goal": [
+     "pick",
+     "white_yellow_mug_1"
+    ]
+   },
+   {
+    "text": "Place down the white yellow mug into wooden tray in contain region",
+    "goal": [
+     "in",
+     "white_yellow_mug_1",
+     "wooden_tray_1_contain_region"
+    ]
+   }
+  ],
+  "Mix/case1": [
+   {
+    "text": "Open the wooden cabinet top region",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Close the wooden cabinet top region",
+    "goal": [
+     "close",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Open the wooden cabinet middle region",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Close the wooden cabinet middle region",
+    "goal": [
+     "close",
+     "wooden_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Open the wooden cabinet bottom region",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_bottom_region"
+    ]
+   },
+   {
+    "text": "Pick up the butter from the wooden cabinet bottom region",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place the butter on the kitchen table",
+    "goal": [
+     "in",
+     "butter_1",
+     "kitchen_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the cream cheese from the kitchen table",
+    "goal": [
+     "pick",
+     "cream_cheese_1"
+    ]
+   },
+   {
+    "text": "Pour the cream cheese into the red coffee mug",
+    "goal": [
+     "pour",
+     "cream_cheese_1",
+     "red_coffee_mug_1"
+    ]
+   },
+   {
+    "text": "Place cream cheese on the kitchen table",
+    "goal": [
+     "in",
+     "cream_cheese_1",
+     "kitchen_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the plate from the kitchen table",
+    "goal": [
+     "pick",
+     "plate_1"
+    ]
+   },
+   {
+    "text": "Place the plate into the wooden shelf top side",
+    "goal": [
+     "in",
+     "plate_1",
+     "wooden_shelf_1_top_side"
+    ]
+   }
+  ],
+  "Mix/case2": [
+   {
+    "text": "Open the wooden cabinet top region.",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Pick up frypan from the table.",
+    "goal": [
+     "pick",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place frypan on flat stove cook region.",
+    "goal": [
+     "in",
+     "chefmate_8_frypan_1",
+     "flat_stove_1_cook_region"
+    ]
+   },
+   {
+    "text": "Pick up butter from wooden cabinet.",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place butter into frypan.",
+    "goal": [
+     "pour",
+     "butter_1",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Put the butter on the coffee table.",
+    "goal": [
+     "in",
+     "butter_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Turn on the flat stove cook region.",
+    "goal": [
+     "turnon",
+     "flat_stove_1"
+    ]
+   },
+   {
+    "text": "Pick up wine bottle from coffee table.",
+    "goal": [
+     "pick",
+     "wine_bottle_1"
+    ]
+   },
+   {
+    "text": "Pour wine from wine bottle into white yellow mug.",
+    "goal": [
+     "pour",
+     "wine_bottle_1",
+     "white_yellow_mug_1"
+    ]
+   },
+   {
+    "text": "Place the wine bottle on the coffee table",
+    "goal": [
+     "in",
+     "wine_bottle_1",
+     "coffee_table_table_region"
+    ]
+   }
+  ],
+  "Mix/case3": [
+   {
+    "text": "Open the white cabinet top region",
+    "goal": [
+     "open",
+     "white_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Close the white cabinet top region",
+    "goal": [
+     "close",
+     "white_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Open the white cabinet middle region",
+    "goal": [
+     "open",
+     "white_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Pick up the butter from the white cabinet",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Pour the butter into the frypan",
+    "goal": [
+     "pour",
+     "butter_1",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place the butter on the coffee table.",
+    "goal": [
+     "in",
+     "butter_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the bbq sauce from the coffee table",
+    "goal": [
+     "pick",
+     "bbq_sauce_1"
+    ]
+   },
+   {
+    "text": "Pour the bbq sauce into the frypan",
+    "goal": [
+     "pour",
+     "bbq_sauce_1",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place the barbecue sauce on the coffee table.",
+    "goal": [
+     "in",
+     "bbq_sauce_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the orange juice from the coffee table",
+    "goal": [
+     "pick",
+     "orange_juice_1"
+    ]
+   },
+   {
+    "text": "Pour the orange juice into the red coffee mug",
+    "goal": [
+     "pour",
+     "orange_juice_1",
+     "red_coffee_mug_1"
+    ]
+   },
+   {
+    "text": "Place the orange juice back on the coffee table.",
+    "goal": [
+     "in",
+     "orange_juice_1",
+     "coffee_table_table_region"
+    ]
+   }
+  ],
+  "Mix/case4": [
+   {
+    "text": "Pick up the white bowl from the coffee table",
+    "goal": [
+     "pick",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Place down the white bowl on the coffee table",
+    "goal": [
+     "in",
+     "white_bowl_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the cookies from the coffee table",
+    "goal": [
+     "pick",
+     "cookies_1"
+    ]
+   },
+   {
+    "text": "Place down the cookies into the white bowl",
+    "goal": null,
+    "error": "no acceptable goal for 'Place down the cookies into the white bowl': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Place the cookies on the coffee table",
+    "goal": [
+     "in",
+     "cookies_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the chocolate pudding from the coffee table",
+    "goal": [
+     "pick",
+     "chocolate_pudding_1"
+    ]
+   },
+   {
+    "text": "Place down the chocolate pudding into the white bowl",
+    "goal": null,
+    "error": "no acceptable goal for 'Place down the chocolate pudding into the white bowl': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Place the chocolate pudding on the coffee table",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Open the microwave",
+    "goal": [
+     "open",
+     "microwave_1"
+    ]
+   },
+   {
+    "text": "Pick up the white bowl from the coffee table",
+    "goal": [
+     "pick",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Place the white bowl into the microwave",
+    "goal": [
+     "in",
+     "white_bowl_1",
+     "microwave_1_heating_region"
+    ]
+   },
+   {
+    "text": "Open the top region of the wooden cabinet",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_top_region"
+    ]
+   }
+  ],
+  "Mix/case5": [
+   {
+    "text": "Pick up the akita black bowl from coffee table.",
+    "goal": [
+     "pick",
+     "akita_black_bowl_1"
+    ]
+   },
+   {
+    "text": "Place the akita black bowl on table surface.",
+    "goal": [
+     "in",
+     "akita_black_bowl_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the popcorn from coffee table.",
+    "goal": [
+     "pick",
+     "popcorn_1"
+    ]
+   },
+   {
+    "text": "Place the popcorn on coffee table.",
+    "goal": [
+     "in",
+     "popcorn_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the alphabet soup from coffee table.",
+    "goal": [
+     "pick",
+     "alphabet_soup_1"
+    ]
+   },
+   {
+    "text": "Pour out the alphabet soup into the akita black bowl.",
+    "goal": [
+     "pour",
+     "alphabet_soup_1",
+     "akita_black_bowl_1"
+    ]
+   },
+   {
+    "text": "Place the empty alphabet soup on table surface.",
+    "goal": [
+     "in",
+     "alphabet_soup_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Open the microwave.",
+    "goal": [
+     "open",
+     "microwave_1"
+    ]
+   },
+   {
+    "text": "Pick up the milk from its storage.",
+    "goal": [
+     "pick",
+     "milk_1"
+    ]
+   },
+   {
+    "text": "Pour out the milk into the white yellow mug.",
+    "goal": [
+     "pour",
+     "milk_1",
+     "white_yellow_mug_1"
+    ]
+   },
+   {
+    "text": "Place the milk on table surface.",
+    "goal": [
+     "in",
+     "milk_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Open the top region of the white cabinet",
+    "goal": [
+     "open",
+     "white_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Pick up the popcorn from coffee table.",
+    "goal": [
+     "pick",
+     "popcorn_1"
+    ]
+   },
+   {
+    "text": "Place the popcorn on coffee table.",
+    "goal": [
+     "in",
+     "popcorn_1",
+     "coffee_table_table_region"
+    ]
+   }
+  ],
+  "Mix/case6": [
+   {
+    "text": "Open the wooden cabinet top region",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Close the wooden cabinet top region",
+    "goal": [
+     "close",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Open the wooden cabinet middle region",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Pick up the butter from the wooden cabinet middle region",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place the butter on the kitchen table",
+    "goal": [
+     "in",
+     "butter_1",
+     "kitchen_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the cream cheese from the kitchen table",
+    "goal": [
+     "pick",
+     "cream_cheese_1"
+    ]
+   },
+   {
+    "text": "Pour the cream cheese into the red coffee mug",
+    "goal": [
+     "pour",
+     "cream_cheese_1",
+     "red_coffee_mug_1"
+    ]
+   },
+   {
+    "text": "Place cream cheese on the kitchen table",
+    "goal": [
+     "in",
+     "cream_cheese_1",
+     "kitchen_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the plate from the kitchen table",
+    "goal": [
+     "pick",
+     "plate_1"
+    ]
+   },
+   {
+    "text": "Place the plate on the wooden shelf top side",
+    "goal": [
+     "in",
+     "plate_1",
+     "wooden_shelf_1_top_side"
+    ]
+   }
+  ],
+  "Mix/case7": [
+   {
+    "text": "Pick up the butter from coffee table",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place the butter onto the rack",
+    "goal": [
+     "on",
+     "butter_1",
+     "rack_1"
+    ]
+   },
+   {
+    "text": "Pick up the red coffee mug from coffee table",
+    "goal": [
+     "pick",
+     "red_coffee_mug_1"
+    ]
+   },
+   {
+    "text": "Place the red coffee mug onto the rack",
+    "goal": [
+     "on",
+     "red_coffee_mug_1",
+     "rack_1"
+    ]
+   },
+   {
+    "text": "Pick up the milk from coffee table",
+    "goal": [
+     "pick",
+     "milk_1"
+    ]
+   },
+   {
+    "text": "Pour out the milk from the milk container",
+    "goal": [
+     "pour",
+     "milk_1",
+     "red_coffee_mug_1"
+    ]
+   },
+   {
+    "text": "Place down the milk onto coffee table",
+    "goal": [
+     "in",
+     "milk_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Open the wooden cabinet top region",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_top_region"
+    ]
+   }
+  ],
+  "Mix/case8": [
+   {
+    "text": "Pick up the butter from coffee table",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place the butter onto the rack",
+    "goal": [
+     "on",
+     "butter_1",
+     "rack_1"
+    ]
+   },
+   {
+    "text": "Pick up the red coffee mug from coffee table",
+    "goal": [
+     "pick",
+     "red_coffee_mug_1"
+    ]
+   },
+   {
+    "text": "Place the red coffee mug onto the rack",
+    "goal": [
+     "on",
+     "red_coffee_mug_1",
+     "rack_1"
+    ]
+   },
+   {
+    "text": "Pick up the milk from coffee table",
+    "goal": [
+     "pick",
+     "milk_1"
+    ]
+   },
+   {
+    "text": "Pour out the milk from the milk container",
+    "goal": [
+     "pour",
+     "milk_1",
+     "red_coffee_mug_1"
+    ]
+   },
+   {
+    "text": "Place down the milk onto coffee table",
+    "goal": [
+     "in",
+     "milk_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Open the wooden cabinet top region",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_top_region"
+    ]
+   }
+  ],
+  "Mix/case9": [
+   {
+    "text": "Pick up the butter from coffee table",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place the butter onto the rack",
+    "goal": [
+     "on",
+     "butter_1",
+     "rack_1"
+    ]
+   },
+   {
+    "text": "Pick up the red coffee mug from coffee table",
+    "goal": [
+     "pick",
+     "red_coffee_mug_1"
+    ]
+   },
+   {
+    "text": "Place the red coffee mug onto the rack",
+    "goal": [
+     "on",
+     "red_coffee_mug_1",
+     "rack_1"
+    ]
+   },
+   {
+    "text": "Pick up the milk from coffee table",
+    "goal": [
+     "pick",
+     "milk_1"
+    ]
+   },
+   {
+    "text": "Pour out the milk from the milk container",
+    "goal": [
+     "pour",
+     "milk_1",
+     "red_coffee_mug_1"
+    ]
+   },
+   {
+    "text": "Place down the milk onto coffee table",
+    "goal": [
+     "in",
+     "milk_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Open the wooden cabinet top region",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Pick up the butter from the wooden cabinet top region",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place the butter on the coffee table",
+    "goal": [
+     "in",
+     "butter_1",
+     "coffee_table_table_region"
+    ]
+   }
+  ],
+  "Mix/case10": [
+   {
+    "text": "Open the wooden cabinet top region.",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Close the wooden cabinet top region.",
+    "goal": [
+     "close",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Open the wooden cabinet middle region.",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Pick up the white bowl from the wooden cabinet",
+    "goal": [
+     "pick",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Place down the white bowl on the coffee table",
+    "goal": [
+     "in",
+     "white_bowl_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the cookies from the coffee table",
+    "goal": [
+     "pick",
+     "cookies_1"
+    ]
+   },
+   {
+    "text": "Place down the cookies into the white bowl",
+    "goal": null,
+    "error": "no acceptable goal for 'Place down the cookies into the white bowl': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Place the cookies on the coffee table",
+    "goal": [
+     "in",
+     "cookies_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the chocolate pudding from the coffee table",
+    "goal": [
+     "pick",
+     "chocolate_pudding_1"
+    ]
+   },
+   {
+    "text": "Place down the chocolate pudding into the white bowl",
+    "goal": null,
+    "error": "no acceptable goal for 'Place down the chocolate pudding into the white bowl': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Place the chocolate pudding on the coffee table",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the white bowl from the coffee table",
+    "goal": [
+     "pick",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Place the white bowl into the wooden cabinet at top side",
+    "goal": [
+     "in",
+     "white_bowl_1",
+     "wooden_cabinet_1_top_side"
+    ]
+   }
+  ],
+  "Memory_Execution/case1": [
+   {
+    "text": "Pick up the butter from coffee table",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place the butter onto the rack",
+    "goal": [
+     "on",
+     "butter_1",
+     "rack_1"
+    ]
+   },
+   {
+    "text": "Pick up the red coffee mug from coffee table",
+    "goal": [
+     "pick",
+     "red_coffee_mug_1"
+    ]
+   },
+   {
+    "text": "Place the red coffee mug onto the rack",
+    "goal": [
+     "on",
+     "red_coffee_mug_1",
+     "rack_1"
+    ]
+   },
+   {
+    "text": "Pick up the milk from coffee table",
+    "goal": [
+     "pick",
+     "milk_1"
+    ]
+   },
+   {
+    "text": "Pour out the milk from the milk container",
+    "goal": [
+     "pour",
+     "milk_1",
+     "red_coffee_mug_1"
+    ]
+   },
+   {
+    "text": "Place down the milk onto coffee table",
+    "goal": [
+     "in",
+     "milk_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Open the wooden cabinet top region",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_top_region"
+    ]
+   }
+  ],
+  "Memory_Execution/case2": [
+   {
+    "text": "Pick up the butter from coffee table",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place the butter onto the rack",
+    "goal": [
+     "on",
+     "butter_1",
+     "rack_1"
+    ]
+   },
+   {
+    "text": "Pick up the red coffee mug from coffee table",
+    "goal": [
+     "pick",
+     "red_coffee_mug_1"
+    ]
+   },
+   {
+    "text": "Place the red coffee mug onto the rack",
+    "goal": [
+     "on",
+     "red_coffee_mug_1",
+     "rack_1"
+    ]
+   },
+   {
+    "text": "Pick up the milk from coffee table",
+    "goal": [
+     "pick",
+     "milk_1"
+    ]
+   },
+   {
+    "text": "Pour out the milk from the milk container",
+    "goal": [
+     "pour",
+     "milk_1",
+     "red_coffee_mug_1"
+    ]
+   },
+   {
+    "text": "Place down the milk onto coffee table",
+    "goal": [
+     "in",
+     "milk_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Open the wooden cabinet top region",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_top_region"
+    ]
+   }
+  ],
+  "Memory_Execution/case3": [
+   {
+    "text": "Pick up the butter from coffee table",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place the butter onto the rack",
+    "goal": [
+     "on",
+     "butter_1",
+     "rack_1"
+    ]
+   },
+   {
+    "text": "Pick up the red coffee mug from coffee table",
+    "goal": [
+     "pick",
+     "red_coffee_mug_1"
+    ]
+   },
+   {
+    "text": "Place the red coffee mug onto the rack",
+    "goal": [
+     "on",
+     "red_coffee_mug_1",
+     "rack_1"
+    ]
+   },
+   {
+    "text": "Pick up the milk from coffee table",
+    "goal": [
+     "pick",
+     "milk_1"
+    ]
+   },
+   {
+    "text": "Pour out the milk from the milk container",
+    "goal": [
+     "pour",
+     "milk_1",
+     "red_coffee_mug_1"
+    ]
+   },
+   {
+    "text": "Place down the milk onto coffee table",
+    "goal": [
+     "in",
+     "milk_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Open the wooden cabinet top region",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Pick up the butter from the wooden cabinet top region",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place the butter on the coffee table",
+    "goal": [
+     "in",
+     "butter_1",
+     "coffee_table_table_region"
+    ]
+   }
+  ],
+  "Memory_Execution/case4": [
+   {
+    "text": "Pick up the butter from the kitchen table",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Pour the butter into the red coffee mug",
+    "goal": [
+     "pour",
+     "butter_1",
+     "red_coffee_mug_1"
+    ]
+   },
+   {
+    "text": "Place butter on the kitchen table",
+    "goal": [
+     "in",
+     "butter_1",
+     "kitchen_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the plate from the kitchen table",
+    "goal": [
+     "pick",
+     "plate_1"
+    ]
+   },
+   {
+    "text": "Place the plate into the wooden shelf top side",
+    "goal": [
+     "in",
+     "plate_1",
+     "wooden_shelf_1_top_side"
+    ]
+   },
+   {
+    "text": "Open the wooden cabinet top region",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Pick up the butter from the wooden cabinet top region",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place butter on the kitchen table",
+    "goal": [
+     "in",
+     "butter_1",
+     "kitchen_table_table_region"
+    ]
+   }
+  ],
+  "Memory_Execution/case5": [
+   {
+    "text": "Pick up the chocolate pudding from wooden cabinet",
+    "goal": [
+     "pick",
+     "chocolate_pudding_1"
+    ]
+   },
+   {
+    "text": "Place the chocolate pudding on the plate",
+    "goal": [
+     "on",
+     "chocolate_pudding_1",
+     "plate_1"
+    ]
+   },
+   {
+    "text": "Place the chocolate pudding on the coffee table",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the wine bottle from coffee table",
+    "goal": [
+     "pick",
+     "wine_bottle_1"
+    ]
+   },
+   {
+    "text": "Pour out wine from the wine bottle onto the plate",
+    "goal": [
+     "pour",
+     "wine_bottle_1",
+     "plate_1"
+    ]
+   },
+   {
+    "text": "Place the wine bottle on the coffee table",
+    "goal": [
+     "on",
+     "wine_bottle_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Open the wooden cabinet top region",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_top_region"
+    ]
+   }
+  ],
+  "Memory_Execution/case6": [
+   {
+    "text": "Pick up the white bowl from the coffee table",
+    "goal": [
+     "pick",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Place down the white bowl on the coffee table",
+    "goal": [
+     "in",
+     "white_bowl_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the cookies from the coffee table",
+    "goal": [
+     "pick",
+     "cookies_1"
+    ]
+   },
+   {
+    "text": "Place down the cookies into the white bowl",
+    "goal": null,
+    "error": "no acceptable goal for 'Place down the cookies into the white bowl': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Place the cookies on the coffee table",
+    "goal": [
+     "in",
+     "cookies_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the chocolate pudding from the coffee table",
+    "goal": [
+     "pick",
+     "chocolate_pudding_1"
+    ]
+   },
+   {
+    "text": "Place down the chocolate pudding into the white bowl",
+    "goal": null,
+    "error": "no acceptable goal for 'Place down the chocolate pudding into the white bowl': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Place the chocolate pudding on the coffee table",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Open the microwave",
+    "goal": [
+     "open",
+     "microwave_1"
+    ]
+   },
+   {
+    "text": "Pick up the white bowl from the coffee table",
+    "goal": [
+     "pick",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Place the white bowl into the microwave",
+    "goal": [
+     "in",
+     "white_bowl_1",
+     "microwave_1_heating_region"
+    ]
+   },
+   {
+    "text": "Open the top region of the wooden cabinet",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_top_region"
+    ]
+   }
+  ],
+  "Memory_Execution/case7": [
+   {
+    "text": "Pick up the white bowl from the coffee table",
+    "goal": [
+     "pick",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Place down the white bowl on the coffee table",
+    "goal": [
+     "in",
+     "white_bowl_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the cookies from the coffee table",
+    "goal": [
+     "pick",
+     "cookies_1"
+    ]
+   },
+   {
+    "text": "Place down the cookies into the white bowl",
+    "goal": null,
+    "error": "no acceptable goal for 'Place down the cookies into the white bowl': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Place the cookies on the coffee table",
+    "goal": [
+     "in",
+     "cookies_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the chocolate pudding from the coffee table",
+    "goal": [
+     "pick",
+     "chocolate_pudding_1"
+    ]
+   },
+   {
+    "text": "Place down the chocolate pudding into the white bowl",
+    "goal": null,
+    "error": "no acceptable goal for 'Place down the chocolate pudding into the white bowl': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Put the chocolate pudding on the coffee table",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Open the microwave",
+    "goal": [
+     "open",
+     "microwave_1"
+    ]
+   },
+   {
+    "text": "Pick up the white bowl from the coffee table",
+    "goal": [
+     "pick",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Place the white bowl into the microwave",
+    "goal": [
+     "in",
+     "white_bowl_1",
+     "microwave_1_heating_region"
+    ]
+   },
+   {
+    "text": "Open the top region of the wooden cabinet",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_top_region"
+    ]
+   }
+  ],
+  "Memory_Execution/case8": [
+   {
+    "text": "Pick up the akita black bowl from coffee table.",
+    "goal": [
+     "pick",
+     "akita_black_bowl_1"
+    ]
+   },
+   {
+    "text": "Place the akita black bowl on table surface.",
+    "goal": [
+     "in",
+     "akita_black_bowl_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the popcorn from coffee table.",
+    "goal": [
+     "pick",
+     "popcorn_1"
+    ]
+   },
+   {
+    "text": "Place the popcorn on coffee table.",
+    "goal": [
+     "in",
+     "popcorn_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the alphabet soup from coffee table.",
+    "goal": [
+     "pick",
+     "alphabet_soup_1"
+    ]
+   },
+   {
+    "text": "Pour out the alphabet soup into the akita black bowl.",
+    "goal": [
+     "pour",
+     "alphabet_soup_1",
+     "akita_black_bowl_1"
+    ]
+   },
+   {
+    "text": "Place the empty alphabet soup on table surface.",
+    "goal": [
+     "in",
+     "alphabet_soup_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Open the microwave at top side.",
+    "goal": [
+     "open",
+     "microwave_1"
+    ]
+   },
+   {
+    "text": "Pick up the akita black bowl with soup from table surface.",
+    "goal": [
+     "pick",
+     "akita_black_bowl_1"
+    ]
+   },
+   {
+    "text": "Place the akita black bowl with soup into the microwave heating region.",
+    "goal": [
+     "in",
+     "akita_black_bowl_1",
+     "microwave_1_heating_region"
+    ]
+   },
+   {
+    "text": "Pick up the milk from its storage.",
+    "goal": [
+     "pick",
+     "milk_1"
+    ]
+   },
+   {
+    "text": "Pour out the milk into the white yellow mug.",
+    "goal": [
+     "pour",
+     "milk_1",
+     "white_yellow_mug_1"
+    ]
+   },
+   {
+    "text": "Place the milk on table surface.",
+    "goal": [
+     "in",
+     "milk_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Open the top region of the white cabinet",
+    "goal": [
+     "open",
+     "white_cabinet_1_top_region"
+    ]
+   }
+  ],
+  "Memory_Execution/case9": [
+   {
+    "text": "Pick up the akita black bowl from coffee table.",
+    "goal": [
+     "pick",
+     "akita_black_bowl_1"
+    ]
+   },
+   {
+    "text": "Place the akita black bowl on table surface.",
+    "goal": [
+     "in",
+     "akita_black_bowl_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the popcorn from coffee table.",
+    "goal": [
+     "pick",
+     "popcorn_1"
+    ]
+   },
+   {
+    "text": "Place the popcorn on coffee table.",
+    "goal": [
+     "in",
+     "popcorn_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the alphabet soup from coffee table.",
+    "goal": [
+     "pick",
+     "alphabet_soup_1"
+    ]
+   },
+   {
+    "text": "Pour out the alphabet soup into the akita black bowl.",
+    "goal": [
+     "pour",
+     "alphabet_soup_1",
+     "akita_black_bowl_1"
+    ]
+   },
+   {
+    "text": "Place the empty alphabet soup on table surface.",
+    "goal": [
+     "in",
+     "alphabet_soup_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Open the microwave at top side.",
+    "goal": null,
+    "error": "no acceptable goal for 'Open the microwave at top side.': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Pick up the akita black bowl with soup from table surface.",
+    "goal": [
+     "pick",
+     "akita_black_bowl_1"
+    ]
+   },
+   {
+    "text": "Place the akita black bowl with soup into the microwave heating region.",
+    "goal": [
+     "in",
+     "akita_black_bowl_1",
+     "microwave_1_heating_region"
+    ]
+   },
+   {
+    "text": "Pick up the milk from its storage.",
+    "goal": [
+     "pick",
+     "milk_1"
+    ]
+   },
+   {
+    "text": "Pour out the milk into the white yellow mug.",
+    "goal": [
+     "pour",
+     "milk_1",
+     "white_yellow_mug_1"
+    ]
+   },
+   {
+    "text": "Place the milk on table surface.",
+    "goal": [
+     "in",
+     "milk_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Open the top region of the white cabinet",
+    "goal": [
+     "open",
+     "white_cabinet_1_top_region"
+    ]
+   }
+  ],
+  "Memory_Execution/case10": [
+   {
+    "text": "Pick up the akita black bowl from coffee table.",
+    "goal": [
+     "pick",
+     "akita_black_bowl_1"
+    ]
+   },
+   {
+    "text": "Place the akita black bowl on table surface.",
+    "goal": [
+     "in",
+     "akita_black_bowl_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the popcorn from coffee table.",
+    "goal": [
+     "pick",
+     "popcorn_1"
+    ]
+   },
+   {
+    "text": "Place the popcorn on coffee table.",
+    "goal": [
+     "in",
+     "popcorn_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the alphabet soup from coffee table.",
+    "goal": [
+     "pick",
+     "alphabet_soup_1"
+    ]
+   },
+   {
+    "text": "Pour out the alphabet soup into the akita black bowl.",
+    "goal": [
+     "pour",
+     "alphabet_soup_1",
+     "akita_black_bowl_1"
+    ]
+   },
+   {
+    "text": "Place the empty alphabet soup on table surface.",
+    "goal": [
+     "in",
+     "alphabet_soup_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Open the microwave.",
+    "goal": [
+     "open",
+     "microwave_1"
+    ]
+   },
+   {
+    "text": "Pick up the milk from its storage.",
+    "goal": [
+     "pick",
+     "milk_1"
+    ]
+   },
+   {
+    "text": "Pour out the milk into the white yellow mug.",
+    "goal": [
+     "pour",
+     "milk_1",
+     "white_yellow_mug_1"
+    ]
+   },
+   {
+    "text": "Place the milk on table surface.",
+    "goal": [
+     "in",
+     "milk_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Open the top region of the white cabinet",
+    "goal": [
+     "open",
+     "white_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Pick up the popcorn from coffee table.",
+    "goal": [
+     "pick",
+     "popcorn_1"
+    ]
+   },
+   {
+    "text": "Place the popcorn on coffee table.",
+    "goal": [
+     "in",
+     "popcorn_1",
+     "coffee_table_table_region"
+    ]
+   }
+  ],
+  "Memory_Exploration/case1": [
+   {
+    "text": "Open the wooden cabinet top region",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Close the wooden cabinet top region",
+    "goal": [
+     "close",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Open the wooden cabinet middle region",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Close the wooden cabinet middle region",
+    "goal": [
+     "close",
+     "wooden_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Open the wooden cabinet bottom region",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_bottom_region"
+    ]
+   },
+   {
+    "text": "Pick up the butter from the wooden cabinet bottom region",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place the butter on the kitchen table",
+    "goal": [
+     "in",
+     "butter_1",
+     "kitchen_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the cream cheese from the kitchen table",
+    "goal": [
+     "pick",
+     "cream_cheese_1"
+    ]
+   },
+   {
+    "text": "Pour the cream cheese into the red coffee mug",
+    "goal": [
+     "pour",
+     "cream_cheese_1",
+     "red_coffee_mug_1"
+    ]
+   },
+   {
+    "text": "Place cream cheese on the kitchen table",
+    "goal": [
+     "in",
+     "cream_cheese_1",
+     "kitchen_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the plate from the kitchen table",
+    "goal": [
+     "pick",
+     "plate_1"
+    ]
+   },
+   {
+    "text": "Place the plate into the wooden shelf top side",
+    "goal": [
+     "in",
+     "plate_1",
+     "wooden_shelf_1_top_side"
+    ]
+   }
+  ],
+  "Memory_Exploration/case2": [
+   {
+    "text": "Open the wooden cabinet top region",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Close the wooden cabinet top region",
+    "goal": [
+     "close",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Open the wooden cabinet middle region",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Pick up the butter from the wooden cabinet middle region",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place the butter on the kitchen table",
+    "goal": [
+     "in",
+     "butter_1",
+     "kitchen_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the cream cheese from the kitchen table",
+    "goal": [
+     "pick",
+     "cream_cheese_1"
+    ]
+   },
+   {
+    "text": "Pour the cream cheese into the red coffee mug",
+    "goal": [
+     "pour",
+     "cream_cheese_1",
+     "red_coffee_mug_1"
+    ]
+   },
+   {
+    "text": "Place cream cheese on the kitchen table",
+    "goal": [
+     "in",
+     "cream_cheese_1",
+     "kitchen_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the plate from the kitchen table",
+    "goal": [
+     "pick",
+     "plate_1"
+    ]
+   },
+   {
+    "text": "Place the plate on the wooden shelf top side",
+    "goal": [
+     "in",
+     "plate_1",
+     "wooden_shelf_1_top_side"
+    ]
+   }
+  ],
+  "Memory_Exploration/case3": [
+   {
+    "text": "Open the wooden cabinet top region.",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Close the wooden cabinet top region.",
+    "goal": [
+     "close",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Open the wooden cabinet middle region.",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Pick up the frypan pan from the coffee table",
+    "goal": [
+     "pick",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place frypan on flat stove cook region.",
+    "goal": [
+     "in",
+     "chefmate_8_frypan_1",
+     "flat_stove_1_cook_region"
+    ]
+   },
+   {
+    "text": "Pick up butter from wooden cabinet.",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place butter into frypan.",
+    "goal": [
+     "pour",
+     "butter_1",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Put butter on the coffee table",
+    "goal": [
+     "in",
+     "butter_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Turn on the flat stove cook region.",
+    "goal": [
+     "turnon",
+     "flat_stove_1"
+    ]
+   },
+   {
+    "text": "Pick up wine bottle from coffee table.",
+    "goal": [
+     "pick",
+     "wine_bottle_1"
+    ]
+   },
+   {
+    "text": "Pour wine from wine bottle into white yellow mug.",
+    "goal": [
+     "pour",
+     "wine_bottle_1",
+     "white_yellow_mug_1"
+    ]
+   },
+   {
+    "text": "Place the wine bottle on the coffee table",
+    "goal": [
+     "in",
+     "wine_bottle_1",
+     "coffee_table_table_region"
+    ]
+   }
+  ],
+  "Memory_Exploration/case4": [
+   {
+    "text": "Open the wooden cabinet top region.",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Pick up the frypan on the table.",
+    "goal": [
+     "pick",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place frypan on flat stove cook region.",
+    "goal": [
+     "in",
+     "chefmate_8_frypan_1",
+     "flat_stove_1_cook_region"
+    ]
+   },
+   {
+    "text": "Pick up butter from wooden cabinet.",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place butter into frypan.",
+    "goal": [
+     "pour",
+     "butter_1",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Put the butter on the coffee table.",
+    "goal": [
+     "in",
+     "butter_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Turn on the flat stove cook region.",
+    "goal": [
+     "turnon",
+     "flat_stove_1"
+    ]
+   },
+   {
+    "text": "Pick up wine bottle from coffee table.",
+    "goal": [
+     "pick",
+     "wine_bottle_1"
+    ]
+   },
+   {
+    "text": "Pour wine from wine bottle into white yellow mug.",
+    "goal": [
+     "pour",
+     "wine_bottle_1",
+     "white_yellow_mug_1"
+    ]
+   },
+   {
+    "text": "Place the wine bottle on the coffee table",
+    "goal": [
+     "in",
+     "wine_bottle_1",
+     "coffee_table_table_region"
+    ]
+   }
+  ],
+  "Memory_Exploration/case5": [
+   {
+    "text": "Open the wooden cabinet top region.",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Close the wooden cabinet top region.",
+    "goal": [
+     "close",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Open the wooden cabinet middle region.",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Close the wooden cabinet middle region.",
+    "goal": [
+     "close",
+     "wooden_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Open the wooden cabinet bottom region.",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_bottom_region"
+    ]
+   },
+   {
+    "text": "Pick up frypan from coffee table.",
+    "goal": [
+     "pick",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place frypan on flat stove cook region.",
+    "goal": [
+     "in",
+     "chefmate_8_frypan_1",
+     "flat_stove_1_cook_region"
+    ]
+   },
+   {
+    "text": "Pick up butter from wooden cabinet.",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Place butter into frypan.",
+    "goal": [
+     "pour",
+     "butter_1",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Put the butter on the coffee table.",
+    "goal": [
+     "in",
+     "butter_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Turn on the flat stove cook region.",
+    "goal": [
+     "turnon",
+     "flat_stove_1"
+    ]
+   },
+   {
+    "text": "Pick up wine bottle from coffee table.",
+    "goal": [
+     "pick",
+     "wine_bottle_1"
+    ]
+   },
+   {
+    "text": "Pour wine from wine bottle into white yellow mug.",
+    "goal": [
+     "pour",
+     "wine_bottle_1",
+     "white_yellow_mug_1"
+    ]
+   },
+   {
+    "text": "Place the wine bottle on the coffee table",
+    "goal": [
+     "in",
+     "wine_bottle_1",
+     "coffee_table_table_region"
+    ]
+   }
+  ],
+  "Memory_Exploration/case6": [
+   {
+    "text": "Open the white cabinet top region",
+    "goal": [
+     "open",
+     "white_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Close the white cabinet top region",
+    "goal": [
+     "close",
+     "white_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Open the white cabinet middle region",
+    "goal": [
+     "open",
+     "white_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Pick up the butter from the white cabinet",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Pour the butter into the frypan",
+    "goal": [
+     "pour",
+     "butter_1",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place the butter on the coffee table.",
+    "goal": [
+     "in",
+     "butter_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the bbq sauce from the coffee table",
+    "goal": [
+     "pick",
+     "bbq_sauce_1"
+    ]
+   },
+   {
+    "text": "Pour the bbq sauce into the frypan",
+    "goal": [
+     "pour",
+     "bbq_sauce_1",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place the barbecue sauce on the coffee table.",
+    "goal": [
+     "in",
+     "bbq_sauce_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the orange juice from the coffee table",
+    "goal": [
+     "pick",
+     "orange_juice_1"
+    ]
+   },
+   {
+    "text": "Pour the orange juice into the red coffee mug",
+    "goal": [
+     "pour",
+     "orange_juice_1",
+     "red_coffee_mug_1"
+    ]
+   },
+   {
+    "text": "Place the orange juice back on the coffee table.",
+    "goal": [
+     "in",
+     "orange_juice_1",
+     "coffee_table_table_region"
+    ]
+   }
+  ],
+  "Memory_Exploration/case7": [
+   {
+    "text": "Open the white cabinet top region",
+    "goal": [
+     "open",
+     "white_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Pick up the butter from the white cabinet",
+    "goal": [
+     "pick",
+     "butter_1"
+    ]
+   },
+   {
+    "text": "Pour the butter into the frypan",
+    "goal": [
+     "pour",
+     "butter_1",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place the butter on the coffee table.",
+    "goal": [
+     "in",
+     "butter_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the bbq sauce from the coffee table",
+    "goal": [
+     "pick",
+     "bbq_sauce_1"
+    ]
+   },
+   {
+    "text": "Pour the bbq sauce into the frypan",
+    "goal": [
+     "pour",
+     "bbq_sauce_1",
+     "chefmate_8_frypan_1"
+    ]
+   },
+   {
+    "text": "Place the barbecue sauce on the coffee table.",
+    "goal": [
+     "in",
+     "bbq_sauce_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the orange juice from the coffee table",
+    "goal": [
+     "pick",
+     "orange_juice_1"
+    ]
+   },
+   {
+    "text": "Pour the orange juice into the red coffee mug",
+    "goal": [
+     "pour",
+     "orange_juice_1",
+     "red_coffee_mug_1"
+    ]
+   },
+   {
+    "text": "Place the orange juice back on the coffee table.",
+    "goal": [
+     "in",
+     "orange_juice_1",
+     "coffee_table_table_region"
+    ]
+   }
+  ],
+  "Memory_Exploration/case8": [
+   {
+    "text": "Open the wooden cabinet top region.",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Close the wooden cabinet top region.",
+    "goal": [
+     "close",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Open the wooden cabinet middle region.",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Close the wooden cabinet middle region.",
+    "goal": [
+     "close",
+     "wooden_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Open the wooden cabinet bottom region.",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_bottom_region"
+    ]
+   },
+   {
+    "text": "Pick up the white bowl from the wooden cabinet",
+    "goal": [
+     "pick",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Place down the white bowl on the coffee table",
+    "goal": [
+     "in",
+     "white_bowl_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the cookies from the coffee table",
+    "goal": [
+     "pick",
+     "cookies_1"
+    ]
+   },
+   {
+    "text": "Place down the cookies into the white bowl",
+    "goal": null,
+    "error": "no acceptable goal for 'Place down the cookies into the white bowl': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Place the cookies on the coffee table",
+    "goal": [
+     "in",
+     "cookies_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the chocolate pudding from the coffee table",
+    "goal": [
+     "pick",
+     "chocolate_pudding_1"
+    ]
+   },
+   {
+    "text": "Pour the chocolate pudding into the white bowl",
+    "goal": [
+     "pour",
+     "chocolate_pudding_1",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Place the chocolate pudding on the coffee table",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the white bowl from the coffee table",
+    "goal": [
+     "pick",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Place the white bowl onto the wooden cabinet at top side",
+    "goal": [
+     "in",
+     "white_bowl_1",
+     "wooden_cabinet_1_top_side"
+    ]
+   }
+  ],
+  "Memory_Exploration/case9": [
+   {
+    "text": "Open the wooden cabinet top region.",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Close the wooden cabinet top region.",
+    "goal": [
+     "close",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Open the wooden cabinet middle region.",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_middle_region"
+    ]
+   },
+   {
+    "text": "Pick up the white bowl from the wooden cabinet",
+    "goal": [
+     "pick",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Place down the white bowl on the coffee table",
+    "goal": [
+     "in",
+     "white_bowl_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the cookies from the coffee table",
+    "goal": [
+     "pick",
+     "cookies_1"
+    ]
+   },
+   {
+    "text": "Place down the cookies into the white bowl",
+    "goal": null,
+    "error": "no acceptable goal for 'Place down the cookies into the white bowl': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Place the cookies on the coffee table",
+    "goal": [
+     "in",
+     "cookies_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the chocolate pudding from the coffee table",
+    "goal": [
+     "pick",
+     "chocolate_pudding_1"
+    ]
+   },
+   {
+    "text": "Place down the chocolate pudding into the white bowl",
+    "goal": null,
+    "error": "no acceptable goal for 'Place down the chocolate pudding into the white bowl': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Place the chocolate pudding on the coffee table",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the white bowl from the coffee table",
+    "goal": [
+     "pick",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Place the white bowl into the wooden cabinet at top side",
+    "goal": [
+     "in",
+     "white_bowl_1",
+     "wooden_cabinet_1_top_side"
+    ]
+   }
+  ],
+  "Memory_Exploration/case10": [
+   {
+    "text": "Open the wooden cabinet top region.",
+    "goal": [
+     "open",
+     "wooden_cabinet_1_top_region"
+    ]
+   },
+   {
+    "text": "Pick up the white bowl from the wooden cabinet",
+    "goal": [
+     "pick",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Place down the white bowl on the coffee table",
+    "goal": [
+     "in",
+     "white_bowl_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the cookies from the coffee table",
+    "goal": [
+     "pick",
+     "cookies_1"
+    ]
+   },
+   {
+    "text": "Place down the cookies into the white bowl",
+    "goal": null,
+    "error": "no acceptable goal for 'Place down the cookies into the white bowl': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Place the cookies on the coffee table",
+    "goal": [
+     "in",
+     "cookies_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the chocolate pudding from the coffee table",
+    "goal": [
+     "pick",
+     "chocolate_pudding_1"
+    ]
+   },
+   {
+    "text": "Place down the chocolate pudding into the white bowl",
+    "goal": null,
+    "error": "no acceptable goal for 'Place down the chocolate pudding into the white bowl': goal: no acceptable answer in 3 attempts"
+   },
+   {
+    "text": "Place the  chocolate pudding  on the coffee table",
+    "goal": [
+     "in",
+     "chocolate_pudding_1",
+     "coffee_table_table_region"
+    ]
+   },
+   {
+    "text": "Pick up the white bowl from the coffee table",
+    "goal": [
+     "pick",
+     "white_bowl_1"
+    ]
+   },
+   {
+    "text": "Place the white bowl onto the top side of wooden cabinet",
+    "goal": [
+     "in",
+     "white_bowl_1",
+     "wooden_cabinet_1_top_side"
+    ]
+   }
+  ]
+ }
+}
