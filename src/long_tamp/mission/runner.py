@@ -132,6 +132,45 @@ class MissionRunner:
         """The world state as sorted ground atoms."""
         return sorted(str(atom) for atom in parse_state(self.world()()))
 
+    def observe_start(self, source: Any, **options: Any) -> Any:
+        """Start the mission with the objects where ``source`` (an
+        ``ObjectPoseSource``) sees them instead of where the scene file puts
+        them (#138, ADR-0016). Call it before the mission runs.
+
+        Returns the :class:`~long_tamp.planning.observed.ObservedScene`;
+        ``options`` go to ``place_observed``. An observation that can't be
+        planned from raises ``ObservationRejected`` and changes nothing; so
+        does a source that sees none of the objects (``ValueError``).
+        """
+        from long_tamp.planning.observed import ObservationRejected, observe_task
+
+        observed = observe_task(
+            self.scene.task,
+            source,
+            q=self.scene.q_init,
+            grasps=self.planner.grasp_tracker.current_grasps,
+            **options,
+        )
+        print(f"\n=== observed start ===\n{observed.report()}", flush=True)
+        if not observed.ok:
+            raise ObservationRejected(observed)
+        if observed.unseen and not observed.settled:
+            raise ValueError(
+                "the pose source sees none of the scene's objects "
+                f"({', '.join(observed.unseen)}): has it started?"
+            )
+        # Every phase puts the objects nobody holds back at the scene's initial
+        # configuration, so each copy of it has to change.
+        self.scene.q_init = list(observed.q)
+        self.scene.task.q_init = list(observed.q)
+        configs = getattr(getattr(self.scene.task, "config_gen", None), "configs", None)
+        if configs and "q_init" in configs:
+            configs["q_init"] = list(observed.q)
+        for refiner in (self.refiner, self.scene.extras.get("refiner")):
+            if refiner is not None and getattr(refiner, "q_scene_init", None):
+                refiner.q_scene_init = list(observed.q)
+        return observed
+
     def plan_from_goal(
         self,
         state: list[str] | None = None,

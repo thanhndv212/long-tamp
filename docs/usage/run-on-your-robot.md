@@ -159,7 +159,7 @@ executor = PlanExecutor(session, backend=backend, policy=ExecutionPolicy(max_sta
 ```
 
 `RemoteBackend` forwards `start`, `poll` and `cancel`, and the optional methods the served
-backend has: `start_error`, `observed_config`, `disturb`, `open_gripper`, `close_gripper`
+backend has: `start_error`, `observed_config`, `object_poses`, `disturb`, `open_gripper`, `close_gripper`
 and `gripper_state`. The wire is length-prefixed JSON, never pickle. Paths travel as
 sampled arrays, and anything the codec doesn't know is refused
 ([ADR-0007](../adr/0007-remote-execution.md)).
@@ -228,7 +228,9 @@ observe)`, which plans the step again from `observe(like)`. Without `on_drift` t
 fails with reason `drift`. See [drift](execution.md#drift-replanning-from-the-observed-state).
 
 `observed_config` only knows the arm's joints, so it keeps the objects from `like`. Until
-perception reports object poses, a moved object is caught by grasp verification, not here.
+#139, an object moved during the mission is caught by grasp verification, not here. Where the
+objects are at the start can come from perception: give the backend an `object_poses()`
+(ADR-0014) and call `MissionRunner.observe_start(backend)` ([ADR-0016](../adr/0016-observed-planning-scene.md)).
 
 ## 6. Grippers and grasp verification
 

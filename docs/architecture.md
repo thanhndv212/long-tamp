@@ -317,7 +317,7 @@ its own:
 | Package | Its job | Main types | Docs |
 |---|---|---|---|
 | `backends/` | the one HPP binding | `BackendBase`, `PyHPPBackend`, `create_planner` | [Install](INSTALL.md) |
-| `planning/` | scenes, constraints, graphs, configs, path recording | `SceneBuilder`, `ConstraintBuilder`, `GraphBuilder`, `SequentialConstraintGraphFactory`, `GraspStateTracker`, `ConfigGenerator`, `PathRecorder` | [Standalone usage](usage/standalone-usage.md) |
+| `planning/` | scenes, constraints, graphs, configs, path recording | `SceneBuilder`, `ConstraintBuilder`, `GraphBuilder`, `SequentialConstraintGraphFactory`, `GraspStateTracker`, `ConfigGenerator`, `PathRecorder`, `place_observed` | [Standalone usage](usage/standalone-usage.md) |
 | `tasks/` | multi-phase grasp sequences, recovery, the refiner | `GraspSequencePlanner`, `run_block_with_recovery`, `Refiner`, `GraspSequenceRefiner`, `MissionCheckpoint`, `ManipulationTask` | [Refiner](usage/refiner.md) |
 | `mission/` | mission domains and the generic loop around them, operator chat, mission UI | `MissionDomain`, `BaseMissionDomain`, `MissionRunner`, `MissionChat`, `check_domain`, `TemplateDomain` | [Write your own mission](usage/write-your-own-mission.md), [ADR-0011](adr/0011-mission-domain.md), [ADR-0012](adr/0012-mission-runner.md) |
 | `tasks/task_planning/` | plan format, validation, task planners, repair, BT compiler, events, model roles | `TaskPlan`, `CapabilityRegistry`, `TaskPlanningSession`, `run_plan`, `to_pddl`, `FastDownwardPlanner`, `plan_execute_repair`, `compile_behavior_tree`, `SkillSpec`, `ObjectPoseSource`, `GeometricState` | [Task planning](usage/task-planning-pddl.md), [Events](usage/events.md), [Skills](usage/skills.md) |

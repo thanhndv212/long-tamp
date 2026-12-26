@@ -120,6 +120,24 @@ All three are an `ObjectPoseSource` (ADR-0014), so the predicates don't know whi
 read. `NoisyPoses` wraps any source. Its noise depends on the seed, the object and the
 timestamp only, so a run repeats.
 
+To plan a mission from what a source sees instead of the poses in the scene file, call
+`observe_start` before running it (ADR-0016):
+
+```python
+from long_tamp.planning import ObservationRejected
+
+try:
+    observed = runner.observe_start(seen)                        # a MissionRunner
+except ObservationRejected as error:
+    print(error.facts)                                           # ["penetrates(part1, workbench)"]
+```
+
+Each object is levelled and moved vertically onto its support, within `PlacementTolerance`
+(10 mm and 0.2 rad by default). An object that is not seen keeps its pose from the scene file
+and is listed in `observed.unseen`; one that is held stays in its grasp. The simulator has no
+poses before `reset(q)` or its first command, and `observe_start` refuses a source that sees
+nothing.
+
 - **Extras:** markers need OpenCV (`pip install "long-tamp[sim,vision]"`). The camera alone
   needs only `sim`.
 - **No display:** set `MUJOCO_GL=egl` (GPU) or `osmesa` (software) before Python starts.

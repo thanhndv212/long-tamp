@@ -1250,7 +1250,10 @@ class MuJoCoBackend:
 
     def object_poses(self) -> dict[str, ObservedPose]:
         """The exact poses of the scene's objects, by object name: the backend
-        is an ``ObjectPoseSource`` (see ``long_tamp.sim.pose_sources``)."""
+        is an ``ObjectPoseSource`` (see ``long_tamp.sim.pose_sources``). Empty
+        before ``reset`` or the first command: nothing is anywhere yet."""
+        if not self.data.xquat[0].any():  # no kinematics computed yet
+            return {}
         objects = {name.split("/")[0]: name for name in self._objects}
         return BodyPoses(self.model, self.data, objects).object_poses()
 

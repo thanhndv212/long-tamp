@@ -102,6 +102,7 @@ nav:
           - "0013 Splitting the two large classes": adr/0013-splitting-the-two-large-classes.md
           - "0014 Observed object poses": adr/0014-observed-object-poses.md
           - "0015 Simulated camera": adr/0015-simulated-camera.md
+          - "0016 Observed planning scene": adr/0016-observed-planning-scene.md
   - Plans:
       - Roadmap: plans/roadmap.md
       - "Simulation benchmark selection": plans/sim-benchmark-selection.md

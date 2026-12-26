@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Observed object poses (#137, ADR-0014): the `ObjectPoseSource` protocol, and
   `GeometricState`, a world-state source that reads `at(o, spot)`, `on(a, b)` and `clear(o)`
   from it with tolerances per predicate.
+- Planning from observed poses (#138, ADR-0016): `MissionRunner.observe_start(source)` starts a
+  mission with the objects where an `ObjectPoseSource` sees them, levelled and settled on their
+  supports. A pose inside another body, tipped over or out of bounds raises
+  `ObservationRejected` with facts such as `penetrates(part1, workbench)`.
+  `long_tamp.planning.place_observed` does the same on plain Pinocchio models.
+  `ProcessBackend` and `RemoteBackend` forward `object_poses`.
 - RoboCerebra's `Random_Disturbance`, `Observation_Mismatching` and `Mix` conditions (#247)
   in `evaluate_case` and `evaluate.py`: objects are shifted and the instruction lags as in
   the benchmark, seeded. An object seen to jump makes the policy plan again

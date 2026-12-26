@@ -303,7 +303,7 @@ The mission runtime that uses every layer (task planner, refiner, executor, repa
 Object poses from sensors feed the predicates and the planning scene, and an object moved mid-mission is caught before the step that depends on it.
 
 - [x] [#137](https://github.com/thanhndv212/long-tamp/issues/137) Observed object poses and geometric predicates
-- [ ] [#138](https://github.com/thanhndv212/long-tamp/issues/138) Planning scene from observed poses
+- [x] [#138](https://github.com/thanhndv212/long-tamp/issues/138) Planning scene from observed poses
 - [ ] [#139](https://github.com/thanhndv212/long-tamp/issues/139) Object drift check and replan
 - [ ] [#140](https://github.com/thanhndv212/long-tamp/issues/140) Reconcile observation with belief
 - [x] [#151](https://github.com/thanhndv212/long-tamp/issues/151) Simulated camera, rendered views and marker poses (moved from M11: the exit test below needs it)
