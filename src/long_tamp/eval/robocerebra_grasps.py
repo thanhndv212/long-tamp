@@ -49,6 +49,7 @@ def add_grasp_handles(
     *,
     max_handles: int = 6,
     max_tilted: int = 4,
+    max_spread: int = 4,
     planner_params: GraspPlannerParams | None = None,
     objects: Iterable[str] | None = None,
 ) -> dict[str, Any]:
@@ -62,7 +63,10 @@ def add_grasp_handles(
     Up to ``max_tilted`` handles more follow: the top-down grasps pitched
     about their closing axis (:data:`TILTS`), the pads on the same contacts.
     By an object close to the robot's base, a top-down grasp folds the elbow
-    to its stop; leaning the hand toward the robot unfolds it.
+    to its stop; leaning the hand toward the robot unfolds it. Those can all
+    lean the same way, so up to ``max_spread`` more follow, the best of each
+    lean they leave out, their rows marked ``direct``: the pick tries them
+    only by a straight hand motion, when HPP plans no other handle.
 
     The returned and persisted report contains a per-instance row with its
     class and generated handles. Raises if any object has no feasible handle
@@ -178,13 +182,15 @@ def add_grasp_handles(
         to_robot = to_object[:3, :3] @ _horizontal(
             np.asarray(scene.robot_pose()[:3]) - target_pose[:3, 3]
         )
-        candidates.extend(
-            sorted(
-                tilted.values(),
-                key=lambda c: (float(c.approach @ to_robot), c.score),
-                reverse=True,
-            )[:max_tilted]
+        leaning = sorted(
+            tilted.values(),
+            key=lambda c: (float(c.approach @ to_robot), c.score),
+            reverse=True,
         )
+        candidates.extend(leaning[:max_tilted])
+        spread = _spread(leaning, max_tilted, max_spread)
+        first_direct = len(candidates)
+        candidates.extend(spread)
 
         handles_xml = []
         rows = []
@@ -208,6 +214,7 @@ def add_grasp_handles(
                     "requires_scene_planning": bool(
                         getattr(candidate, "requires_scene_planning", False)
                     ),
+                    "direct": index >= first_direct,
                     "score": round(float(candidate.score), 5),
                     "approach": [round(float(v), 5) for v in candidate.approach],
                     "evaluation": candidate.evaluation.to_dict(),
@@ -328,6 +335,25 @@ def _tilted(planner, candidate):
             out[:3, :3] = _rotation(closing, angle) @ pose[:3, :3]
             out[:3, 3] = pads - pad_x * out[:3, 0]
             yield out
+
+
+def _spread(leaning, kept, count):
+    """Up to ``count`` of the ``leaning`` candidates after the first
+    ``kept``: the best scored of each approach direction the ``kept`` ones
+    leave out, in the order of ``leaning``."""
+
+    def direction(candidate):
+        return tuple(np.round(candidate.approach, 1) + 0.0)
+
+    covered = {direction(c) for c in leaning[:kept]}
+    best: dict[tuple[float, ...], Any] = {}
+    for candidate in leaning[kept:]:
+        key = direction(candidate)
+        if key not in covered and (
+            key not in best or candidate.score > best[key].score
+        ):
+            best[key] = candidate
+    return list(best.values())[:count]
 
 
 def _rotation(axis, angle):
