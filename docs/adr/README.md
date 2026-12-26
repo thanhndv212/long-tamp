@@ -50,3 +50,4 @@ What becomes easier, harder, or required. What we give up.
 | [0013](0013-splitting-the-two-large-classes.md) | Splitting `grasp_sequence.py` and `pyhpp.py`; exceptions and logging | Accepted |
 | [0014](0014-observed-object-poses.md) | Observed object poses and geometric predicates | Accepted |
 | [0015](0015-simulated-camera.md) | A simulated camera outside the model, and poses read from it | Accepted |
+| [0016](0016-observed-planning-scene.md) | The planning scene from observed poses | Accepted |
