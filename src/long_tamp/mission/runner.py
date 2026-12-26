@@ -48,6 +48,7 @@ from long_tamp.tasks.task_planning import (
 from long_tamp.tasks.task_planning.events import plan_event
 from long_tamp.tasks.task_planning.object_poses import Displacement, displaced
 from long_tamp.tasks.task_planning.predicates import holds, parse_atom, parse_state
+from long_tamp.tasks.task_planning.reconcile import seen_away
 from long_tamp.tasks.task_planning.repair import retry_world_drift
 from long_tamp.tasks.task_planning.vision import (
     VisionRoles,
@@ -89,6 +90,9 @@ class MissionRun:
     world_replans: dict[str, int] = field(default_factory=dict)
     #: label -> (capability, binding), for failures execution reports later.
     steps: dict[str, tuple[str, dict[str, Any]]] = field(default_factory=dict)
+    #: Held objects seen away from their gripper (``seen_away``), in the shape
+    #: failures have. The run doesn't act on them.
+    disagreements: list[dict[str, Any]] = field(default_factory=list)
     block_index: int = 0
     failure: dict[str, Any] | None = None
     last_phases: list[dict[str, Any]] = field(default_factory=list)
@@ -364,7 +368,9 @@ class MissionRunner:
         before each step's motion with where its plan assumes them (ADR-0017).
         One further than that, or turned by more than ``max_object_turn``
         [rad], makes the step plan again from where ``object_source`` (an
-        ``ObjectPoseSource``; default: ``backend``) sees it.
+        ``ObjectPoseSource``; default: ``backend``) sees it. A held object is
+        believed to be in its gripper: one seen further away than that is only
+        reported, in the result's ``disagreements`` (ADR-0018).
         """
         source = object_source if object_source is not None else backend
         moved_objects = None
@@ -460,6 +466,7 @@ class MissionRunner:
             "timing": result.timing or None,
             "final_config": run.q,
             "failure": failure,
+            "disagreements": run.disagreements,
         }
 
     def session(
@@ -773,30 +780,44 @@ class MissionRunner:
         distance: float,
         angle: float,
     ) -> dict[str, Displacement]:
-        """The objects not where the plan of ``nodes`` assumes them. A held
-        object goes where its gripper or fixture does: it is not checked."""
+        """The free objects not where the plan of ``nodes`` assumes them. A
+        held object goes where its gripper or fixture does: one seen elsewhere
+        is a disagreement to report, not a move."""
         from long_tamp.planning.observed import object_poses_in
 
         label = self._operation(nodes[0])[2]
-        held = {h.split("/")[0] for h in run.step_start[label].values()}
-        free = [o for o in self.scene.task.task_config.OBJECTS if o not in held]
+        holders = {h.split("/")[0]: g for g, h in run.step_start[label].items()}
         options = self._observe_options
         expected = object_poses_in(
             self.scene.task.robot.model(),
             run.step_q[label],
-            free,
+            self.scene.task.task_config.OBJECTS,
             options.get("frame", "world"),
         )
         for name, (placed, seen) in self._placed.items():
             if name in expected and _same_pose(expected[name], placed):
                 expected[name] = seen
-        return displaced(
+        away = displaced(
             expected,
             source.object_poses(),
             distance=distance,
             angle=angle,
             min_confidence=options.get("min_confidence", 0.5),
         )
+        for name in [n for n in away if n in holders]:
+            self._disagree(run, label, name, holders[name], away.pop(name))
+        return away
+
+    def _disagree(
+        self, run: MissionRun, label: str, name: str, holder: str, by: Displacement
+    ) -> None:
+        """Report, once per step, that ``holder``'s object is seen elsewhere."""
+        fact = str(seen_away(name, holder))
+        if any(d["step"] == label and fact in d["facts"] for d in run.disagreements):
+            return
+        message = f"{name} is held by {holder}, but seen {by} from there"
+        print(f"\n=== {label} === {message}", flush=True)
+        run.disagreements.append({"step": label, "facts": [fact], "message": message})
 
     def _on_world_drift(
         self,
@@ -938,6 +959,7 @@ class MissionRunner:
             "seconds": 0.0,
             "blocks": [],
             "skipped": [],
+            "disagreements": [],
         }
 
         def plan(blocked):
@@ -953,6 +975,7 @@ class MissionRunner:
             state["seconds"] += result["seconds"]
             state["blocks"] += result["blocks"]
             state["skipped"] += result["skipped"]
+            state["disagreements"] += result.get("disagreements", [])
             state["result"] = result
             return result["failure"]
 
@@ -989,6 +1012,7 @@ class MissionRunner:
             seconds=round(state["seconds"], 2),
             blocks=state["blocks"],
             skipped=state["skipped"],
+            disagreements=state["disagreements"],
             task_replans=len(outcome.rounds) - 1,
             retries=sum(r.retried for r in outcome.rounds),
             blocked=outcome.blocked,
@@ -1030,6 +1054,7 @@ class MissionRunner:
             "seconds": 0.0,
             "blocks": [],
             "skipped": [],
+            "disagreements": [],
             "loops": 0,
         }
         task_planner = default_planner("auto")
@@ -1042,6 +1067,7 @@ class MissionRunner:
             total["seconds"] += result.get("seconds", 0.0)
             total["blocks"] += result.get("blocks", [])
             total["skipped"] += result.get("skipped", [])
+            total["disagreements"] += result.get("disagreements", [])
             total["loops"] += 1
             return result
 
@@ -1055,6 +1081,7 @@ class MissionRunner:
                 blocked=result.get("blocked", []),
                 vocabulary=self.domain.goal_vocabulary(self.world_atoms()),
                 failures=result.get("failures", []),
+                disagreements=list(total["disagreements"]),
             )
 
         def reachable(candidate):
@@ -1094,6 +1121,7 @@ class MissionRunner:
             seconds=round(total["seconds"], 2),
             blocks=total["blocks"],
             skipped=total["skipped"],
+            disagreements=total["disagreements"],
         )
         result["supervisor"] = {
             "original_goal": goal,
