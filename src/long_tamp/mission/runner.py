@@ -28,9 +28,11 @@ from __future__ import annotations
 
 import json
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from functools import partial
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 from long_tamp.execution import ExecutionCommand, ExecutionPolicy, PlanExecutor
@@ -44,7 +46,9 @@ from long_tamp.tasks.task_planning import (
     parallelize,
 )
 from long_tamp.tasks.task_planning.events import plan_event
+from long_tamp.tasks.task_planning.object_poses import Displacement, displaced
 from long_tamp.tasks.task_planning.predicates import holds, parse_atom, parse_state
+from long_tamp.tasks.task_planning.repair import retry_world_drift
 from long_tamp.tasks.task_planning.vision import (
     VisionRoles,
     ground_in_scene,
@@ -53,6 +57,10 @@ from long_tamp.tasks.task_planning.vision import (
 )
 
 from .domain import MissionDomain, MissionScene, Move
+
+#: How often one step is replanned because objects moved before it gives up:
+#: someone is still working there.
+MAX_WORLD_REPLANS = 3
 
 #: Seconds of path time between two samples of ``trajectory.json``.
 TRAJECTORY_DT = 0.05
@@ -74,6 +82,11 @@ class MissionRun:
     records: list[dict[str, Any]] = field(default_factory=list)
     #: label -> the grasps held when the step started (to replan it from).
     step_start: dict[str, dict[str, str]] = field(default_factory=dict)
+    #: label -> the configuration the step was planned from: where its plan
+    #: assumes the objects are.
+    step_q: dict[str, list[float]] = field(default_factory=dict)
+    #: label -> how often it was replanned because objects moved.
+    world_replans: dict[str, int] = field(default_factory=dict)
     #: label -> (capability, binding), for failures execution reports later.
     steps: dict[str, tuple[str, dict[str, Any]]] = field(default_factory=dict)
     block_index: int = 0
@@ -116,6 +129,11 @@ class MissionRunner:
         self.refiner = refiner
         self.max_replans = max_replans
         self.verbose = verbose
+        #: ``observe_start``'s options, for the replans too.
+        self._observe_options: dict[str, Any] = {}
+        #: object -> (the pose it was given, the pose it was seen at): settling
+        #: an object on its support is not a move.
+        self._placed: dict[str, tuple[Any, Any]] = {}
 
     @property
     def planner(self) -> Any:
@@ -144,9 +162,11 @@ class MissionRunner:
         """
         from long_tamp.planning.observed import ObservationRejected, observe_task
 
+        # One snapshot: what is accepted is what the objects are compared with.
+        seen = dict(source.object_poses())
         observed = observe_task(
             self.scene.task,
-            source,
+            SimpleNamespace(object_poses=lambda: seen),
             q=self.scene.q_init,
             grasps=self.planner.grasp_tracker.current_grasps,
             **options,
@@ -159,17 +179,36 @@ class MissionRunner:
                 "the pose source sees none of the scene's objects "
                 f"({', '.join(observed.unseen)}): has it started?"
             )
-        # Every phase puts the objects nobody holds back at the scene's initial
-        # configuration, so each copy of it has to change.
-        self.scene.q_init = list(observed.q)
-        self.scene.task.q_init = list(observed.q)
+        self._observe_options = dict(options)
+        self._put_objects(observed.q, {name: seen[name] for name in observed.settled})
+        return observed
+
+    def _put_objects(self, q: Sequence[float], seen: dict[str, Any]) -> None:
+        """The objects of ``seen`` (name -> observed pose) are where ``q`` has
+        them now. Every phase puts the objects nobody holds back at the
+        scene's initial configuration, so each copy of it has to change."""
+        from long_tamp.planning.observed import object_poses_in, object_rank
+
+        model = self.scene.task.robot.model()
+
+        def updated(old: Sequence[float]) -> list[float]:
+            new = [float(v) for v in old]
+            for name in seen:
+                r = object_rank(model, name)
+                new[r : r + 7] = [float(v) for v in q[r : r + 7]]
+            return new
+
+        self.scene.q_init = updated(self.scene.q_init)
+        self.scene.task.q_init = updated(self.scene.task.q_init)
         configs = getattr(getattr(self.scene.task, "config_gen", None), "configs", None)
         if configs and "q_init" in configs:
-            configs["q_init"] = list(observed.q)
+            configs["q_init"] = updated(configs["q_init"])
         for refiner in (self.refiner, self.scene.extras.get("refiner")):
             if refiner is not None and getattr(refiner, "q_scene_init", None):
-                refiner.q_scene_init = list(observed.q)
-        return observed
+                refiner.q_scene_init = updated(refiner.q_scene_init)
+        frame = self._observe_options.get("frame", "world")
+        placed = object_poses_in(model, q, seen, frame)
+        self._placed.update({name: (placed[name], seen[name]) for name in seen})
 
     def plan_from_goal(
         self,
@@ -302,6 +341,9 @@ class MissionRunner:
         inject: list[dict[str, Any]] | None = None,
         plan_ahead: bool = False,
         max_drift: float | None = None,
+        max_object_drift: float | None = None,
+        max_object_turn: float = 0.2,
+        object_source: Any = None,
         concurrent: bool = False,
         control: Any = None,
     ) -> dict[str, Any]:
@@ -317,7 +359,28 @@ class MissionRunner:
         receives the event stream; ``inject`` holds ``--inject-failure``
         specs (``parse_injection``); ``control`` (an ``ExecutionControl``)
         pauses, resumes or stops the run between steps.
+
+        With ``max_object_drift`` [m], the objects nobody holds are compared
+        before each step's motion with where its plan assumes them (ADR-0017).
+        One further than that, or turned by more than ``max_object_turn``
+        [rad], makes the step plan again from where ``object_source`` (an
+        ``ObjectPoseSource``; default: ``backend``) sees it.
         """
+        source = object_source if object_source is not None else backend
+        moved_objects = None
+        if max_object_drift is not None and backend is not None:
+            # hasattr: a backend in its own process forwards its methods
+            if not hasattr(source, "object_poses"):
+                raise ValueError(
+                    "max_object_drift needs an ObjectPoseSource: pass "
+                    "object_source, or a backend with object_poses()"
+                )
+            moved_objects = partial(
+                self._moved_objects,
+                source=source,
+                distance=max_object_drift,
+                angle=max_object_turn,
+            )
         verifies = backend is not None and self._sees("verify")
         if verifies and plan_ahead:
             raise ValueError(
@@ -346,6 +409,10 @@ class MissionRunner:
             on_skip=lambda label, why: print(f"\n=== {label} === skipped ({why})"),
             on_event=on_event,
             on_drift=lambda node, observe: self._on_drift(run, node, observe),
+            moved_objects=(
+                partial(moved_objects, run) if moved_objects is not None else None
+            ),
+            on_world_drift=lambda nodes, moved: self._on_world_drift(run, nodes, moved),
             plan_ahead=plan_ahead,
             concurrent=concurrent,
             # merged motion of two lanes: checked for collisions as a whole
@@ -375,7 +442,13 @@ class MissionRunner:
             )
         if failure and self._sees("diagnose") and not self.domain.retry(failure):
             self._diagnose(failure, executed=run.failure is None)
-        if failure and self.domain.retry(failure) and backend is not None:
+        # After a world drift the step hadn't moved: nothing to recover.
+        if (
+            failure
+            and backend is not None
+            and self.domain.retry(failure)
+            and not retry_world_drift(failure)
+        ):
             self.recover_missed_grasp(run, backend, failure)
         return {
             "success": result.success,
@@ -445,6 +518,7 @@ class MissionRunner:
         label = step.label
         tracker = self.planner.grasp_tracker
         run.step_start[label] = {g: h for g, h in tracker.current_grasps.items() if h}
+        run.step_q[label] = list(run.q)
         index = run.block_index
         run.block_index = index + 1
         binding = {k: v for k, v in parameters.items() if k != "block"}
@@ -618,10 +692,7 @@ class MissionRunner:
         saw fail becomes the run's failure."""
         assert self.vision is not None
         for node in nodes:
-            operation = node["children"][0] if node["type"] == "transaction" else node
-            capability = operation["capability"]
-            parameters = dict(operation.get("parameters", {}))
-            label = self.domain.step_for(capability, parameters).label
+            capability, parameters, label = self._operation(node)
             verdict = self.vision.verify(
                 label, self._effects(capability, parameters), run.before
             )
@@ -659,10 +730,7 @@ class MissionRunner:
     ) -> list[ExecutionCommand]:
         """The robot drifted before this step's motion: plan the step again
         from where it is (the grasps it started with, the observed config)."""
-        operation = node["children"][0] if node["type"] == "transaction" else node
-        capability = operation["capability"]
-        parameters = dict(operation.get("parameters", {}))
-        label = self.domain.step_for(capability, parameters).label
+        capability, parameters, label = self._operation(node)
         MissionCheckpoint.restore_grasps(
             self.planner.grasp_tracker, run.step_start[label]
         )
@@ -671,13 +739,131 @@ class MissionRunner:
             raise RuntimeError("the backend can't report the observed configuration")
         run.q = self.domain.observed_start(self.scene, run.q, observed)
         print(f"\n=== {label} === the robot drifted: replanning from where it is")
+        return self._replan(run, [(capability, parameters)])
+
+    def _operation(self, node: dict[str, Any]) -> tuple[str, dict[str, Any], str]:
+        """A plan node's (capability, parameters, step label)."""
+        operation = node["children"][0] if node["type"] == "transaction" else node
+        capability = operation["capability"]
+        parameters = dict(operation.get("parameters", {}))
+        return (
+            capability,
+            parameters,
+            self.domain.step_for(capability, parameters).label,
+        )
+
+    def _replan(
+        self, run: MissionRun, steps: list[tuple[str, dict[str, Any]]]
+    ) -> list[ExecutionCommand]:
+        """The motion of ``steps``, planned again from ``run.q``."""
         executor = run.executor
         assert executor is not None
         submitted = len(executor._pending)
-        self._run_step(run, capability, parameters)
+        for capability, parameters in steps:
+            self._run_step(run, capability, parameters)
         commands = executor._pending[submitted:]
         del executor._pending[submitted:]
         return commands
+
+    def _moved_objects(
+        self,
+        run: MissionRun,
+        nodes: list[dict[str, Any]],
+        source: Any,
+        distance: float,
+        angle: float,
+    ) -> dict[str, Displacement]:
+        """The objects not where the plan of ``nodes`` assumes them. A held
+        object goes where its gripper or fixture does: it is not checked."""
+        from long_tamp.planning.observed import object_poses_in
+
+        label = self._operation(nodes[0])[2]
+        held = {h.split("/")[0] for h in run.step_start[label].values()}
+        free = [o for o in self.scene.task.task_config.OBJECTS if o not in held]
+        options = self._observe_options
+        expected = object_poses_in(
+            self.scene.task.robot.model(),
+            run.step_q[label],
+            free,
+            options.get("frame", "world"),
+        )
+        for name, (placed, seen) in self._placed.items():
+            if name in expected and _same_pose(expected[name], placed):
+                expected[name] = seen
+        return displaced(
+            expected,
+            source.object_poses(),
+            distance=distance,
+            angle=angle,
+            min_confidence=options.get("min_confidence", 0.5),
+        )
+
+    def _on_world_drift(
+        self,
+        run: MissionRun,
+        nodes: list[dict[str, Any]],
+        moved: Mapping[str, Displacement],
+    ) -> list[ExecutionCommand]:
+        """Objects moved before the motion of ``nodes``: plan those steps
+        again with them where they were seen. A failure leaves the run where
+        the first step started."""
+        from long_tamp.planning.observed import ObservationRejected, place_observed
+
+        steps = [self._operation(node) for node in nodes]
+        capability, parameters, label = steps[0]
+        tracker = self.planner.grasp_tracker
+        MissionCheckpoint.restore_grasps(tracker, run.step_start[label])
+        run.q = list(run.step_q[label])
+        what = ", ".join(f"{name} by {d}" for name, d in moved.items())
+        print(f"\n=== {label} === moved: {what}: replanning", flush=True)
+
+        def give_up(message: str, facts: Sequence[str] = ()) -> RuntimeError:
+            run.failure = {
+                "step": label,
+                "capability": capability,
+                "parameters": {k: v for k, v in parameters.items() if k != "block"},
+                "facts": [*(f"world_drift({name})" for name in moved), *facts],
+                "message": message,
+            }
+            return RuntimeError(message)
+
+        run.world_replans[label] = run.world_replans.get(label, 0) + 1
+        if run.world_replans[label] > MAX_WORLD_REPLANS:
+            raise give_up(
+                f"objects still moving after {MAX_WORLD_REPLANS} replans of the step"
+            )
+        seen = {name: d.pose for name, d in moved.items()}
+        robot = self.scene.task.robot
+        observed = place_observed(
+            robot.model(),
+            robot.geomModel(),
+            run.q,
+            SimpleNamespace(object_poses=lambda: seen),
+            list(moved),
+            **self._observe_options,
+        )
+        print(observed.report(), flush=True)
+        if not observed.ok:
+            raise give_up(str(ObservationRejected(observed)), observed.facts)
+        run.q = list(observed.q)
+        self._put_objects(observed.q, seen)
+        # The step may no longer be the one to take: its object is elsewhere.
+        state = parse_state(self.world()())
+        descriptor = self.domain.descriptors()[capability]
+        unmet = [
+            str(literal.ground(parameters))
+            for literal in descriptor.precondition_literals
+            if not holds(literal.ground(parameters), state)
+        ]
+        if unmet:
+            raise give_up(f"no longer ready: {', '.join(unmet)}")
+        try:
+            return self._replan(run, [(c, p) for c, p, _ in steps])
+        except Exception:
+            # A group may have planned some of its steps: none of them ran.
+            MissionCheckpoint.restore_grasps(tracker, run.step_start[label])
+            run.q = list(observed.q)
+            raise
 
     def recover_missed_grasp(
         self, run: MissionRun, backend: Any, failure: dict[str, Any]
@@ -1041,6 +1227,11 @@ def metric_max(executions: Sequence[Any], key: str) -> float | None:
     """The largest ``key`` metric the backend reported, if any."""
     values = [e.result.metrics[key] for e in executions if key in e.result.metrics]
     return max(values) if values else None
+
+
+def _same_pose(a: Any, b: Any) -> bool:
+    """Equal but for the planner's rounding."""
+    return not displaced({"o": a}, {"o": b}, distance=1e-5, angle=1e-3)
 
 
 def fact_count(executions: Sequence[Any], prefix: str) -> int:

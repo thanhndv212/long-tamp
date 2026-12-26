@@ -215,6 +215,28 @@ def observe_task(
     )
 
 
+def object_poses_in(
+    model: Any, q: Sequence[float], objects: Iterable[str], frame: str = "world"
+) -> dict[str, ObservedPose]:
+    """Where configuration ``q`` of ``model`` has the ``objects``, as poses to
+    compare observed ones with."""
+    from long_tamp.tasks.task_planning.object_poses import ObservedPose
+
+    poses = {}
+    for name in objects:
+        r = object_rank(model, name)
+        x, y, z, qx, qy, qz, qw = (float(v) for v in q[r : r + 7])
+        poses[name] = ObservedPose((x, y, z), (qx, qy, qz, qw), frame=frame)
+    return poses
+
+
+def object_rank(model: Any, name: str) -> int:
+    """Where the pose of object ``name`` starts in a configuration."""
+    if not model.existJointName(f"{name}/root_joint"):
+        raise ValueError(f"object {name!r} has no free-flying root joint")
+    return int(model.idx_qs[model.getJointId(f"{name}/root_joint")])
+
+
 def _usable(
     poses: Mapping[str, ObservedPose], min_confidence: float, frame: str
 ) -> dict[str, ObservedPose]:
@@ -289,10 +311,8 @@ class _Collisions:
         self.joint: dict[str, int] = {}
         body_of: dict[int, str] = {}  # joint -> the object it belongs to
         for name in objects:
-            if not model.existJointName(f"{name}/root_joint"):
-                raise ValueError(f"object {name!r} has no free-flying root joint")
+            self.rank[name] = object_rank(model, name)
             self.joint[name] = model.getJointId(f"{name}/root_joint")
-            self.rank[name] = model.idx_qs[self.joint[name]]
             body_of[self.joint[name]] = name
         for joint in range(1, model.njoints):  # parents come first
             if model.parents[joint] in body_of:
@@ -374,6 +394,8 @@ __all__ = [
     "ObservedScene",
     "PlacementTolerance",
     "Rejection",
+    "object_poses_in",
+    "object_rank",
     "observe_task",
     "place_observed",
 ]
