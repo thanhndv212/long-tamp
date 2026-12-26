@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Three model roles that look at the scene (#145): a visual grounder, a verifier of each
   step's outcome and a diagnoser of failures, chosen per mission with
   `MissionRunner(vision=VisionRoles(...))`. Off by default.
+- A local model profile: how to run the model roles on Ollama with `qwen3-vl:8b-instruct`, with an
+  env file preset, `docs/usage/ai-local.env` (#144).
 - RoboCerebra row B (#162): `evaluate.py --pose-noise MM --angle-noise DEG` gives the policy
   noisy object poses, and `--goals FILE` step goals a model wrote from the step texts
   (`write_goals.py`, which also scores them).
