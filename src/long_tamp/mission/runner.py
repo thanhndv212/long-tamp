@@ -45,6 +45,12 @@ from long_tamp.tasks.task_planning import (
 )
 from long_tamp.tasks.task_planning.events import plan_event
 from long_tamp.tasks.task_planning.predicates import holds, parse_atom, parse_state
+from long_tamp.tasks.task_planning.vision import (
+    VisionRoles,
+    ground_in_scene,
+    outcome_facts,
+    possible_causes,
+)
 
 from .domain import MissionDomain, MissionScene, Move
 
@@ -74,6 +80,8 @@ class MissionRun:
     failure: dict[str, Any] | None = None
     last_phases: list[dict[str, Any]] = field(default_factory=list)
     executor: PlanExecutor | None = None
+    #: The view before the motion being executed (the outcome verifier's).
+    before: Any = None
 
 
 class MissionRunner:
@@ -83,7 +91,8 @@ class MissionRunner:
     empty, for the domain's ``recorded_predicates``); it persists across
     calls, as the world does. ``refiner`` refines grasp sequences (default:
     the scene's ``extras["refiner"]``, else a ``GraspSequenceRefiner`` on
-    ``scene.planner``, built per step).
+    ``scene.planner``, built per step). ``vision`` chooses the roles that look
+    at the scene (``task_planning.vision``; default: none).
     """
 
     def __init__(
@@ -94,7 +103,9 @@ class MissionRunner:
         refiner: Any = None,
         max_replans: int = 10,
         verbose: bool = True,
+        vision: VisionRoles | None = None,
     ) -> None:
+        self.vision = vision
         self.domain = domain
         self.scene = scene
         self.recorded = (
@@ -155,7 +166,8 @@ class MissionRunner:
         (#22, #87), through three model roles on one client (``model``:
         ``"<api>:<model>"``):
 
-        1. the grounder finds the objects the instruction refers to;
+        1. the grounder finds the objects the instruction refers to, in the
+           camera's view too if ``vision`` has a ``ground`` role;
         2. the goal writer writes the goal, checked against the domain's
            vocabulary and reachable by the task planner from ``state``;
         3. the plan reviewer turns what the instruction rules out into
@@ -190,7 +202,18 @@ class MissionRunner:
         client = client or make_client(model, on_call=on_call)
         vocabulary = self.domain.goal_vocabulary(state)
         t0 = time.time()
-        grounding = ground_instruction(instruction, vocabulary, client)
+        if self._sees("ground"):
+            assert self.vision is not None
+            view = self.vision.look()
+            grounding = ground_in_scene(
+                instruction,
+                vocabulary,
+                [view] if view is not None else [],
+                self.vision.client("ground"),
+                text_client=client,
+            )
+        else:
+            grounding = ground_instruction(instruction, vocabulary, client)
         vocabulary = with_grounding(vocabulary, grounding.value)
         goal = goal_from_instruction(
             instruction, ModelGoalWriter(client), vocabulary, lambda g: why_not(g)
@@ -256,6 +279,12 @@ class MissionRunner:
         specs (``parse_injection``); ``control`` (an ``ExecutionControl``)
         pauses, resumes or stops the run between steps.
         """
+        verifies = backend is not None and self._sees("verify")
+        if verifies and plan_ahead:
+            raise ValueError(
+                "the verify role can't run with plan_ahead: the next step is "
+                "planned before this one is checked"
+            )
         run = MissionRun(
             q=[
                 float(v)
@@ -286,6 +315,10 @@ class MissionRunner:
                 if config_gen is not None
                 else None
             ),
+            before_motion=(lambda _: self._look_before(run)) if verifies else None,
+            after_motion=(
+                (lambda nodes: self._verify(run, nodes)) if verifies else None
+            ),
         )
         run.executor = executor
         if on_event is not None:
@@ -301,6 +334,8 @@ class MissionRunner:
                 or execution_failure(result, run.steps)
                 or stopped_failure(result, session)
             )
+        if failure and self._sees("diagnose") and not self.domain.retry(failure):
+            self._diagnose(failure, executed=run.failure is None)
         if failure and self.domain.retry(failure) and backend is not None:
             self.recover_missed_grasp(run, backend, failure)
         return {
@@ -522,6 +557,61 @@ class MissionRunner:
                     )
                 )
         return commands
+
+    # -- looking at the scene ------------------------------------------------
+
+    def _sees(self, role: str) -> bool:
+        return self.vision is not None and self.vision.client(role) is not None
+
+    def _look_before(self, run: MissionRun) -> None:
+        assert self.vision is not None
+        run.before = self.vision.look()
+
+    def _effects(self, capability: str, parameters: dict[str, Any]) -> list[str]:
+        """The ground effects ``capability`` declares."""
+        descriptor = self.domain.descriptors().get(capability)
+        if descriptor is None:
+            return []
+        return [str(e.ground(parameters)) for e in descriptor.effect_literals]
+
+    def _verify(self, run: MissionRun, nodes: list[dict[str, Any]]) -> str | None:
+        """Ask the verifier about each step whose motion just ran; a step it
+        saw fail becomes the run's failure."""
+        assert self.vision is not None
+        for node in nodes:
+            operation = node["children"][0] if node["type"] == "transaction" else node
+            capability = operation["capability"]
+            parameters = dict(operation.get("parameters", {}))
+            label = self.domain.step_for(capability, parameters).label
+            verdict = self.vision.verify(
+                label, self._effects(capability, parameters), run.before
+            )
+            if verdict.outcome == "failure":
+                message = f"seen to fail: {verdict.reason}"
+                run.failure = {
+                    "step": label,
+                    "capability": capability,
+                    "parameters": {k: v for k, v in parameters.items() if k != "block"},
+                    "facts": outcome_facts(verdict.missing),
+                    "message": message,
+                }
+                return message
+        return None
+
+    def _diagnose(self, failure: dict[str, Any], executed: bool) -> None:
+        """Add the cause the camera shows to ``failure``'s facts."""
+        assert self.vision is not None
+        if "capability" not in failure:
+            return  # stopped by an operator, or a guard: nothing to see
+        causes = possible_causes(
+            failure,
+            self._effects(failure["capability"], failure.get("parameters", {})),
+            self.domain.objects(),
+            executed,
+        )
+        cause = self.vision.diagnose(failure, causes)
+        if cause is not None:
+            failure["facts"] = [*failure.get("facts", []), cause]
 
     # -- recovery ------------------------------------------------------------
 

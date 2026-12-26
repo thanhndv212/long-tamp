@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Image inputs in the model gateway: `complete_json(..., images=[Image.from_file(...)])` for
   Anthropic and OpenAI-compatible models, and `ModelRole.images`. `CallRecord` records each
   image's SHA-256, and `ModelClient.image_dir` keeps the images (#143).
+- Three model roles that look at the scene (#145): a visual grounder, a verifier of each
+  step's outcome and a diagnoser of failures, chosen per mission with
+  `MissionRunner(vision=VisionRoles(...))`. Off by default.
 
 ### Fixed
 
