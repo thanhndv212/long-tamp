@@ -33,7 +33,7 @@ from __future__ import annotations
 import json
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -41,6 +41,7 @@ from long_tamp.tasks.task_planning.events import (
     DRIFT_ROLE,
     MOTION_ROLE,
     PAUSE_ROLE,
+    WORLD_DRIFT_ROLE,
     EventSink,
     make_event,
 )
@@ -138,6 +139,14 @@ class PlanExecutor:
       the cached plan is stale: ``on_drift`` replans the step from
       ``observed`` (``backend.observed_config``) and returns its new
       commands; without it, the step fails with reason ``drift``.
+    - ``moved_objects(nodes)``: before the motion of ``nodes`` runs, the
+      objects that are not where their plan assumes them, name ->
+      :class:`~long_tamp.tasks.task_planning.object_poses.Displacement`. If
+      any, ``on_world_drift(nodes, moved)`` replans them all and returns the
+      new commands (a parallel group then runs one motion after another).
+      Objects may move while it replans, so they are checked again after it:
+      it raises to give up. Without it, the step fails with reason
+      ``world_drift``.
     - ``plan_ahead``: plan step k+1 while step k's motion executes in a worker
       thread. At the handoff the executor waits for step k's motion, commits
       its recorded effects, checks drift, and only then starts step k+1's
@@ -165,6 +174,13 @@ class PlanExecutor:
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
         on_drift: Callable[[dict[str, Any], Any], list[ExecutionCommand]] | None = None,
+        moved_objects: (
+            Callable[[list[dict[str, Any]]], Mapping[str, Any]] | None
+        ) = None,
+        on_world_drift: (
+            Callable[[list[dict[str, Any]], Mapping[str, Any]], list[ExecutionCommand]]
+            | None
+        ) = None,
         plan_ahead: bool = False,
         concurrent: bool = False,
         validate_config: Callable[[Any], bool] | None = None,
@@ -185,6 +201,8 @@ class PlanExecutor:
             self.control.on_wait = self._emit_pause
         self.clock, self.sleep = clock, sleep
         self.on_drift = on_drift
+        self.moved_objects = moved_objects
+        self.on_world_drift = on_world_drift
         self.plan_ahead = plan_ahead
         self.concurrent = concurrent
         self.validate_config = validate_config
@@ -218,6 +236,7 @@ class PlanExecutor:
             "idle_between_motions": 0.0,
             "waited_for_motion": 0.0,
             "drift_replans": 0,
+            "world_drift_replans": 0,
             "merged_groups": 0,
             "sequential_groups": 0,
         }
@@ -278,14 +297,13 @@ class PlanExecutor:
         ``nodes``: now, or in the worker thread with plan-ahead."""
         node = report
         if self.plan_ahead:
-            commands = [
-                ExecutionCommand(c.step_id, c.duration, sampled(c.payload))
-                for c in commands
-            ]
+            commands = self._sampled(commands)
             failed = self._join()  # the previous step's motion
             if failed is not None:
                 return f"{failed[0]}: {failed[1]}"
-        error, commands = self._check_drift(node, commands)
+        error, commands = self._check_world(nodes, node, commands)
+        if not error:
+            error, commands = self._check_drift(node, commands)
         if error:
             return error
         if self.plan_ahead:
@@ -348,6 +366,46 @@ class PlanExecutor:
 
     # -- drift -------------------------------------------------------------
 
+    def _check_world(
+        self,
+        nodes: list[dict[str, Any]],
+        report: dict[str, Any],
+        commands: list[ExecutionCommand],
+    ) -> tuple[str, list[ExecutionCommand]]:
+        """Replan ``nodes`` until every object is where their plan assumes."""
+        if self.moved_objects is None:
+            return "", commands
+        while commands:
+            try:
+                moved = self.moved_objects(nodes)
+            except Exception as error:  # noqa: BLE001 - perception boundary
+                return f"execution failed (world_drift): can't check: {error}", []
+            if not moved:
+                break
+            what = ", ".join(f"{name} by {d}" for name, d in moved.items())
+            self._emit_world_drift(report, moved, what)
+            if self.on_world_drift is None:
+                return f"execution failed (world_drift): moved: {what}", []
+            self._timing["world_drift_replans"] += 1
+            try:
+                commands = self._sampled(self.on_world_drift(nodes, moved))
+            except Exception as error:  # noqa: BLE001 - replanning boundary
+                return (
+                    f"execution failed (world_drift): moved: {what}; "
+                    f"replanning failed: {error}"
+                ), []
+        return "", commands
+
+    def _sampled(self, commands: list[ExecutionCommand]) -> list[ExecutionCommand]:
+        """With plan-ahead, the paths sampled: the worker must not evaluate a
+        planner path while the planner plans."""
+        if not self.plan_ahead:
+            return list(commands)
+        return [
+            ExecutionCommand(c.step_id, c.duration, sampled(c.payload))
+            for c in commands
+        ]
+
     def _check_drift(
         self, node: dict[str, Any], commands: list[ExecutionCommand]
     ) -> tuple[str, list[ExecutionCommand]]:
@@ -371,12 +429,7 @@ class PlanExecutor:
             replanned = self.on_drift(node, observe)
         except Exception as error:  # noqa: BLE001 - replanning boundary
             return f"execution failed (drift): replanning failed: {error}", []
-        if self.plan_ahead:
-            replanned = [
-                ExecutionCommand(c.step_id, c.duration, sampled(c.payload))
-                for c in replanned
-            ]
-        return "", list(replanned)
+        return "", self._sampled(replanned)
 
     def _emit_pause(self, step_id: str, when: str, waiting: bool) -> None:
         if self.on_event is None:
@@ -410,6 +463,26 @@ class PlanExecutor:
                 "FAILURE",
                 message="the robot drifted from where the plan starts: replanning",
                 metrics={"start_drift": round(drift, 5), "tolerance": tolerance},
+            )
+        )
+
+    def _emit_world_drift(
+        self, node: dict[str, Any], moved: Mapping[str, Any], what: str
+    ) -> None:
+        if self.on_event is None:
+            return
+        self.on_event(
+            make_event(
+                node["id"],
+                WORLD_DRIFT_ROLE,
+                node.get("label", node["id"]),
+                "FAILURE",
+                message=f"moved since the step was planned: {what}: replanning",
+                metrics={
+                    "objects": len(moved),
+                    "object_drift": round(max(d.distance for d in moved.values()), 5),
+                    "object_turn": round(max(d.angle for d in moved.values()), 5),
+                },
             )
         )
 

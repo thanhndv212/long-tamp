@@ -1,5 +1,7 @@
 """Concurrent execution of a parallel group's lanes (#21): merged motion."""
 
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
@@ -181,3 +183,21 @@ def test_without_concurrency_steps_run_in_plan_order_one_by_one():
     run = executor.run()
     assert run.success
     assert len(run.executions) == 3 and run.timing["merged_groups"] == 0
+
+
+@pytest.mark.parametrize("plan_ahead", [False, True])
+def test_a_group_whose_objects_moved_is_replanned_as_a_whole(plan_ahead):
+    executor, _ = _mission(MockBackend(rtf=1000.0), plan_ahead=plan_ahead)
+    checks = [{"cup": SimpleNamespace(distance=0.1, angle=0.0)}]
+    replanned = []
+
+    def replan(nodes, moved):
+        replanned.append(sorted(n["id"].split(".")[0] for n in nodes))
+        return [_cmd("new1", [0] * 4, [1] * 4), _cmd("new2", [1] * 4, [2] * 4)]
+
+    executor.moved_objects = lambda nodes: checks.pop() if checks else {}
+    executor.on_world_drift = replan
+    run = executor.run()
+    assert run.success, run.message
+    assert replanned == [["s1", "s2", "s3"]]
+    assert [e.command.step_id for e in run.executions] == ["new1", "new2"]

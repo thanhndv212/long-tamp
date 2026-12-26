@@ -6,12 +6,14 @@ from .model import PlanValidationError, TaskPlan
 from .object_poses import (
     AtTolerance,
     Box,
+    Displacement,
     GeometricState,
     NoisyPoses,
     ObjectPoseSource,
     ObservedPose,
     OnTolerance,
     Spot,
+    displaced,
 )
 from .partial_order import parallelize
 from .session import TaskPlanningSession
@@ -24,6 +26,7 @@ __all__ = [
     "CapabilityRegistry",
     "CompiledBehaviorTree",
     "CompositeWorldState",
+    "Displacement",
     "GeometricState",
     "GraspTrackerState",
     "NoisyPoses",
@@ -37,4 +40,5 @@ __all__ = [
     "TaskPlanningSession",
     "compile_behavior_tree",
     "parallelize",
+    "displaced",
 ]

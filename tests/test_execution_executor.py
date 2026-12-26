@@ -446,3 +446,65 @@ def test_a_backend_can_run_in_its_own_process():
         assert not hasattr(backend, "start_error")  # MockBackend has none
     finally:
         backend.close()
+
+
+# -- objects that moved (#139) -------------------------------------------------
+
+
+class _Moved:
+    distance, angle = 0.03, 0.0
+
+    def __str__(self):
+        return "30 mm"
+
+
+def _world_drift(executor, answers, replan=None):
+    """``answers``: what each check finds, then nothing."""
+    answers, events = list(answers), []
+    executor.moved_objects = lambda nodes: answers.pop(0) if answers else {}
+    executor.on_world_drift = replan
+    executor.on_event = events.append
+    return executor.run(), [e for e in events if e["role"] == "world_drift"]
+
+
+def test_moved_objects_are_replanned_until_nothing_moves():
+    backend = MockBackend(rtf=1000.0)
+    executor, _ = _executor(set(), backend=backend)
+    nodes_seen = []
+
+    def replan(nodes, moved):
+        nodes_seen.append([n["id"] for n in nodes])
+        return [ExecutionCommand(f"replanned-{len(nodes_seen)}", duration=1.0)]
+
+    run, events = _world_drift(executor, [{"ball": _Moved()}] * 2, replan)
+    assert run.success, run.message
+    assert nodes_seen == [["grasp-1"]] * 2
+    assert [e.command.step_id for e in run.executions] == ["replanned-2", "release"]
+    assert run.timing["world_drift_replans"] == 2
+    assert events[0]["metrics"] == {
+        "objects": 1,
+        "object_drift": 0.03,
+        "object_turn": 0.0,
+    }
+
+
+def test_moved_objects_without_a_replan_fail_the_step():
+    executor, _ = _executor(set(), backend=MockBackend(rtf=1000.0))
+    run, events = _world_drift(executor, [{"ball": _Moved()}])
+    assert not run.success and run.executions == []
+    assert "world_drift" in run.message and "ball by 30 mm" in run.message
+    assert len(events) == 1
+
+
+def test_a_failing_check_or_replan_fails_the_step():
+    def broken(*_):
+        raise RuntimeError("camera unplugged")
+
+    executor, _ = _executor(set(), backend=MockBackend(rtf=1000.0))
+    run, _ = _world_drift(executor, [{"ball": _Moved()}], broken)
+    assert not run.success and "replanning failed: camera unplugged" in run.message
+
+    executor, _ = _executor(set(), backend=MockBackend(rtf=1000.0))
+    executor.moved_objects = broken
+    run = executor.run()
+    assert not run.success and "can't check: camera unplugged" in run.message

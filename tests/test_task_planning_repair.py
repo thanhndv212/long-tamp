@@ -17,6 +17,7 @@ from long_tamp.tasks.task_planning.repair import (
     block_failed_step,
     plan_execute_repair,
     retry_missed_grasp,
+    retry_world_drift,
 )
 from long_tamp.tasks.task_planning.skeleton import skeleton_document
 
@@ -286,3 +287,9 @@ def test_a_blocked_clamp_with_no_alternative_leaves_no_plan():
     ]
     with pytest.raises(NoPlanFound):
         UnifiedPlanningPlanner().solve(screw_domain.pddl_problem(1, blocked=blocked))
+
+
+def test_a_step_is_retried_after_a_world_drift():
+    assert retry_world_drift({"facts": ["world_drift(c1)", "penetrates(c1, c2)"]})
+    assert not retry_world_drift(MISSED)
+    assert not retry_world_drift({"step": "s"})
