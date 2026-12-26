@@ -134,12 +134,15 @@ and sessions without `world_state=`, fall back to the in-memory record of steps 
 in this run. `is_step_complete` reports the `reason` (`effect_holds`,
 `effect_not_holding`, `completed_this_run`, `not_completed`).
 
-The world state comes from two kinds of sources (`task_planning/world_state.py`), and
-nothing else may feed it:
+The world state comes from two kinds of sources, observed and recorded, and nothing else
+may feed it (`task_planning/world_state.py`, `task_planning/object_poses.py`):
 
 - **observed** predicates, read live from the world model: `GraspTrackerState(planner)`
   reports `holds(gripper, handle)` from the planner's grasp tracker (pass the planner, not
-  the tracker: the planner replaces its tracker object on resume/reset);
+  the tracker: the planner replaces its tracker object on resume/reset).
+  `GeometricState(source, spots=, shapes=)` reports `at(o, spot)`, `on(a, b)` and `clear(o)`
+  from the object poses an `ObjectPoseSource` observes, with tolerances per predicate
+  ([ADR-0014](../adr/0014-observed-object-poses.md));
 - **recorded** facts, which no sensor shows once a step is over (a screw driven in):
   `RecordedFacts(path, predicates={"screwed"})` holds them, persisted atomically to `path`.
   A session built with `recorded=` writes a step's grounded effects on those predicates
@@ -150,6 +153,21 @@ recorded = RecordedFacts(run_dir / "facts.json", predicates={"screwed", "racked"
 world = CompositeWorldState(GraspTrackerState(planner), recorded)
 session = TaskPlanningSession(plan, registry, world_state=world, recorded=recorded)
 ```
+
+With observed poses (`camera` is any object with an `object_poses()` method):
+
+```python
+geometry = GeometricState(
+    camera,
+    spots={"tray": Spot((0.4, 0.0, 0.02))},
+    shapes={"red": Box((0.02, 0.02, 0.02)), "blue": Box((0.02, 0.02, 0.02))},
+    on=OnTolerance(height=0.008),
+)
+world = CompositeWorldState(GraspTrackerState(planner), geometry, recorded)
+```
+
+An object with no usable pose has no atoms, not even `clear`; `geometry.unobserved()` lists
+those objects.
 
 Planner bookkeeping (a plan computed, an attempt count) is never a predicate.
 
