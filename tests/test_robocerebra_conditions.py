@@ -255,7 +255,7 @@ def test_mix_shifts_only_resumed_segments_and_summary_counts_them():
     assert sum(c["replanned"] for c in counts.values()) == shifted
 
 
-def test_failed_replan_keeps_a_plan_the_shift_did_not_touch():
+def test_failed_replan_keeps_the_old_plan():
     class Holding:
         done, info = True, {"status": "planning failed"}
 

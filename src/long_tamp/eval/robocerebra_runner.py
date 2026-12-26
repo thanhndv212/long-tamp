@@ -106,7 +106,6 @@ def evaluate_case(
             shift: dict[str, Any] | None = None
             observed: list[dict[str, Any]] = []
             settling: Settling | None = None
-            own = _segment_objects(info, index)
             detector.reset()
             source.update(obs)
             if watch:
@@ -150,11 +149,11 @@ def evaluate_case(
                         if callable(plan)
                         else _actions(plan, case, index, step_limit - used)
                     )
-                    kept = not own & set(settling.objects) and _moving(actions)
-                    settling = None
-                    if _moving(new) or not kept:
-                        actions, offset = new, used
-                        moving, attempts, chain = _moving(new), 1, True
+                    settling, attempts, chain = None, 1, True
+                    # Without a new plan the old one goes on: holding still
+                    # would not do better.
+                    if _moving(new) or not _moving(actions):
+                        actions, offset, moving = new, used, _moving(new)
                     continue
                 if (
                     settling is None
@@ -269,17 +268,6 @@ def _start(
 def _jumps(detector: ShiftDetector, source: ObservedObjects) -> list[str]:
     hand = source.obs.get("robot0_eef_pos")
     return [] if hand is None else detector(source.object_poses(), hand)
-
-
-def _segment_objects(info: dict[str, Any], segment: int) -> set[str]:
-    """The objects of the predicates annotated for this task step."""
-    return {
-        name
-        for obj, steps in info.get("goal_steps", {}).items()
-        for k, step in enumerate(steps)
-        if step == segment
-        for name in (obj, *info.get("goal", {}).get(obj, [[]] * len(steps))[k][1:])
-    }
 
 
 def _moving(actions: Any) -> bool:

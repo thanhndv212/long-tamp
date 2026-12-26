@@ -861,10 +861,23 @@ object that is no longer in the hand. Row D (`--mission`) refuses these cases.
 objects' poses each step through `ObjectPoseSource` (#137), and an object that moves
 more than 5 cm across in one step, both in the world and relative to the hand, was
 not moved by the robot. The hand then holds still until the object rests, and the
-policy plans again within the same 150 steps. If the object is not one the step needs
-and no new plan is found, the old plan goes on. `--no-shift-replan` turns this off, for
+policy plans again within the same 150 steps. If no new plan is found, the old one goes
+on. `--no-shift-replan` turns this off, for
 comparison. Each segment records its `shift`, the jumps `observed` and its `replans`;
 the summary's `shifted_segments` counts them by kind of object.
+
+With and without it on a small batch (row A, `Random_Disturbance` cases 1, 3, 6 and 9,
+seeds 0 and 1; segments passed):
+
+| Shifted object | Replanning | `--no-shift-replan` |
+| --- | --- | --- |
+| the step's own | 20 / 24 | 10 / 24 |
+| one no step uses | 28 / 34 | 30 / 34 |
+| none (segment 0) | 6 / 8 | 6 / 8 |
+
+What still fails in these and a few other rollouts: a place whose object is pulled out of
+the hand needs a pick and a place in the 140 steps left, and a replan may start with a
+finger still touching the last object, from where HPP does not plan.
 
 **Assumptions**
 
@@ -884,6 +897,8 @@ the summary's `shifted_segments` counts them by kind of object.
 - It shifts only with resume. Row C shifts at the same steps of the same segments.
 - It always runs a segment's 150 steps. We stop one when its predicates register, so a
   segment done within 10 steps is not shifted.
+- As there, a shift may move nothing: in row C an unrelated object can already be at the y
+  drawn.
 - The policy reads goals, not instructions, so a lagging instruction means planning step
   0's goal again from step 1's state.
 
