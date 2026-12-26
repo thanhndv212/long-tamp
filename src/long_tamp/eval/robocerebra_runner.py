@@ -90,7 +90,9 @@ def evaluate_case(
         obs, excluded = _start(env, info, condition, int(seed))
         shifter = Shifter(info.get("movable"), int(seed))
         source = ObservedObjects(info.get("objects", ()))
-        detector = ShiftDetector()
+        # A noisy pose source (row B) moves objects at rest a little.
+        noise = getattr(env, "position_noise", 0.0)
+        detector = ShiftDetector(jump=max(0.05, 10 * noise))
         segments = []
         for index, span in enumerate(spans):
             started = time.time()
@@ -135,7 +137,9 @@ def evaluate_case(
                     if moved:
                         observed.append({"step": used, "objects": moved})
                         before = settling.objects if settling else []
-                        settling = Settling(sorted({*before, *moved}), gripper)
+                        settling = Settling(
+                            sorted({*before, *moved}), gripper, still=0.002 + 4 * noise
+                        )
                 if settling is not None and settling.settled(source.object_poses()):
                     # Plan again from the scene as it now is.
                     started = time.time()

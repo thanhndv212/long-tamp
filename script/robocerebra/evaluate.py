@@ -24,6 +24,13 @@ policy that recovers a dropped object::
 
 ``--no-shift-replan`` turns replanning on an observed shift off.
 
+Row B (#162) reads noisy object poses and goals written from the step texts
+(``write_goals.py``)::
+
+    python script/robocerebra/evaluate.py Mix/case1 --pose-noise 5 --angle-noise 1 \
+        --goals script/robocerebra/results/<date>-goals-<model>.json \
+        --policy long_tamp.eval.robocerebra_policy:hpp_policy_continuous --out ...
+
 Row D (#186) hands each case's whole goal to long_tamp's mission loop
 instead of a policy per segment, with one budget of ``--step-limit`` env
 steps per task step for the rollout: ``--mission`` (no ``--policy``). Each
@@ -42,6 +49,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import math
 import os
 import sys
 from pathlib import Path
@@ -56,6 +64,8 @@ from replay_demo import server_command  # noqa: E402
 
 from long_tamp.eval import RoboCerebraClient, evaluate_cases  # noqa: E402
 from long_tamp.eval.robocerebra_conditions import Condition  # noqa: E402
+from long_tamp.eval.robocerebra_goals import WrittenGoals  # noqa: E402
+from long_tamp.eval.robocerebra_perception import NoisyClient, PoseNoise  # noqa: E402
 from long_tamp.eval.robocerebra_runner import merge_results  # noqa: E402
 
 
@@ -97,6 +107,9 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="do not plan again when an object is seen to jump (Random_Disturbance, Mix)",
     )
+    parser.add_argument("--goals", type=Path, help="goals written by write_goals.py, instead of the cases' (row B)")
+    parser.add_argument("--pose-noise", type=float, default=0.0, metavar="MM", help="object position noise, std per axis")
+    parser.add_argument("--angle-noise", type=float, default=0.0, metavar="DEG", help="object rotation noise, std per axis")
     parser.add_argument("--env-sh", default="~/devel/hpp/robocerebra/env.sh")
     parser.add_argument(
         "--bench", default=os.environ.get("RC_BENCH"), help="RoboCerebra_Bench (default: env.sh's RC_BENCH)"
@@ -118,6 +131,10 @@ def main(argv: list[str] | None = None) -> int:
         return _write(result, Path(args.out))
     if args.mission and (args.policy or args.continuous):
         parser.error("--mission takes neither --policy nor --continuous")
+    noise = PoseNoise(args.pose_noise / 1000, math.radians(args.angle_noise))
+    noisy = noise != PoseNoise(0.0, 0.0)
+    if args.mission and (args.goals or noisy):
+        parser.error("--mission takes neither --goals nor pose noise")
     perturbed = [case for case in args.cases if Condition.of(case) != Condition()]
     if args.mission and perturbed:
         parser.error(f"--mission does not run the perturbed conditions: {', '.join(perturbed)}")
@@ -133,10 +150,12 @@ def main(argv: list[str] | None = None) -> int:
         if args.mission:
             result = _run_missions(env, cases, seeds, args.step_limit, lookahead=not args.no_lookahead)
         else:
+            policy = _load_policy(args.policy)
+            goals = WrittenGoals.load(args.goals) if args.goals else None
             result = evaluate_cases(
-                env,
+                NoisyClient(env, noise) if noisy else env,
                 cases,
-                _load_policy(args.policy),
+                goals.policy(policy) if goals else policy,
                 seeds=seeds,
                 step_limit=args.step_limit,
                 resume=not args.continuous,
@@ -145,6 +164,10 @@ def main(argv: list[str] | None = None) -> int:
             result["policy"] = args.policy
             between = "no resume" if args.continuous else "resume(k)"
             result["protocol"] = f"reset(seed); per-segment policy; {between}; OSC_POSE"
+            if noisy:
+                result["protocol"] += f"; object poses +N({args.pose_noise:g} mm, {args.angle_noise:g} deg)"
+            if goals:
+                result["protocol"] += f"; goals written by {goals.model}"
     result["seeds"] = seeds
     return _write(result, Path(args.out))
 
