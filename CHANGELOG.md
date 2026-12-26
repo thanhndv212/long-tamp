@@ -12,7 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Observed object poses (#137, ADR-0014): the `ObjectPoseSource` protocol, and
   `GeometricState`, a world-state source that reads `at(o, spot)`, `on(a, b)` and `clear(o)`
-  from it with tolerances per predicate. No pose source ships yet.
+  from it with tolerances per predicate.
+- A simulated camera (#151, ADR-0015): `long_tamp.sim.CameraView` renders RGB frames of a
+  MuJoCo scene from any pose, and `MarkerPoses` reads object poses from ArUco markers in them
+  (`MuJoCoBackend(markers=...)`; needs the new `vision` extra). `MuJoCoBackend.object_poses()`
+  gives the exact poses, and `NoisyPoses` adds noise and misses to any source.
 
 ## [0.9.1] - 2026-12-13
 

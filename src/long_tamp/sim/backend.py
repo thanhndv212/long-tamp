@@ -67,7 +67,7 @@ from __future__ import annotations
 
 import math
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -81,9 +81,11 @@ from long_tamp.execution.gripper import (
 )
 from long_tamp.execution.playback import _t0
 from long_tamp.grasping.objects import GripperBinding
+from long_tamp.tasks.task_planning.object_poses import ObservedPose
 from long_tamp.tasks.task_planning.skills import SkillCommand
 
 from .mjcf import MjcfExport
+from .pose_sources import BodyPoses, Marker, add_markers
 
 #: Samples along a path used to decide what carries each object.
 CARRIER_SAMPLES = 7
@@ -162,6 +164,7 @@ class MuJoCoBackend:
         record_fps: float = 30.0,
         display: Any = None,
         display_fps: float = 30.0,
+        markers: Sequence[Marker] = (),
     ) -> None:
         import mujoco
 
@@ -216,7 +219,7 @@ class MuJoCoBackend:
         self.hands = {b.gripper: b for b in hands}
         self._pads = dict(pads or {}) if grasp == "contact" else {}
         self.model, self._objects, self._actuated = self._build(
-            path, timestep, contacts, fingers if grasp == "contact" else ()
+            path, timestep, contacts, fingers if grasp == "contact" else (), markers
         )
         self._omega = 2.0 * math.pi * bandwidth
         self._qadr = self.model.jnt_qposadr[self._actuated]
@@ -279,7 +282,7 @@ class MuJoCoBackend:
 
     # -- model -----------------------------------------------------------
 
-    def _build(self, path: Path, timestep: float, contacts: bool, fingers):
+    def _build(self, path: Path, timestep: float, contacts: bool, fingers, markers=()):
         mujoco = self.mujoco
         spec = mujoco.MjSpec.from_file(str(path))
         spec.option.timestep = timestep
@@ -337,6 +340,10 @@ class MuJoCoBackend:
             act.trntype = mujoco.mjtTrn.mjTRN_JOINT
             act.target = name
             # Effort limits apply to the net torque, in _set_ctrl.
+
+        if markers:
+            bodies = {m.object: self._object_body(m.object, objects) for m in markers}
+            add_markers(spec, markers, bodies)
 
         # One weld per object: world (retargeted at run time) -> object.
         for name in objects:
@@ -1230,14 +1237,28 @@ class MuJoCoBackend:
         self.data.qvel[:] = 0.0
         self.mujoco.mj_forward(self.model, self.data)
 
+    @staticmethod
+    def _object_body(obj: str, objects: Iterable[str]) -> str:
+        for name in objects:
+            if name == obj or name.startswith(f"{obj}/"):
+                return name
+        raise KeyError(obj)
+
+    def object_body(self, obj: str) -> str:
+        """The name of object ``obj``'s root body (``box`` -> ``box/base_link``)."""
+        return self._object_body(obj, self._objects)
+
+    def object_poses(self) -> dict[str, ObservedPose]:
+        """The exact poses of the scene's objects, by object name: the backend
+        is an ``ObjectPoseSource`` (see ``long_tamp.sim.pose_sources``)."""
+        objects = {name.split("/")[0]: name for name in self._objects}
+        return BodyPoses(self.model, self.data, objects).object_poses()
+
     def displace(self, obj: str, delta) -> None:
         """Move object ``obj`` (its root body, or the object it names) by
         ``delta`` [m, world frame] right now, as if someone moved it after it
         was seen: the next grasp of it misses (#128). A held object stays."""
-        names = [n for n in self._objects if n == obj or n.startswith(f"{obj}/")]
-        if not names:
-            raise KeyError(obj)
-        name = names[0]
+        name = self.object_body(obj)
         if name in self._gripped:
             return
         body = self._objects[name]
