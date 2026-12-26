@@ -16,6 +16,7 @@ from .object_poses import (
     displaced,
 )
 from .partial_order import parallelize
+from .reconcile import FreePoses, FreshPoses, seen_away
 from .session import TaskPlanningSession
 from .world_state import CompositeWorldState, GraspTrackerState, RecordedFacts
 
@@ -29,6 +30,8 @@ __all__ = [
     "Displacement",
     "GeometricState",
     "GraspTrackerState",
+    "FreePoses",
+    "FreshPoses",
     "NoisyPoses",
     "ObjectPoseSource",
     "ObservedPose",
@@ -41,4 +44,5 @@ __all__ = [
     "compile_behavior_tree",
     "parallelize",
     "displaced",
+    "seen_away",
 ]
