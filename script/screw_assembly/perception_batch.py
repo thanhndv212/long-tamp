@@ -3,7 +3,7 @@
 
 For each seed, ``task_screw_assembly.py`` runs in MuJoCo and watches the
 objects through a simulated camera (MuJoCo's poses with noise and misses,
-``--pose-noise``). Once the driver is picked, one part is pushed 25-60 mm to a
+``--pose-noise``). Once the driver is picked, one part is pushed 25-56 mm to a
 place drawn from the seed (part 1 on odd seeds, part 2 on even ones).
 
 Each run is classified:
@@ -48,12 +48,12 @@ PARTS = 2
 
 def push_of(seed: int) -> tuple[str, tuple[float, float, float]]:
     """The part ``seed`` pushes and by how much [m]: away from the other part,
-    and up to 25 mm towards the jig."""
+    and up to 15 mm away from the jig, which is 10 mm from its end."""
     part = 1 if seed % 2 else 2
     rng = random.Random(seed)
     away = -1.0 if part == 1 else 1.0  # part 1 lies at -y, part 2 at +y
     dy = away * rng.uniform(0.025, 0.055)
-    return f"part{part}", (round(rng.uniform(0.0, 0.025), 4), round(dy, 4), 0.0)
+    return f"part{part}", (round(rng.uniform(-0.015, 0.0), 4), round(dy, 4), 0.0)
 
 
 def run_seed(seed: int, args: argparse.Namespace) -> dict[str, Any]:

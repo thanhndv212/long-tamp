@@ -33,7 +33,7 @@ def test_pushes_are_seeded_and_go_away_from_the_other_part():
         part, (dx, dy, dz) = push = B.push_of(seed)
         assert push == B.push_of(seed)
         assert part == ("part1" if seed % 2 else "part2")
-        assert 0 <= dx <= 0.025 and dz == 0
+        assert -0.015 <= dx <= 0 and dz == 0  # clear of the jig
         assert 0.025 <= (-dy if part == "part1" else dy) <= 0.055
 
 
