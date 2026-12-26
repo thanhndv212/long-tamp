@@ -1,0 +1,3258 @@
+{
+ "protocol": "reset(step=0, seed); goal = pick <instance>; HppPolicy pick + lift; OSC_POSE; each row has its step limit (150, the plate's 800)",
+ "step_limit": 150,
+ "summary": {
+  "classes": 25,
+  "picked": 19,
+  "suppressed": [],
+  "unregistrable": [
+   "basket",
+   "bbq_sauce",
+   "ketchup",
+   "macaroni_and_cheese",
+   "milk",
+   "moka_pot",
+   "orange_juice"
+  ],
+  "held": [
+   "basket",
+   "ketchup",
+   "macaroni_and_cheese",
+   "milk",
+   "moka_pot",
+   "orange_juice"
+  ],
+  "failed": [
+   "basket",
+   "ketchup",
+   "macaroni_and_cheese",
+   "milk",
+   "moka_pot",
+   "orange_juice"
+  ]
+ },
+ "classes": {
+  "akita_black_bowl": {
+   "case": "Ideal/case7",
+   "instance": "akita_black_bowl_1",
+   "seed": 0,
+   "success": true,
+   "start_regions": [
+    "coffee_table_table_region"
+   ],
+   "unregistrable": false,
+   "lifted": 0.0594,
+   "rotation": 0.0181,
+   "held": false,
+   "steps_used": 69,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 27.415,
+   "monitor": [
+    "[Monitor] akita_black_bowl_1 region changed from ['coffee_table_table_region'] to ['None'], Pick successful",
+    "[Monitor] akita_black_bowl_1: Completed subtask `pick akita_black_bowl_1` (1/1) \u2705"
+   ],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "akita_black_bowl_1"
+     ]
+    ],
+    "held": null,
+    "target": "akita_black_bowl_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": true,
+      "message": null
+     }
+    ],
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and akita_black_bowl_1/base_link_35",
+     "rise": 0.001
+    },
+    "handle": "grasp_0",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 18.379,
+    "status": "planned",
+    "plan_seconds": 27.415,
+    "target_start": [
+     -0.1121,
+     -0.0785,
+     0.4224
+    ],
+    "target_end": [
+     -0.1217,
+     -0.0788,
+     0.4757
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0023,
+       0.0483
+      ],
+      "joints": [
+       -0.082,
+       -0.141,
+       -0.156,
+       -2.871,
+       -0.069,
+       2.736,
+       2.138
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.0011,
+       0.0044
+      ],
+      "joints": [
+       -0.046,
+       0.176,
+       -0.131,
+       -2.834,
+       0.165,
+       3.01,
+       2.022
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.0055,
+       0.013
+      ],
+      "joints": [
+       0.05,
+       0.177,
+       -0.213,
+       -2.81,
+       0.212,
+       2.967,
+       1.989
+      ]
+     }
+    ]
+   }
+  },
+  "alphabet_soup": {
+   "case": "Memory_Execution/case9",
+   "instance": "alphabet_soup_1",
+   "seed": 0,
+   "success": true,
+   "start_regions": [
+    "coffee_table_table_region"
+   ],
+   "unregistrable": false,
+   "lifted": 0.023,
+   "rotation": 0.0644,
+   "held": false,
+   "steps_used": 83,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 100.249,
+   "monitor": [
+    "[Monitor] alphabet_soup_1 region changed from ['coffee_table_table_region'] to ['None'], Pick successful",
+    "[Monitor] alphabet_soup_1: Completed subtask `pick alphabet_soup_1` (1/1) \u2705"
+   ],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "alphabet_soup_1"
+     ]
+    ],
+    "held": null,
+    "target": "alphabet_soup_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": true,
+      "message": null
+     }
+    ],
+    "settled": {
+     "akita_black_bowl_1": 0.001
+    },
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and alphabet_soup_1/base_link_2",
+     "rise": 0.001
+    },
+    "handle": "grasp_0",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 93.982,
+    "status": "planned",
+    "plan_seconds": 100.248,
+    "target_start": [
+     0.208,
+     0.0925,
+     0.4624
+    ],
+    "target_end": [
+     0.2182,
+     0.0926,
+     0.4755
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0016,
+       0.0405
+      ],
+      "joints": [
+       -0.018,
+       0.682,
+       0.18,
+       -1.575,
+       -0.142,
+       2.239,
+       -2.106
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.0012,
+       0.0028
+      ],
+      "joints": [
+       -0.01,
+       0.816,
+       0.166,
+       -1.566,
+       -0.173,
+       2.365,
+       -2.128
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.001,
+       0.0029
+      ],
+      "joints": [
+       -0.017,
+       0.818,
+       0.174,
+       -1.564,
+       -0.181,
+       2.363,
+       -2.124
+      ]
+     }
+    ]
+   }
+  },
+  "basket": {
+   "case": "Ideal/case10",
+   "instance": "basket_1",
+   "seed": 0,
+   "success": false,
+   "start_regions": [
+    "basket_1_contain_region",
+    "coffee_table_table_region"
+   ],
+   "unregistrable": true,
+   "lifted": 0.0917,
+   "rotation": 0.0436,
+   "held": true,
+   "steps_used": 150,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 6.733,
+   "monitor": [],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "basket_1"
+     ]
+    ],
+    "held": null,
+    "target": "basket_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": true,
+      "message": null
+     }
+    ],
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and basket_1/base_link_0",
+     "rise": 0.001
+    },
+    "handle": "grasp_0",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 3.606,
+    "status": "planned",
+    "plan_seconds": 6.733,
+    "target_start": [
+     -0.1233,
+     0.552,
+     0.4194
+    ],
+    "target_end": [
+     -0.124,
+     0.5384,
+     0.5111
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0032,
+       0.0069
+      ],
+      "joints": [
+       0.303,
+       0.386,
+       0.633,
+       -1.948,
+       -0.296,
+       2.245,
+       1.877
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.0019,
+       0.0058
+      ],
+      "joints": [
+       0.407,
+       0.502,
+       0.499,
+       -1.982,
+       -0.348,
+       2.406,
+       1.899
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.0011,
+       0.002
+      ],
+      "joints": [
+       0.424,
+       0.505,
+       0.486,
+       -1.966,
+       -0.338,
+       2.39,
+       1.895
+      ]
+     },
+     {
+      "stage": "lift",
+      "end_error": [
+       0.0022,
+       0.0043
+      ],
+      "joints": [
+       0.382,
+       0.329,
+       0.541,
+       -1.939,
+       -0.207,
+       2.217,
+       1.809
+      ]
+     }
+    ]
+   }
+  },
+  "bbq_sauce": {
+   "case": "Ideal/case10",
+   "instance": "bbq_sauce_1",
+   "seed": 0,
+   "success": true,
+   "start_regions": [],
+   "unregistrable": true,
+   "lifted": -0.0016,
+   "rotation": 0.0033,
+   "held": false,
+   "steps_used": 42,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 11.004,
+   "monitor": [
+    "[Monitor] bbq_sauce_1 region changed from ['coffee_table_table_region'] to ['None'], Pick successful",
+    "[Monitor] bbq_sauce_1: Completed subtask `pick bbq_sauce_1` (1/1) \u2705"
+   ],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "bbq_sauce_1"
+     ]
+    ],
+    "held": null,
+    "target": "bbq_sauce_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": true,
+      "message": null
+     }
+    ],
+    "settled": {
+     "basket_1": 0.001
+    },
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and bbq_sauce_1/base_link_0",
+     "rise": 0.001
+    },
+    "handle": "grasp_0",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 4.749,
+    "status": "planned",
+    "plan_seconds": 11.003,
+    "target_start": [
+     0.0479,
+     -0.1768,
+     0.4786
+    ],
+    "target_end": [
+     0.0476,
+     -0.1767,
+     0.4769
+    ],
+    "stage": "close",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0025,
+       0.0409
+      ],
+      "joints": [
+       -0.096,
+       0.346,
+       -0.204,
+       -2.084,
+       0.115,
+       2.414,
+       -1.123
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.001,
+       0.0033
+      ],
+      "joints": [
+       -0.144,
+       0.498,
+       -0.143,
+       -2.095,
+       0.129,
+       2.588,
+       -1.163
+      ]
+     }
+    ]
+   }
+  },
+  "black_book": {
+   "case": "Ideal/case1",
+   "instance": "black_book_1",
+   "seed": 0,
+   "success": true,
+   "start_regions": [
+    "coffee_table_table_region"
+   ],
+   "unregistrable": false,
+   "lifted": 0.0553,
+   "rotation": 0.0153,
+   "held": false,
+   "steps_used": 74,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 126.589,
+   "monitor": [
+    "[Monitor] black_book_1 region changed from ['coffee_table_table_region'] to ['None'], Pick successful",
+    "[Monitor] black_book_1: Completed subtask `pick black_book_1` (1/1) \u2705"
+   ],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "black_book_1"
+     ]
+    ],
+    "held": null,
+    "target": "black_book_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 1: Target generation failed: Failed to generate valid target via edge 'panda/gripper > black_book_1/grasp_0 | f_01': q_target=None"
+     },
+     {
+      "handle": "grasp_1",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 1: Target generation failed: Failed to generate valid target via edge 'panda/gripper > black_book_1/grasp_1 | f_01': q_target=None"
+     },
+     {
+      "handle": "grasp_2",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 2: Target generation failed: Failed to generate valid target via edge 'panda/gripper > black_book_1/grasp_2 | f_12': q_target=None"
+     },
+     {
+      "handle": "grasp_3",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 2: Planning failed for 'panda/gripper > black_book_1/grasp_3 | f_12': TransitionPlanner.computePath failed for transit edge panda/gripper > black_book_1/grasp_3 | f_12: Collision between object panda/panda_hand_0 and black_book_1/base_link_0"
+     },
+     {
+      "handle": "grasp_4",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 1: Target generation failed: Failed to generate valid target via edge 'panda/gripper > black_book_1/grasp_4 | f_01': q_target=None"
+     },
+     {
+      "handle": "grasp_5",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 1: Target generation failed: Failed to generate valid target via edge 'panda/gripper > black_book_1/grasp_5 | f_01': q_target=None"
+     },
+     {
+      "handle": "grasp_6",
+      "success": true,
+      "message": null
+     }
+    ],
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and black_book_1/base_link_0",
+     "rise": 0.001
+    },
+    "handle": "grasp_6",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 126.409,
+    "status": "planned",
+    "plan_seconds": 126.589,
+    "target_start": [
+     -0.2997,
+     -0.0026,
+     0.4218
+    ],
+    "target_end": [
+     -0.2933,
+     -0.0003,
+     0.4686
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0036,
+       0.0276
+      ],
+      "joints": [
+       -0.023,
+       -0.009,
+       -0.388,
+       -2.581,
+       0.267,
+       1.801,
+       -2.132
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.0008,
+       0.0032
+      ],
+      "joints": [
+       -0.04,
+       0.014,
+       -0.284,
+       -2.771,
+       0.357,
+       2.029,
+       -2.189
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.001,
+       0.0032
+      ],
+      "joints": [
+       -0.051,
+       0.024,
+       -0.273,
+       -2.761,
+       0.358,
+       2.021,
+       -2.191
+      ]
+     }
+    ]
+   }
+  },
+  "butter": {
+   "case": "Ideal/case7",
+   "instance": "butter_1",
+   "seed": 0,
+   "success": true,
+   "start_regions": [
+    "coffee_table_table_region"
+   ],
+   "unregistrable": false,
+   "lifted": 0.0444,
+   "rotation": 0.0177,
+   "held": false,
+   "steps_used": 78,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 11.464,
+   "monitor": [
+    "[Monitor] butter_1 region changed from ['coffee_table_table_region'] to ['None'], Pick successful",
+    "[Monitor] butter_1: Completed subtask `pick butter_1` (1/1) \u2705"
+   ],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "butter_1"
+     ]
+    ],
+    "held": null,
+    "target": "butter_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": true,
+      "message": null
+     }
+    ],
+    "settled": {
+     "akita_black_bowl_1": 0.001
+    },
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and butter_1/base_link_0",
+     "rise": 0.001
+    },
+    "handle": "grasp_0",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 10.693,
+    "status": "planned",
+    "plan_seconds": 11.464,
+    "target_start": [
+     -0.1944,
+     0.3347,
+     0.4327
+    ],
+    "target_end": [
+     -0.1963,
+     0.3313,
+     0.4716
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0032,
+       0.0086
+      ],
+      "joints": [
+       0.229,
+       0.212,
+       0.555,
+       -2.518,
+       -0.263,
+       2.68,
+       1.8
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.0015,
+       0.0036
+      ],
+      "joints": [
+       0.35,
+       0.454,
+       0.366,
+       -2.467,
+       -0.587,
+       2.85,
+       2.034
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.0031,
+       0.0067
+      ],
+      "joints": [
+       0.399,
+       0.445,
+       0.321,
+       -2.479,
+       -0.538,
+       2.874,
+       1.999
+      ]
+     }
+    ]
+   }
+  },
+  "chefmate_8_frypan": {
+   "case": "Ideal/case4",
+   "instance": "chefmate_8_frypan_1",
+   "seed": 0,
+   "success": true,
+   "start_regions": [
+    "coffee_table_table_region"
+   ],
+   "unregistrable": false,
+   "lifted": 0.0545,
+   "rotation": 0.0325,
+   "held": false,
+   "steps_used": 79,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 24.47,
+   "monitor": [
+    "[Monitor] chefmate_8_frypan_1 region changed from ['coffee_table_table_region'] to ['None'], Pick successful",
+    "[Monitor] chefmate_8_frypan_1: Completed subtask `pick chefmate_8_frypan_1` (1/1) \u2705"
+   ],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "chefmate_8_frypan_1"
+     ]
+    ],
+    "held": null,
+    "target": "chefmate_8_frypan_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": true,
+      "message": null
+     }
+    ],
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and chefmate_8_frypan_1/base_link_3",
+     "rise": 0.001
+    },
+    "handle": "grasp_0",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 18.432,
+    "status": "planned",
+    "plan_seconds": 24.47,
+    "target_start": [
+     -0.0045,
+     -0.5525,
+     0.4232
+    ],
+    "target_end": [
+     -0.0013,
+     -0.5522,
+     0.4706
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0031,
+       0.0063
+      ],
+      "joints": [
+       -0.365,
+       0.598,
+       -0.355,
+       -1.81,
+       0.274,
+       2.362,
+       -1.711
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.0023,
+       0.0033
+      ],
+      "joints": [
+       -0.43,
+       0.754,
+       -0.284,
+       -1.774,
+       0.324,
+       2.482,
+       -1.753
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.0016,
+       0.004
+      ],
+      "joints": [
+       -0.444,
+       0.744,
+       -0.264,
+       -1.787,
+       0.298,
+       2.496,
+       -1.734
+      ]
+     }
+    ]
+   }
+  },
+  "chocolate_pudding": {
+   "case": "Ideal/case5",
+   "instance": "chocolate_pudding_1",
+   "seed": 0,
+   "success": true,
+   "start_regions": [
+    "wooden_cabinet_1_top_side",
+    "wooden_cabinet_1_top_region"
+   ],
+   "unregistrable": false,
+   "lifted": 0.0377,
+   "rotation": 0.0152,
+   "held": false,
+   "steps_used": 107,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 31.551,
+   "monitor": [
+    "[Monitor] chocolate_pudding_1 region changed from ['wooden_cabinet_1_top_side', 'wooden_cabinet_1_top_region'] to ['None'], Pick successful",
+    "[Monitor] chocolate_pudding_1: Completed subtask `pick chocolate_pudding_1` (1/1) \u2705"
+   ],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "chocolate_pudding_1"
+     ]
+    ],
+    "held": null,
+    "target": "chocolate_pudding_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 1: Target generation failed: Failed to generate valid target via edge 'panda/gripper > chocolate_pudding_1/grasp_0 | f_01': q_target=None"
+     },
+     {
+      "handle": "grasp_1",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 1: Target generation failed: Failed to generate valid target via edge 'panda/gripper > chocolate_pudding_1/grasp_1 | f_01': q_target=None"
+     },
+     {
+      "handle": "grasp_2",
+      "success": true,
+      "message": null
+     }
+    ],
+    "unsink": {
+     "collision": "Collision between object environment/wooden_cabinet_1_base_8 and chocolate_pudding_1/base_link_0",
+     "rise": 0.001
+    },
+    "handle": "grasp_2",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 30.656,
+    "status": "planned",
+    "plan_seconds": 31.551,
+    "target_start": [
+     -0.0086,
+     -0.5673,
+     0.6771
+    ],
+    "target_end": [
+     -0.0093,
+     -0.5729,
+     0.706
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0044,
+       0.009
+      ],
+      "joints": [
+       -0.563,
+       0.828,
+       -0.576,
+       -0.886,
+       0.419,
+       1.626,
+       -0.219
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.0114,
+       0.0509
+      ],
+      "joints": [
+       -0.843,
+       1.313,
+       -0.09,
+       -0.07,
+       0.09,
+       1.332,
+       -0.064
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.0116,
+       0.0507
+      ],
+      "joints": [
+       -0.845,
+       1.313,
+       -0.034,
+       -0.07,
+       0.034,
+       1.332,
+       -0.062
+      ]
+     }
+    ]
+   }
+  },
+  "cookies": {
+   "case": "Ideal/case10",
+   "instance": "cookies_1",
+   "seed": 0,
+   "success": true,
+   "start_regions": [
+    "coffee_table_table_region"
+   ],
+   "unregistrable": false,
+   "lifted": 0.0449,
+   "rotation": 0.0069,
+   "held": false,
+   "steps_used": 44,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 5.916,
+   "monitor": [
+    "[Monitor] cookies_1 region changed from ['coffee_table_table_region'] to ['None'], Pick successful",
+    "[Monitor] cookies_1: Completed subtask `pick cookies_1` (1/1) \u2705"
+   ],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "cookies_1"
+     ]
+    ],
+    "held": null,
+    "target": "cookies_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": true,
+      "message": null
+     }
+    ],
+    "settled": {
+     "basket_1": 0.001,
+     "bbq_sauce_1": 0.001,
+     "chefmate_8_frypan_1": 0.001
+    },
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and cookies_1/base_link_0",
+     "rise": 0.001
+    },
+    "handle": "grasp_0",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 3.378,
+    "status": "planned",
+    "plan_seconds": 5.916,
+    "target_start": [
+     -0.1454,
+     0.0838,
+     0.4334
+    ],
+    "target_end": [
+     -0.144,
+     0.0843,
+     0.4702
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0047,
+       0.0147
+      ],
+      "joints": [
+       0.066,
+       0.073,
+       0.135,
+       -2.732,
+       -0.024,
+       2.819,
+       1.01
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.001,
+       0.003
+      ],
+      "joints": [
+       0.097,
+       0.363,
+       0.067,
+       -2.655,
+       -0.189,
+       3.016,
+       1.13
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.0017,
+       0.0034
+      ],
+      "joints": [
+       0.12,
+       0.362,
+       0.054,
+       -2.651,
+       -0.138,
+       3.009,
+       1.091
+      ]
+     }
+    ]
+   }
+  },
+  "cream_cheese": {
+   "case": "Ideal/case1",
+   "instance": "cream_cheese_1",
+   "seed": 0,
+   "success": true,
+   "start_regions": [
+    "coffee_table_table_region"
+   ],
+   "unregistrable": false,
+   "lifted": 0.0493,
+   "rotation": 0.0201,
+   "held": false,
+   "steps_used": 69,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 0.748,
+   "monitor": [
+    "[Monitor] cream_cheese_1 region changed from ['coffee_table_table_region'] to ['None'], Pick successful",
+    "[Monitor] cream_cheese_1: Completed subtask `pick cream_cheese_1` (1/1) \u2705"
+   ],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "cream_cheese_1"
+     ]
+    ],
+    "held": null,
+    "target": "cream_cheese_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": true,
+      "message": null
+     }
+    ],
+    "settled": {
+     "black_book_1": 0.001,
+     "butter_1": 0.001
+    },
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and cream_cheese_1/base_link_0",
+     "rise": 0.001
+    },
+    "handle": "grasp_0",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 0.522,
+    "status": "planned",
+    "plan_seconds": 0.748,
+    "target_start": [
+     -0.1325,
+     0.2112,
+     0.4329
+    ],
+    "target_end": [
+     -0.1331,
+     0.211,
+     0.4757
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0043,
+       0.0089
+      ],
+      "joints": [
+       0.139,
+       0.128,
+       0.36,
+       -2.622,
+       -0.129,
+       2.739,
+       1.407
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.0005,
+       0.0021
+      ],
+      "joints": [
+       0.206,
+       0.384,
+       0.222,
+       -2.569,
+       -0.401,
+       2.929,
+       1.59
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.0025,
+       0.0054
+      ],
+      "joints": [
+       0.261,
+       0.381,
+       0.179,
+       -2.579,
+       -0.352,
+       2.949,
+       1.56
+      ]
+     }
+    ]
+   }
+  },
+  "glazed_rim_porcelain_ramekin": {
+   "case": "Ideal/case10",
+   "instance": "glazed_rim_porcelain_ramekin_1",
+   "seed": 0,
+   "success": true,
+   "start_regions": [
+    "coffee_table_table_region"
+   ],
+   "unregistrable": false,
+   "lifted": 0.0548,
+   "rotation": 0.0342,
+   "held": false,
+   "steps_used": 55,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 80.404,
+   "monitor": [
+    "[Monitor] glazed_rim_porcelain_ramekin_1 region changed from ['coffee_table_table_region'] to ['None'], Pick successful",
+    "[Monitor] glazed_rim_porcelain_ramekin_1: Completed subtask `pick glazed_rim_porcelain_ramekin_1` (1/1) \u2705"
+   ],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "glazed_rim_porcelain_ramekin_1"
+     ]
+    ],
+    "held": null,
+    "target": "glazed_rim_porcelain_ramekin_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": false,
+      "message": "the grasp is at a joint limit (pose 29 of 164: joint 4 at -3.043)"
+     },
+     {
+      "handle": "grasp_1",
+      "success": false,
+      "message": "the grasp is at a joint limit (pose 64 of 197: joint 4 at -3.041)"
+     },
+     {
+      "handle": "grasp_2",
+      "success": false,
+      "message": "the grasp is at a joint limit (pose 26 of 160: joint 4 at -3.030)"
+     },
+     {
+      "handle": "grasp_3",
+      "success": false,
+      "message": "the grasp is at a joint limit (pose 43 of 195: joint 4 at -3.037)"
+     },
+     {
+      "handle": "grasp_4",
+      "success": false,
+      "message": "the grasp is at a joint limit (pose 69 of 237: joint 7 at 2.861)"
+     },
+     {
+      "handle": "grasp_5",
+      "success": false,
+      "message": "the grasp is at a joint limit (pose 81 of 220: joint 5 at 2.876)"
+     },
+     {
+      "handle": "grasp_6",
+      "success": true,
+      "message": null
+     }
+    ],
+    "settled": {
+     "basket_1": 0.001,
+     "bbq_sauce_1": 0.001,
+     "chefmate_8_frypan_1": 0.001,
+     "cookies_1": 0.001
+    },
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and glazed_rim_porcelain_ramekin_1/base_link_1",
+     "rise": 0.001
+    },
+    "handle": "grasp_6",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 72.221,
+    "status": "planned",
+    "plan_seconds": 80.404,
+    "target_start": [
+     -0.2999,
+     0.0038,
+     0.4233
+    ],
+    "target_end": [
+     -0.2938,
+     0.0041,
+     0.4696
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0031,
+       0.0479
+      ],
+      "joints": [
+       0.039,
+       0.085,
+       0.053,
+       -2.643,
+       -0.253,
+       2.003,
+       0.66
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.003,
+       0.0023
+      ],
+      "joints": [
+       0.036,
+       0.211,
+       -0.008,
+       -2.736,
+       -0.336,
+       2.173,
+       0.693
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.0004,
+       0.0013
+      ],
+      "joints": [
+       0.039,
+       0.211,
+       -0.014,
+       -2.745,
+       -0.34,
+       2.185,
+       0.694
+      ]
+     }
+    ]
+   }
+  },
+  "ketchup": {
+   "case": "Ideal/case5",
+   "instance": "ketchup_1",
+   "seed": 0,
+   "success": false,
+   "start_regions": [],
+   "unregistrable": true,
+   "lifted": 0.1021,
+   "rotation": 0.0322,
+   "held": true,
+   "steps_used": 150,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 8.818,
+   "monitor": [],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "ketchup_1"
+     ]
+    ],
+    "held": null,
+    "target": "ketchup_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": true,
+      "message": null
+     }
+    ],
+    "settled": {
+     "chocolate_pudding_1": 0.001
+    },
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and ketchup_1/base_link_0",
+     "rise": 0.001
+    },
+    "handle": "grasp_0",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 5.795,
+    "status": "planned",
+    "plan_seconds": 8.818,
+    "target_start": [
+     -0.2969,
+     0.0043,
+     0.4964
+    ],
+    "target_end": [
+     -0.2971,
+     0.0023,
+     0.5985
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0041,
+       0.0204
+      ],
+      "joints": [
+       0.326,
+       0.698,
+       0.558,
+       -2.429,
+       -0.793,
+       1.262,
+       0.98
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.0014,
+       0.0056
+      ],
+      "joints": [
+       0.33,
+       0.566,
+       0.388,
+       -2.619,
+       -0.898,
+       1.421,
+       0.918
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.0019,
+       0.007
+      ],
+      "joints": [
+       0.321,
+       0.564,
+       0.395,
+       -2.622,
+       -0.901,
+       1.42,
+       0.921
+      ]
+     },
+     {
+      "stage": "lift",
+      "end_error": [
+       0.0027,
+       0.0056
+      ],
+      "joints": [
+       0.277,
+       0.185,
+       0.528,
+       -2.75,
+       -0.795,
+       1.337,
+       0.688
+      ]
+     }
+    ]
+   }
+  },
+  "macaroni_and_cheese": {
+   "case": "Memory_Exploration/case3",
+   "instance": "macaroni_and_cheese_1",
+   "seed": 0,
+   "success": false,
+   "start_regions": [],
+   "unregistrable": true,
+   "lifted": 0.0995,
+   "rotation": 0.0274,
+   "held": true,
+   "steps_used": 150,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 139.039,
+   "monitor": [],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "macaroni_and_cheese_1"
+     ]
+    ],
+    "held": null,
+    "target": "macaroni_and_cheese_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": false,
+      "message": "the grasp is at a joint limit (pose 30 of 170: joint 4 at -3.035)"
+     },
+     {
+      "handle": "grasp_1",
+      "success": false,
+      "message": "the grasp is at a joint limit (pose 39 of 178: joint 4 at -3.044)"
+     },
+     {
+      "handle": "grasp_2",
+      "success": false,
+      "message": "the grasp is at a joint limit (pose 31 of 197: joint 4 at -3.037)"
+     },
+     {
+      "handle": "grasp_3",
+      "success": false,
+      "message": "the grasp is at a joint limit (pose 46 of 179: joint 6 at 3.713)"
+     },
+     {
+      "handle": "grasp_4",
+      "success": false,
+      "message": "the grasp is at a joint limit (pose 67 of 212: joint 4 at -3.029)"
+     },
+     {
+      "handle": "grasp_5",
+      "success": false,
+      "message": "the grasp is at a joint limit (pose 32 of 172: joint 4 at -3.031)"
+     },
+     {
+      "handle": "grasp_6",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 2: Planning failed for 'panda/gripper > macaroni_and_cheese_1/grasp_6 | f_12': TransitionPlanner.computePath failed for transit edge panda/gripper > macaroni_and_cheese_1/grasp_6 | f_12: Collision between object panda/panda_link1_0 and panda/panda_link5_0"
+     },
+     {
+      "handle": "grasp_7",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 2: Planning failed for 'panda/gripper > macaroni_and_cheese_1/grasp_7 | f_12': TransitionPlanner.computePath failed for transit edge panda/gripper > macaroni_and_cheese_1/grasp_7 | f_12: Collision between object panda/panda_link2_0 and panda/panda_link5_0"
+     },
+     {
+      "handle": "grasp_8",
+      "success": false,
+      "message": "the grasp is at a joint limit (pose 44 of 180: joint 7 at 2.860)"
+     },
+     {
+      "handle": "grasp_9",
+      "success": false,
+      "message": "the grasp is at a joint limit (pose 35 of 174: joint 4 at -3.028)"
+     }
+    ],
+    "settled": {
+     "butter_1": 0.001,
+     "chefmate_8_frypan_1": 0.001
+    },
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and macaroni_and_cheese_1/base_link_0",
+     "rise": 0.001
+    },
+    "direct": true,
+    "handle": "grasp_7",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 138.41,
+    "status": "planned",
+    "plan_seconds": 139.039,
+    "target_start": [
+     -0.2999,
+     0.0025,
+     0.4821
+    ],
+    "target_end": [
+     -0.3002,
+     0.0015,
+     0.5816
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0036,
+       0.0121
+      ],
+      "joints": [
+       0.201,
+       -0.251,
+       0.568,
+       -2.979,
+       -0.53,
+       2.142,
+       0.358
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.0027,
+       0.0087
+      ],
+      "joints": [
+       0.14,
+       -0.106,
+       0.454,
+       -3.008,
+       -0.796,
+       2.243,
+       0.518
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.0012,
+       0.0048
+      ],
+      "joints": [
+       0.145,
+       -0.119,
+       0.438,
+       -3.01,
+       -0.789,
+       2.248,
+       0.494
+      ]
+     },
+     {
+      "stage": "lift",
+      "end_error": [
+       0.0005,
+       0.0053
+      ],
+      "joints": [
+       0.253,
+       -0.617,
+       0.473,
+       -3.046,
+       -0.397,
+       1.981,
+       0.048
+      ]
+     }
+    ]
+   }
+  },
+  "milk": {
+   "case": "Memory_Execution/case9",
+   "instance": "milk_1",
+   "seed": 0,
+   "success": false,
+   "start_regions": [],
+   "unregistrable": true,
+   "lifted": 0.1017,
+   "rotation": 0.0055,
+   "held": true,
+   "steps_used": 150,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 77.032,
+   "monitor": [],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "milk_1"
+     ]
+    ],
+    "held": null,
+    "target": "milk_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": true,
+      "message": null
+     }
+    ],
+    "settled": {
+     "akita_black_bowl_1": 0.001,
+     "alphabet_soup_1": 0.001,
+     "butter_1": 0.001
+    },
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and milk_1/base_link_0",
+     "rise": 0.001
+    },
+    "handle": "grasp_0",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 72.288,
+    "status": "planned",
+    "plan_seconds": 77.032,
+    "target_start": [
+     -0.0129,
+     0.1946,
+     0.4937
+    ],
+    "target_end": [
+     -0.0109,
+     0.1946,
+     0.5954
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0034,
+       0.0062
+      ],
+      "joints": [
+       0.105,
+       0.102,
+       0.27,
+       -2.261,
+       -0.042,
+       2.364,
+       1.192
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.001,
+       0.0034
+      ],
+      "joints": [
+       0.126,
+       0.266,
+       0.242,
+       -2.286,
+       -0.112,
+       2.545,
+       1.237
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.0013,
+       0.0036
+      ],
+      "joints": [
+       0.136,
+       0.269,
+       0.233,
+       -2.274,
+       -0.107,
+       2.53,
+       1.234
+      ]
+     },
+     {
+      "stage": "lift",
+      "end_error": [
+       0.0018,
+       0.0039
+      ],
+      "joints": [
+       0.127,
+       0.071,
+       0.247,
+       -2.239,
+       -0.021,
+       2.311,
+       1.173
+      ]
+     }
+    ]
+   }
+  },
+  "moka_pot": {
+   "case": "Memory_Execution/case9",
+   "instance": "moka_pot_1",
+   "seed": 0,
+   "success": false,
+   "start_regions": [],
+   "unregistrable": true,
+   "lifted": 0.0995,
+   "rotation": 0.0415,
+   "held": true,
+   "steps_used": 150,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 496.122,
+   "monitor": [],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "moka_pot_1"
+     ]
+    ],
+    "held": null,
+    "target": "moka_pot_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 1: Target generation failed: Failed to generate valid target via edge 'panda/gripper > moka_pot_1/grasp_0 | f_01': q_target=None"
+     },
+     {
+      "handle": "grasp_1",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 1: Target generation failed: Failed to generate valid target via edge 'panda/gripper > moka_pot_1/grasp_1 | f_01': q_target=None"
+     },
+     {
+      "handle": "grasp_2",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 2: Target generation failed: Failed to generate valid target via edge 'panda/gripper > moka_pot_1/grasp_2 | f_12': q_target=None"
+     },
+     {
+      "handle": "grasp_3",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 2: Target generation failed: Failed to generate valid target via edge 'panda/gripper > moka_pot_1/grasp_3 | f_12': q_target=None"
+     },
+     {
+      "handle": "grasp_4",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 2: Target generation failed: Failed to generate valid target via edge 'panda/gripper > moka_pot_1/grasp_4 | f_12': q_target=None"
+     },
+     {
+      "handle": "grasp_5",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 2: Target generation failed: Failed to generate valid target via edge 'panda/gripper > moka_pot_1/grasp_5 | f_12': q_target=None"
+     },
+     {
+      "handle": "grasp_6",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 1: Target generation failed: Failed to generate valid target via edge 'panda/gripper > moka_pot_1/grasp_6 | f_01': q_target=None"
+     },
+     {
+      "handle": "grasp_7",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 1: Target generation failed: Failed to generate valid target via edge 'panda/gripper > moka_pot_1/grasp_7 | f_01': q_target=None"
+     },
+     {
+      "handle": "grasp_8",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 1: Planning failed for 'panda/gripper > moka_pot_1/grasp_8 | f_01': TransitionPlanner.computePath failed for waypoint edge panda/gripper > moka_pot_1/grasp_8 | f_01: Collision between object panda/panda_link2_0 and panda/panda_link5_0"
+     },
+     {
+      "handle": "grasp_9",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 1: Planning failed for 'panda/gripper > moka_pot_1/grasp_9 | f_01': TransitionPlanner.computePath failed for waypoint edge panda/gripper > moka_pot_1/grasp_9 | f_01: Collision between object panda/panda_link2_0 and panda/panda_link5_0"
+     }
+    ],
+    "settled": {
+     "akita_black_bowl_1": 0.001,
+     "alphabet_soup_1": 0.001,
+     "butter_1": 0.001,
+     "milk_1": 0.001
+    },
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and moka_pot_1/base_link_0",
+     "rise": 0.001
+    },
+    "direct": true,
+    "handle": "grasp_11",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 487.418,
+    "status": "planned",
+    "plan_seconds": 496.122,
+    "target_start": [
+     -0.2991,
+     0.0029,
+     0.4901
+    ],
+    "target_end": [
+     -0.2993,
+     -0.0021,
+     0.5896
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0019,
+       0.0109
+      ],
+      "joints": [
+       -0.059,
+       -0.328,
+       -0.843,
+       -2.879,
+       0.311,
+       2.038,
+       -1.824
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.0025,
+       0.0092
+      ],
+      "joints": [
+       -0.059,
+       -0.197,
+       -0.717,
+       -2.937,
+       0.52,
+       2.144,
+       -1.949
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.0051,
+       0.0167
+      ],
+      "joints": [
+       -0.077,
+       -0.176,
+       -0.696,
+       -2.921,
+       0.532,
+       2.126,
+       -1.96
+      ]
+     },
+     {
+      "stage": "lift",
+      "end_error": [
+       0.0019,
+       0.0059
+      ],
+      "joints": [
+       -0.187,
+       -0.652,
+       -0.657,
+       -2.933,
+       0.233,
+       1.874,
+       -1.547
+      ]
+     }
+    ]
+   }
+  },
+  "orange_juice": {
+   "case": "Memory_Exploration/case6",
+   "instance": "orange_juice_1",
+   "seed": 0,
+   "success": false,
+   "start_regions": [],
+   "unregistrable": true,
+   "lifted": 0.1003,
+   "rotation": 0.0065,
+   "held": true,
+   "steps_used": 150,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 5.278,
+   "monitor": [],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "orange_juice_1"
+     ]
+    ],
+    "held": null,
+    "target": "orange_juice_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": true,
+      "message": null
+     }
+    ],
+    "settled": {
+     "bbq_sauce_1": 0.001,
+     "black_book_1": 0.001,
+     "butter_1": 0.001,
+     "chefmate_8_frypan_1": 0.001
+    },
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and orange_juice_1/base_link_0",
+     "rise": 0.001
+    },
+    "handle": "grasp_0",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 4.041,
+    "status": "planned",
+    "plan_seconds": 5.278,
+    "target_start": [
+     -0.2051,
+     -0.2409,
+     0.4937
+    ],
+    "target_end": [
+     -0.2046,
+     -0.2406,
+     0.594
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0042,
+       0.012
+      ],
+      "joints": [
+       -0.16,
+       -0.357,
+       -0.548,
+       -2.729,
+       -0.271,
+       2.412,
+       0.303
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.0015,
+       0.0047
+      ],
+      "joints": [
+       -0.128,
+       -0.1,
+       -0.567,
+       -2.77,
+       -0.12,
+       2.688,
+       0.201
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.0003,
+       0.0012
+      ],
+      "joints": [
+       -0.13,
+       -0.095,
+       -0.561,
+       -2.762,
+       -0.114,
+       2.678,
+       0.198
+      ]
+     },
+     {
+      "stage": "lift",
+      "end_error": [
+       0.0026,
+       0.007
+      ],
+      "joints": [
+       -0.166,
+       -0.405,
+       -0.523,
+       -2.705,
+       -0.278,
+       2.336,
+       0.326
+      ]
+     }
+    ]
+   }
+  },
+  "plate": {
+   "case": "Ideal/case5",
+   "instance": "plate_1",
+   "seed": 0,
+   "success": true,
+   "start_regions": [
+    "coffee_table_table_region"
+   ],
+   "unregistrable": false,
+   "lifted": 0.0517,
+   "rotation": 0.2669,
+   "held": false,
+   "steps_used": 630,
+   "step_limit": 800,
+   "suppressed": [],
+   "plan_seconds": 22.37,
+   "monitor": [
+    "[Monitor] plate_1 region changed from ['coffee_table_table_region'] to ['None'], Pick successful",
+    "[Monitor] plate_1: Completed subtask `pick plate_1` (1/1) \u2705"
+   ],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "plate_1"
+     ]
+    ],
+    "held": null,
+    "hpp": {
+     "target": "plate_1",
+     "tried": [
+      {
+       "handle": "grasp_0",
+       "success": false,
+       "message": "RuntimeError: Phase 1, edge 1: Planning failed for 'panda/gripper > plate_1/grasp_0 | f_01': TransitionPlanner.computePath failed for waypoint edge panda/gripper > plate_1/grasp_0 | f_01: Collision between object panda/panda_link5_0 and environment/coffee_table_0"
+      },
+      {
+       "handle": "grasp_1",
+       "success": false,
+       "message": "RuntimeError: Phase 1, edge 1: Planning failed for 'panda/gripper > plate_1/grasp_1 | f_01': TransitionPlanner.computePath failed for waypoint edge panda/gripper > plate_1/grasp_1 | f_01: Collision between object panda/panda_hand_0 and environment/coffee_table_0"
+      },
+      {
+       "handle": "grasp_2",
+       "success": false,
+       "message": "RuntimeError: Phase 1, edge 1: Planning failed for 'panda/gripper > plate_1/grasp_2 | f_01': TransitionPlanner.computePath failed for waypoint edge panda/gripper > plate_1/grasp_2 | f_01: Collision between object panda/panda_link7_0 and environment/coffee_table_0"
+      },
+      {
+       "handle": "grasp_3",
+       "success": false,
+       "message": "RuntimeError: Phase 1, edge 1: Planning failed for 'panda/gripper > plate_1/grasp_3 | f_01': TransitionPlanner.computePath failed for waypoint edge panda/gripper > plate_1/grasp_3 | f_01: Collision between object panda/panda_link6_0 and environment/coffee_table_0"
+      },
+      {
+       "handle": "grasp_4",
+       "success": false,
+       "message": "RuntimeError: Phase 1, edge 1: Planning failed for 'panda/gripper > plate_1/grasp_4 | f_01': TransitionPlanner.computePath failed for waypoint edge panda/gripper > plate_1/grasp_4 | f_01: Collision between object panda/panda_link7_0 and environment/coffee_table_0"
+      },
+      {
+       "handle": "grasp_5",
+       "success": false,
+       "message": "RuntimeError: Phase 1, edge 1: Planning failed for 'panda/gripper > plate_1/grasp_5 | f_01': TransitionPlanner.computePath failed for waypoint edge panda/gripper > plate_1/grasp_5 | f_01: Collision between object panda/panda_link6_0 and environment/coffee_table_0"
+      }
+     ],
+     "settled": {
+      "chocolate_pudding_1": 0.001,
+      "ketchup_1": 0.001
+     },
+     "unsink": {
+      "collision": "Collision between object environment/coffee_table_0 and plate_1/base_link_1",
+      "rise": 0.001
+     },
+     "error": "no handle of plate_1 plans"
+    },
+    "target": "plate_1",
+    "grasp": "edge pinch",
+    "region": "coffee_table_table_region",
+    "goal": [
+     -0.325,
+     0.322
+    ],
+    "status": "planned",
+    "plan_seconds": 22.37,
+    "target_start": [
+     -0.0099,
+     0.322,
+     0.4265
+    ],
+    "target_end": [
+     -0.3182,
+     0.3124,
+     0.4749
+    ],
+    "strokes": 6,
+    "stage": "pinch lift"
+   }
+  },
+  "popcorn": {
+   "case": "Memory_Execution/case9",
+   "instance": "popcorn_1",
+   "seed": 0,
+   "success": true,
+   "start_regions": [
+    "coffee_table_table_region"
+   ],
+   "unregistrable": false,
+   "lifted": 0.0437,
+   "rotation": 0.0215,
+   "held": false,
+   "steps_used": 52,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 74.316,
+   "monitor": [
+    "[Monitor] popcorn_1 region changed from ['coffee_table_table_region'] to ['None'], Pick successful",
+    "[Monitor] popcorn_1: Completed subtask `pick popcorn_1` (1/1) \u2705"
+   ],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "popcorn_1"
+     ]
+    ],
+    "held": null,
+    "target": "popcorn_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": true,
+      "message": null
+     }
+    ],
+    "settled": {
+     "akita_black_bowl_1": 0.001,
+     "alphabet_soup_1": 0.001,
+     "butter_1": 0.001,
+     "milk_1": 0.001,
+     "moka_pot_1": 0.001
+    },
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and popcorn_1/base_link_0",
+     "rise": 0.001
+    },
+    "handle": "grasp_0",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.125,
+    "plan_time": 72.82,
+    "status": "planned",
+    "plan_seconds": 74.316,
+    "target_start": [
+     0.1039,
+     -0.0017,
+     0.434
+    ],
+    "target_end": [
+     0.1071,
+     0.0143,
+     0.4699
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0048,
+       0.003
+      ],
+      "joints": [
+       0.018,
+       0.567,
+       -0.021,
+       -1.901,
+       0.018,
+       2.47,
+       0.771
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.0005,
+       0.001
+      ],
+      "joints": [
+       0.017,
+       0.74,
+       -0.019,
+       -1.843,
+       0.023,
+       2.584,
+       0.769
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.0014,
+       0.0037
+      ],
+      "joints": [
+       0.016,
+       0.743,
+       -0.019,
+       -1.833,
+       0.024,
+       2.572,
+       0.768
+      ]
+     }
+    ]
+   }
+  },
+  "rack": {
+   "case": "Memory_Execution/case1",
+   "instance": "rack_1",
+   "seed": 0,
+   "success": true,
+   "start_regions": [
+    "coffee_table_table_region"
+   ],
+   "unregistrable": false,
+   "lifted": 0.0406,
+   "rotation": 0.0113,
+   "held": false,
+   "steps_used": 107,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 72.524,
+   "monitor": [
+    "[Monitor] rack_1 region changed from ['coffee_table_table_region'] to ['None'], Pick successful",
+    "[Monitor] rack_1: Completed subtask `pick rack_1` (1/1) \u2705"
+   ],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "rack_1"
+     ]
+    ],
+    "held": null,
+    "target": "rack_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 2: Target generation failed: Failed to generate valid target via edge 'panda/gripper > rack_1/grasp_0 | f_12': q_target=None"
+     },
+     {
+      "handle": "grasp_1",
+      "success": false,
+      "message": "the grasp is at a joint limit (pose 85 of 247: joint 7 at -2.853)"
+     },
+     {
+      "handle": "grasp_2",
+      "success": true,
+      "message": null
+     }
+    ],
+    "settled": {
+     "bbq_sauce_1": 0.001,
+     "butter_1": 0.001,
+     "milk_1": 0.001
+    },
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and rack_1/base_link_14",
+     "rise": 0.001
+    },
+    "handle": "grasp_2",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 69.383,
+    "status": "planned",
+    "plan_seconds": 72.524,
+    "target_start": [
+     0.0036,
+     -0.5517,
+     0.4413
+    ],
+    "target_end": [
+     0.0059,
+     -0.552,
+     0.4725
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0028,
+       0.0048
+      ],
+      "joints": [
+       -0.522,
+       1.008,
+       -0.51,
+       -0.929,
+       0.447,
+       1.849,
+       1.417
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.0057,
+       0.0232
+      ],
+      "joints": [
+       -0.776,
+       1.529,
+       -0.125,
+       -0.07,
+       0.126,
+       1.575,
+       1.572
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.0057,
+       0.0233
+      ],
+      "joints": [
+       -0.778,
+       1.529,
+       -0.062,
+       -0.07,
+       0.061,
+       1.575,
+       1.574
+      ]
+     }
+    ]
+   }
+  },
+  "red_coffee_mug": {
+   "case": "Ideal/case10",
+   "instance": "red_coffee_mug_1",
+   "seed": 0,
+   "success": true,
+   "start_regions": [
+    "coffee_table_table_region"
+   ],
+   "unregistrable": false,
+   "lifted": 0.0514,
+   "rotation": 0.0548,
+   "held": false,
+   "steps_used": 62,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 14.781,
+   "monitor": [
+    "[Monitor] red_coffee_mug_1 region changed from ['coffee_table_table_region'] to ['None'], Pick successful",
+    "[Monitor] red_coffee_mug_1: Completed subtask `pick red_coffee_mug_1` (1/1) \u2705"
+   ],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "red_coffee_mug_1"
+     ]
+    ],
+    "held": null,
+    "target": "red_coffee_mug_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": true,
+      "message": null
+     }
+    ],
+    "settled": {
+     "basket_1": 0.001,
+     "bbq_sauce_1": 0.001,
+     "chefmate_8_frypan_1": 0.001,
+     "cookies_1": 0.001,
+     "glazed_rim_porcelain_ramekin_1": 0.001
+    },
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and red_coffee_mug_1/base_link_1",
+     "rise": 0.001
+    },
+    "handle": "grasp_0",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 7.324,
+    "status": "planned",
+    "plan_seconds": 14.781,
+    "target_start": [
+     -0.1803,
+     -0.2128,
+     0.4258
+    ],
+    "target_end": [
+     -0.1861,
+     -0.224,
+     0.4684
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0022,
+       0.0061
+      ],
+      "joints": [
+       -0.173,
+       -0.354,
+       -0.489,
+       -2.747,
+       -0.249,
+       2.423,
+       0.991
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.0017,
+       0.0055
+      ],
+      "joints": [
+       -0.144,
+       -0.096,
+       -0.513,
+       -2.792,
+       -0.11,
+       2.712,
+       0.886
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.0005,
+       0.0005
+      ],
+      "joints": [
+       -0.14,
+       -0.092,
+       -0.514,
+       -2.782,
+       -0.106,
+       2.701,
+       0.883
+      ]
+     }
+    ]
+   }
+  },
+  "tomato_sauce": {
+   "case": "Ideal/case10",
+   "instance": "tomato_sauce_1",
+   "seed": 0,
+   "success": true,
+   "start_regions": [
+    "coffee_table_table_region"
+   ],
+   "unregistrable": false,
+   "lifted": 0.0208,
+   "rotation": 0.0274,
+   "held": false,
+   "steps_used": 82,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 14.773,
+   "monitor": [
+    "[Monitor] tomato_sauce_1 region changed from ['coffee_table_table_region'] to ['None'], Pick successful",
+    "[Monitor] tomato_sauce_1: Completed subtask `pick tomato_sauce_1` (1/1) \u2705"
+   ],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "tomato_sauce_1"
+     ]
+    ],
+    "held": null,
+    "target": "tomato_sauce_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": true,
+      "message": null
+     }
+    ],
+    "settled": {
+     "basket_1": 0.001,
+     "bbq_sauce_1": 0.001,
+     "chefmate_8_frypan_1": 0.001,
+     "cookies_1": 0.001,
+     "glazed_rim_porcelain_ramekin_1": 0.001,
+     "red_coffee_mug_1": 0.001
+    },
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and tomato_sauce_1/base_link_2",
+     "rise": 0.001
+    },
+    "handle": "grasp_0",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 9.448,
+    "status": "planned",
+    "plan_seconds": 14.772,
+    "target_start": [
+     -0.0667,
+     -0.0667,
+     0.4624
+    ],
+    "target_end": [
+     -0.0589,
+     -0.0664,
+     0.4751
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0023,
+       0.0266
+      ],
+      "joints": [
+       0.006,
+       -0.008,
+       -0.175,
+       -2.656,
+       0.01,
+       2.649,
+       -2.51
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.0005,
+       0.0018
+      ],
+      "joints": [
+       -0.045,
+       0.24,
+       -0.101,
+       -2.638,
+       0.092,
+       2.875,
+       -2.586
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.0017,
+       0.0044
+      ],
+      "joints": [
+       -0.148,
+       0.239,
+       -0.014,
+       -2.631,
+       0.012,
+       2.866,
+       -2.529
+      ]
+     }
+    ]
+   }
+  },
+  "white_bowl": {
+   "case": "Ideal/case7",
+   "instance": "white_bowl_1",
+   "seed": 0,
+   "success": true,
+   "start_regions": [
+    "coffee_table_table_region"
+   ],
+   "unregistrable": false,
+   "lifted": 0.061,
+   "rotation": 0.0037,
+   "held": false,
+   "steps_used": 66,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 129.208,
+   "monitor": [
+    "[Monitor] white_bowl_1 region changed from ['coffee_table_table_region'] to ['None'], Pick successful",
+    "[Monitor] white_bowl_1: Completed subtask `pick white_bowl_1` (1/1) \u2705"
+   ],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "white_bowl_1"
+     ]
+    ],
+    "held": null,
+    "target": "white_bowl_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": true,
+      "message": null
+     }
+    ],
+    "settled": {
+     "handle": "grasp_0",
+     "message": "RuntimeError: Phase 1, edge 2: Planning failed for 'panda/gripper > white_bowl_1/grasp_0 | f_12': TransitionPlanner.computePath failed for transit edge panda/gripper > white_bowl_1/grasp_0 | f_12: hpp::manipulation::TransitionPlanner::computePath: goal configuration at rank 0: (-2.0321409614122276643,-0.69169303755620814567,2.3703498962223066293,-2.2081902393203791668,0.90839151896766923144,2.542567966867522955,2.0090139734957355167,0.040000000000000000833,0.040000000000000000833,-0.11207696597533770011,-0.078539632528887765028,0.42340414916675767065,-2.7755319606181026411e-05,3.3351599497459524178e-06,0.70710677843609415216,0.70710678338441024238,-0.19439932599255962953,0.33472174650700853293,0.43368095466049094711,-3.6431132009630221351e-18,2.4866820300564519354e-17,1,-4.3635205530571398979e-33,0.00072719746080856617447,-0.55125749865607587274,0.42417095766489260056,-7.8296877244652364415e-05,8.4325257297550835784e-05,0.70710713847793660314,0.70710641453206624085,-0.031061722875220163648,-0.23408212399155858829,0.43805095429406259999,1.3250793776471862568e-12,9.1935415859564977045e-19,0.99999999999999988898,-1.518879793930373625e-22,-0.3022141273251685023,-0.0025376468873785822458,0.43437095408813891639,2.3890745096173558083e-17,2.2543771828342785399e-17,0.70710678118654757274,0.70710678118654746172,0.036098732903273630934,0.13905851558862886153,0.42353999999999997206,0,0,0.70710678118654757274,0.70710678118654746172,) does not satisfy the leaf constraint."
+    },
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and white_bowl_1/base_link_0",
+     "rise": 0.001
+    },
+    "handle": "grasp_0",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 121.733,
+    "status": "planned",
+    "plan_seconds": 129.207,
+    "target_start": [
+     0.0361,
+     0.1391,
+     0.4234
+    ],
+    "target_end": [
+     0.0365,
+     0.1396,
+     0.476
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0035,
+       0.0308
+      ],
+      "joints": [
+       0.13,
+       0.305,
+       0.138,
+       -2.301,
+       -0.094,
+       2.6,
+       2.67
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.0008,
+       0.0025
+      ],
+      "joints": [
+       0.183,
+       0.497,
+       0.071,
+       -2.274,
+       -0.091,
+       2.77,
+       2.684
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.0003,
+       0.0007
+      ],
+      "joints": [
+       0.231,
+       0.497,
+       0.031,
+       -2.272,
+       -0.041,
+       2.768,
+       2.653
+      ]
+     }
+    ]
+   }
+  },
+  "white_yellow_mug": {
+   "case": "Ideal/case10",
+   "instance": "white_yellow_mug_1",
+   "seed": 0,
+   "success": true,
+   "start_regions": [
+    "coffee_table_table_region"
+   ],
+   "unregistrable": false,
+   "lifted": 0.0609,
+   "rotation": 0.0079,
+   "held": false,
+   "steps_used": 52,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 44.976,
+   "monitor": [
+    "[Monitor] white_yellow_mug_1 region changed from ['coffee_table_table_region'] to ['None'], Pick successful",
+    "[Monitor] white_yellow_mug_1: Completed subtask `pick white_yellow_mug_1` (1/1) \u2705"
+   ],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "white_yellow_mug_1"
+     ]
+    ],
+    "held": null,
+    "target": "white_yellow_mug_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": true,
+      "message": null
+     }
+    ],
+    "settled": {
+     "basket_1": 0.001,
+     "bbq_sauce_1": 0.001,
+     "chefmate_8_frypan_1": 0.001,
+     "cookies_1": 0.001,
+     "glazed_rim_porcelain_ramekin_1": 0.001,
+     "red_coffee_mug_1": 0.001,
+     "tomato_sauce_1": 0.001
+    },
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and white_yellow_mug_1/base_link_22",
+     "rise": 0.001
+    },
+    "handle": "grasp_0",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 31.435,
+    "status": "planned",
+    "plan_seconds": 44.976,
+    "target_start": [
+     0.0346,
+     0.2494,
+     0.4241
+    ],
+    "target_end": [
+     0.0363,
+     0.2503,
+     0.4759
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0038,
+       0.0053
+      ],
+      "joints": [
+       0.12,
+       0.323,
+       0.244,
+       -2.111,
+       -0.121,
+       2.425,
+       1.231
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.0009,
+       0.0025
+      ],
+      "joints": [
+       0.16,
+       0.487,
+       0.194,
+       -2.1,
+       -0.168,
+       2.575,
+       1.258
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.0017,
+       0.0045
+      ],
+      "joints": [
+       0.174,
+       0.49,
+       0.182,
+       -2.087,
+       -0.157,
+       2.56,
+       1.252
+      ]
+     }
+    ]
+   }
+  },
+  "wine_bottle": {
+   "case": "Ideal/case10",
+   "instance": "wine_bottle_1",
+   "seed": 0,
+   "success": true,
+   "start_regions": [
+    "coffee_table_table_region"
+   ],
+   "unregistrable": false,
+   "lifted": 0.0605,
+   "rotation": 0.0052,
+   "held": false,
+   "steps_used": 64,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 21.912,
+   "monitor": [
+    "[Monitor] wine_bottle_1 region changed from ['coffee_table_table_region'] to ['None'], Pick successful",
+    "[Monitor] wine_bottle_1: Completed subtask `pick wine_bottle_1` (1/1) \u2705"
+   ],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "wine_bottle_1"
+     ]
+    ],
+    "held": null,
+    "target": "wine_bottle_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": true,
+      "message": null
+     }
+    ],
+    "settled": {
+     "basket_1": 0.001,
+     "bbq_sauce_1": 0.001,
+     "chefmate_8_frypan_1": 0.001,
+     "cookies_1": 0.001,
+     "glazed_rim_porcelain_ramekin_1": 0.001,
+     "red_coffee_mug_1": 0.001,
+     "tomato_sauce_1": 0.001,
+     "white_yellow_mug_1": 0.001
+    },
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and wine_bottle_1/base_link_0",
+     "rise": 0.001
+    },
+    "handle": "grasp_0",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 12.337,
+    "status": "planned",
+    "plan_seconds": 21.912,
+    "target_start": [
+     -0.1607,
+     0.2396,
+     0.4229
+    ],
+    "target_end": [
+     -0.1587,
+     0.24,
+     0.4748
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0022,
+       0.0185
+      ],
+      "joints": [
+       0.205,
+       -0.204,
+       0.411,
+       -2.613,
+       0.124,
+       2.421,
+       -0.254
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.0008,
+       0.0034
+      ],
+      "joints": [
+       0.18,
+       0.014,
+       0.42,
+       -2.659,
+       -0.016,
+       2.674,
+       -0.172
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.0001,
+       0.0002
+      ],
+      "joints": [
+       0.163,
+       0.016,
+       0.435,
+       -2.654,
+       -0.015,
+       2.669,
+       -0.173
+      ]
+     }
+    ]
+   }
+  },
+  "wooden_tray": {
+   "case": "Ideal/case10",
+   "instance": "wooden_tray_1",
+   "seed": 0,
+   "success": true,
+   "start_regions": [
+    "coffee_table_table_region"
+   ],
+   "unregistrable": false,
+   "lifted": 0.0588,
+   "rotation": 0.0045,
+   "held": false,
+   "steps_used": 80,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 135.725,
+   "monitor": [
+    "[Monitor] wooden_tray_1 region changed from ['coffee_table_table_region'] to ['None'], Pick successful",
+    "[Monitor] wooden_tray_1: Completed subtask `pick wooden_tray_1` (1/1) \u2705"
+   ],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "wooden_tray_1"
+     ]
+    ],
+    "held": null,
+    "target": "wooden_tray_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": false,
+      "message": "the grasp is at a joint limit (pose 55 of 185: joint 7 at -2.873)"
+     },
+     {
+      "handle": "grasp_1",
+      "success": true,
+      "message": null
+     }
+    ],
+    "settled": {
+     "basket_1": 0.001,
+     "bbq_sauce_1": 0.001,
+     "chefmate_8_frypan_1": 0.001,
+     "cookies_1": 0.001,
+     "glazed_rim_porcelain_ramekin_1": 0.001,
+     "red_coffee_mug_1": 0.001,
+     "tomato_sauce_1": 0.001,
+     "white_yellow_mug_1": 0.001,
+     "wine_bottle_1": 0.001
+    },
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and wooden_tray_1/base_link_6",
+     "rise": 0.001
+    },
+    "handle": "grasp_1",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 129.224,
+    "status": "planned",
+    "plan_seconds": 135.725,
+    "target_start": [
+     -0.0038,
+     -0.5535,
+     0.4246
+    ],
+    "target_end": [
+     -0.0045,
+     -0.5541,
+     0.4742
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.004,
+       0.0064
+      ],
+      "joints": [
+       -0.352,
+       0.698,
+       -0.474,
+       -1.665,
+       0.398,
+       2.271,
+       -0.201
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.0013,
+       0.0028
+      ],
+      "joints": [
+       -0.44,
+       0.83,
+       -0.362,
+       -1.622,
+       0.387,
+       2.378,
+       -0.186
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.0009,
+       0.0013
+      ],
+      "joints": [
+       -0.446,
+       0.827,
+       -0.354,
+       -1.626,
+       0.381,
+       2.386,
+       -0.184
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "more": [
+  {
+   "class": "moka_pot",
+   "case": "Ideal/case2",
+   "instance": "moka_pot_1",
+   "seed": 0,
+   "success": false,
+   "start_regions": [],
+   "unregistrable": true,
+   "lifted": 0.0996,
+   "rotation": 0.0389,
+   "held": true,
+   "steps_used": 150,
+   "step_limit": 150,
+   "suppressed": [],
+   "plan_seconds": 180.516,
+   "monitor": [],
+   "policy": {
+    "goals": [
+     [
+      "pick",
+      "moka_pot_1"
+     ]
+    ],
+    "held": null,
+    "target": "moka_pot_1",
+    "tried": [
+     {
+      "handle": "grasp_0",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 1: Target generation failed: Failed to generate valid target via edge 'panda/gripper > moka_pot_1/grasp_0 | f_01': q_target=None"
+     },
+     {
+      "handle": "grasp_1",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 1: Target generation failed: Failed to generate valid target via edge 'panda/gripper > moka_pot_1/grasp_1 | f_01': q_target=None"
+     },
+     {
+      "handle": "grasp_2",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 1: Target generation failed: Failed to generate valid target via edge 'panda/gripper > moka_pot_1/grasp_2 | f_01': q_target=None"
+     },
+     {
+      "handle": "grasp_3",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 1: Target generation failed: Failed to generate valid target via edge 'panda/gripper > moka_pot_1/grasp_3 | f_01': q_target=None"
+     },
+     {
+      "handle": "grasp_4",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 2: Target generation failed: Failed to generate valid target via edge 'panda/gripper > moka_pot_1/grasp_4 | f_12': q_target=None"
+     },
+     {
+      "handle": "grasp_5",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 2: Target generation failed: Failed to generate valid target via edge 'panda/gripper > moka_pot_1/grasp_5 | f_12': q_target=None"
+     },
+     {
+      "handle": "grasp_6",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 1: Target generation failed: Failed to generate valid target via edge 'panda/gripper > moka_pot_1/grasp_6 | f_01': q_target=None"
+     },
+     {
+      "handle": "grasp_7",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 1: Target generation failed: Failed to generate valid target via edge 'panda/gripper > moka_pot_1/grasp_7 | f_01': q_target=None"
+     },
+     {
+      "handle": "grasp_8",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 1: Planning failed for 'panda/gripper > moka_pot_1/grasp_8 | f_01': TransitionPlanner.computePath failed for waypoint edge panda/gripper > moka_pot_1/grasp_8 | f_01: Collision between object panda/panda_link2_0 and panda/panda_link5_0"
+     },
+     {
+      "handle": "grasp_9",
+      "success": false,
+      "message": "RuntimeError: Phase 1, edge 1: Planning failed for 'panda/gripper > moka_pot_1/grasp_9 | f_01': TransitionPlanner.computePath failed for waypoint edge panda/gripper > moka_pot_1/grasp_9 | f_01: Collision between object panda/panda_link2_0 and panda/panda_link5_0"
+     }
+    ],
+    "settled": {
+     "chefmate_8_frypan_1": 0.001,
+     "cream_cheese_1": 0.001
+    },
+    "unsink": {
+     "collision": "Collision between object environment/coffee_table_0 and moka_pot_1/base_link_0",
+     "rise": 0.001
+    },
+    "direct": true,
+    "handle": "grasp_11",
+    "lift_message": "Loop motion planned for 'panda/gripper' to explicit target",
+    "lift": 0.1,
+    "plan_time": 177.679,
+    "status": "planned",
+    "plan_seconds": 180.516,
+    "target_start": [
+     -0.3022,
+     0.0011,
+     0.4901
+    ],
+    "target_end": [
+     -0.3024,
+     -0.0035,
+     0.5897
+    ],
+    "stage": "lift",
+    "stages": [
+     {
+      "stage": "transit",
+      "end_error": [
+       0.0013,
+       0.0097
+      ],
+      "joints": [
+       -0.062,
+       -0.331,
+       -0.85,
+       -2.878,
+       0.299,
+       2.032,
+       -1.822
+      ]
+     },
+     {
+      "stage": "insert",
+      "end_error": [
+       0.0013,
+       0.0054
+      ],
+      "joints": [
+       -0.068,
+       -0.21,
+       -0.722,
+       -2.946,
+       0.502,
+       2.148,
+       -1.943
+      ]
+     },
+     {
+      "stage": "close",
+      "end_error": [
+       0.005,
+       0.0165
+      ],
+      "joints": [
+       -0.082,
+       -0.181,
+       -0.706,
+       -2.925,
+       0.517,
+       2.126,
+       -1.96
+      ]
+     },
+     {
+      "stage": "lift",
+      "end_error": [
+       0.0044,
+       0.0126
+      ],
+      "joints": [
+       -0.185,
+       -0.622,
+       -0.671,
+       -2.916,
+       0.234,
+       1.862,
+       -1.571
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -64,6 +64,7 @@ ARM_BOUNDS = {
 FINGER_OPEN = 0.04
 LIMIT_MARGIN = 0.15  # rad, kept from the arm's limits at a release
 TRACK_MARGIN = 0.05  # rad, kept from the arm's limits while OSC tracks a grasp
+PREGRASP = 0.05  # m, back along the approach: the generated handles' clearance
 THIN_REGION = 0.005  # m: a region half this thin is swept across, not stopped in
 SWEEP_STEP = 0.004  # m: the sweep's carrot, under the slab's thickness per step
 # m: a place carry's carrot, half the tracker's default, so the hand moves at
@@ -604,12 +605,25 @@ class SegmentPlanner:
         step: float = 0.01,
         turn: float = 0.05,
     ) -> list[np.ndarray] | None:
+        """:meth:`_line_to` the TCP pose of ``q_to``."""
+        Tb = self.kin.tcp(self.arm(q_to))
+        return self._line_to(q_from, Tb, problem, step, turn)
+
+    def _line_to(
+        self,
+        q_from: np.ndarray,
+        Tb: np.ndarray,
+        problem: Any,
+        step: float = 0.01,
+        turn: float = 0.05,
+        margin: float = LIMIT_MARGIN,
+    ) -> list[np.ndarray] | None:
         """Configurations moving the TCP on a straight line (and the shortest
-        rotation) from ``q_from``'s pose to ``q_to``'s, every ``step`` m and
+        rotation) from ``q_from``'s pose to ``Tb``, every ``step`` m and
         ``turn`` rad at most, by IK from ``q_from`` (a held object carried):
-        ``None`` if IK fails, a configuration comes within
-        :data:`LIMIT_MARGIN` of a joint limit, or one is invalid."""
-        Ta, Tb = self.kin.tcp(self.arm(q_from)), self.kin.tcp(self.arm(q_to))
+        ``None`` if IK fails, a configuration comes within ``margin`` of a
+        joint limit, or one is invalid."""
+        Ta = self.kin.tcp(self.arm(q_from))
         shift = Tb[:3, 3] - Ta[:3, 3]
         rotation = rotation_vector(Ta[:3, :3].T @ Tb[:3, :3])
         angle = float(np.linalg.norm(rotation))
@@ -625,7 +639,7 @@ class SegmentPlanner:
             q = move(q, T)
             if (
                 q is None
-                or self._near_limit(self.arm(q))
+                or self._near_limit(self.arm(q), margin)
                 or not self._judge(problem, q)[0]
             ):
                 return None
@@ -659,6 +673,43 @@ class SegmentPlanner:
                 return None
             arm = reached
         return arm
+
+    def _direct(self, q_start: list[float]) -> tuple[str, dict[str, Any]] | None:
+        """The first handle reached by moving the hand straight to its
+        pregrasp, then along its approach (:meth:`_line`), as ``(handle,
+        grasp)`` with the ``final_config`` and ``tcp`` paths of a planned
+        one; ``None`` if there is none.
+
+        HPP draws its pregrasp from random configurations. For an object
+        close to the robot's base most of them are on a branch of the arm's
+        redundancy that folds the forearm into the shoulder, and it gives up
+        on a handle the arm reaches from where it stands (moka_pot, #158)."""
+        rows = {
+            row["name"]: row
+            for row in self.scene.manifest["grasp_handles"][self.target]["handles"]
+        }
+        T_obj = self.object_pose(q_start)
+        q0 = np.asarray(q_start, dtype=float)
+        with self._validations() as problem:
+            for handle in self.handles:
+                T = T_obj @ xyzquat_to_pose(rows[handle]["handle_xyzquat"])
+                pre = T.copy()
+                pre[:3, 3] -= PREGRASP * T[:3, 2]
+                line = [q0]
+                for pose in (pre, T):
+                    leg = self._line_to(line[-1], pose, problem, margin=TRACK_MARGIN)
+                    if leg is None:
+                        break
+                    if pose is pre:
+                        transit = self.tcps(np.array(leg))
+                    line = leg
+                else:
+                    insert = self.tcps(np.array(line))
+                    return handle, {
+                        "final_config": line[-1].tolist(),
+                        "tcp": (transit, insert),
+                    }
+        return None
 
     def _near_limit(self, arm: np.ndarray, margin: float = LIMIT_MARGIN) -> bool:
         return bool(
@@ -762,14 +813,19 @@ class SegmentPlanner:
     # -- segments --
 
     def plan_pick(self, lift: float = 0.10) -> SegmentPlan:
-        """Grasp the target with the first handle that plans, close, lift."""
+        """Grasp the target with the first handle that plans, close, lift.
+
+        When HPP plans none that OSC can track, the first one a straight
+        hand motion reaches (:meth:`_direct`) is taken."""
         info: dict[str, Any] = {"target": self.target, "tried": []}
         start = time.time()
         q_start, escape = self.escape(info)
         # A grasp OSC cannot track without a joint at its limit is kept
         # only if no other plans.
         at_limit, settled = None, False
-        handles, index = list(self.handles), 0
+        rows = self.scene.manifest["grasp_handles"][self.target]["handles"]
+        direct_only = {row["name"] for row in rows if row.get("direct")}
+        handles, index = [h for h in self.handles if h not in direct_only], 0
         while index < len(handles):
             handle = handles[index]
             try:
@@ -836,11 +892,16 @@ class SegmentPlanner:
             self.sequence.reset()
             index += 1
         else:
-            if at_limit is None:
+            direct = self._direct(q_start)
+            if direct is not None:
+                handle, grasp = direct
+                info["direct"] = True
+            elif at_limit is not None:
+                handle, grasp = at_limit
+                info["at_limit"] = True
+            else:
                 raise PlanningError(f"no handle of {self.target} plans", info)
-            handle, grasp = at_limit
             self.sequence.grasp_tracker.update_grasp(GRIPPER, f"{self.target}/{handle}")
-            info["at_limit"] = True
         info["handle"] = handle
         q_grasp = list(grasp["final_config"])
         transit, insert = grasp["tcp"]

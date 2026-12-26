@@ -324,14 +324,17 @@ with [`gallery/`](gallery/README.md)). The 7 failures, and what changed since:
 | --- | --- | --- |
 | no handle plans in the scene | black_book, plate, rack | plate: edge pinch (#188), picked in 630 steps; black_book: tilted grasp, picked in 70; rack: picked in 107 at Memory_Execution/case1 (below) |
 | every grasp needs a joint at its limit under OSC | glazed_rim_porcelain_ramekin, macaroni_and_cheese | tilted grasp: the ramekin picked in 49 steps, the macaroni box held (lifted 10 cm, `rotation` 0.025) |
-| grasped, lift does not plan | moka_pot (also unregistrable) | no handle plans now (below) |
+| grasped, lift does not plan | moka_pot (also unregistrable) | straight reach on a spread tilted grasp: held, lifted 10 cm (below) |
 | fingers close on air short of the rim; the bowl never moves (in case4 it lifted but tilted 0.25) | white_bowl | sunk rim pinch, close until the fingers stop: picked in 66 (below) |
 
-Rerun on all 25 classes with every change in
-(`results/2026-11-01-r3-thin-rims.json`, the run the gallery and the task catalog now
-record): **18 of 25 are picked and 5 held**, 23 of 25 grasped and lifted without failing
-the rotation test. Two fail: the plate, whose edge pinch runs past the 150 steps, and
-moka_pot (below). No class picked before fails; the close's wait adds 0 to 8 steps.
+Rerun on all 25 classes with every change in, seed 0
+(`results/2026-12-26-r3-direct-reach.json`, the run the gallery and the task catalog now
+record): **19 of 25 are picked and 6 held**, so every class is grasped and lifted. Two
+things to know when reading that number: the six held classes cannot register with the
+checker (above), and the plate has 800 steps, not 150 (each row's `step_limit`); its edge
+pinch picks in 630 and still fails at 150. The run before
+(`results/2026-11-01-r3-thin-rims.json`) had 18 picked and 5 held, with the plate at 150
+steps and moka_pot without a plan. No class picked or held before fails.
 
 **Tilted grasps.** black_book, the ramekin, the macaroni box and moka_pot all start
 21 cm in front of the robot's base (x ≈ −0.30 m, the base at −0.51). From the start
@@ -344,8 +347,22 @@ contacts, the ones leaning toward the robot first. They come after the top-down
 handles, so a class whose top-down grasp plans and tracks picks as before (none of the
 18 used the at-limit fallback). Rerun on the four classes
 (`results/2026-11-01-r3-tilted-grasps.json`): black_book and the ramekin pick on their
-first tilted handle, the macaroni box on its second; moka_pot's tilted handles do not
+first tilted handle, the macaroni box on its second; moka_pot's tilted handles did not
 plan either.
+
+**Straight reach.** moka_pot failed for two reasons. HPP draws each pregrasp from random
+arm configurations, and this close to the base most of them fold the forearm into the
+shoulder, so it gave up on handles the arm reaches from where it stands. And the four
+tilted handles all leaned the same way, one the start posture cannot track. So
+`add_grasp_handles` appends up to `max_spread` (4) more handles, the best of each lean
+the first four leave out (`direct` in their rows), and when HPP plans no handle OSC can
+track, the pick moves the hand straight to a handle's pregrasp and then along its
+approach, by IK pose by pose from the start posture. HPP checks each of those
+configurations, 1 cm apart, for collisions; it does not plan the path. moka_pot is held
+in both scenes tried, Memory_Execution/case9 and Ideal/case2, lifted 10 cm with
+`rotation` at most 0.042. The macaroni box takes this way too, on the handle it had
+before. The reach comes last, after every HPP handle has failed, so it is slow to get to:
+planning took 180 to 496 s for moka_pot with other runs going on the same machine.
 
 OSC moves the arm toward each hand pose by the shortest joint motion, so it
 does not follow HPP's joint path: from the start posture it stays on another
@@ -379,7 +396,7 @@ The rack is only ever a place target in the benchmark ("on X rack_1"). At Ideal/
 0.85 m from the base, none of its handles plans; at Memory_Execution/case1 (and case2,
 case3, Mix/case7–9), 0.75 m out, it picks in 107 steps, the run's example (`--at`).
 moka_pot is never a pick goal either: every instance stands 21 cm in front of the base,
-where its top-down grasps need joint 4 at its stop and its tilted ones do not plan.
+where its top-down grasps need joint 4 at its stop; the straight reach (above) holds it.
 
 The plate picks since #188 by an edge pinch instead
 (`long_tamp.eval.robocerebra_push`). When no handle of a flat object (at

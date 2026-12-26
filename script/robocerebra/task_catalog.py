@@ -44,7 +44,7 @@ ROUNDS = [
 ]
 REPLAY = "2026-10-17-r1-replay-ideal-demo.json"
 EXPORT = "2026-10-18-r2-scene-export.json"
-GRASP_LIFT = "2026-11-01-r3-thin-rims.json"
+GRASP_LIFT = "2026-12-26-r3-direct-reach.json"
 HANDLES = "2026-10-25-r3-grasp-handles.json"
 # The issue behind each round; R10 and R11 rerun R8 and R9 after #187, and
 # R12-R14 run rows A, C and D with R6's articulated objects.
@@ -581,11 +581,13 @@ def build(out: Path) -> None:
         "tests the grasps alone. Videos on the",
         f"[grasp gallery]({rel(GRASP_GALLERY / 'index.html')}).",
         "",
-        "| Class | Instances | Handles (feasible) | Grasp-lift scene | Result | Why it failed | Video |",
+        "| Class | Instances | Handles (feasible) | Grasp-lift scene | Result | Notes | Video |",
         "|---|---|---|---|---|---|---|",
     ]
     for name, record in sorted(lift.items()):
         result = "✅ lifted" if record["success"] else "❌"
+        if record.get("held"):
+            result = "✅ held (the checker cannot register it)"
         video = GRASP_GALLERY / "video" / f"{name}.mp4"
         link = f"[video]({rel(video)})" if video.exists() else ""
         generated = handles["classes"].get(name, {})

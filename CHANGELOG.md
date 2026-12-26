@@ -33,6 +33,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   noisy object poses, and `--goals FILE` step goals a model wrote from the step texts
   (`write_goals.py`, which also scores them). Goals from `claude-opus-5-6` and
   `qwen3-vl:8b-instruct` are included, each with 88% of the steps right.
+- RoboCerebra straight reach (#158): when HPP plans no handle that OSC can track, the pick
+  moves the hand straight to a grasp from where the arm stands, and `add_grasp_handles`
+  adds tilted handles leaning other ways (`max_spread`). moka_pot is now held, so all 25
+  classes are grasped and lifted (19 picked, 6 held;
+  `results/2026-12-26-r3-direct-reach.json`), the plate past 150 steps.
 
 ### Fixed
 
