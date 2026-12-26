@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Observed object poses (#137, ADR-0014): the `ObjectPoseSource` protocol, and
+  `GeometricState`, a world-state source that reads `at(o, spot)`, `on(a, b)` and `clear(o)`
+  from it with tolerances per predicate. No pose source ships yet.
+
 ## [0.9.1] - 2026-12-13
 
 Fixes and hardening after 0.9.0; no new features. Missions plan faster: the 4-part screw
