@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Observed object poses (#137, ADR-0014): the `ObjectPoseSource` protocol, and
   `GeometricState`, a world-state source that reads `at(o, spot)`, `on(a, b)` and `clear(o)`
   from it with tolerances per predicate. No pose source ships yet.
+- RoboCerebra's `Random_Disturbance`, `Observation_Mismatching` and `Mix` conditions (#247)
+  in `evaluate_case` and `evaluate.py`: objects are shifted and the instruction lags as in
+  the benchmark, seeded. An object seen to jump makes the policy plan again
+  (`replan_on_shift`, `--no-shift-replan`).
 
 ## [0.9.1] - 2026-12-13
 

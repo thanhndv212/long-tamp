@@ -4,6 +4,7 @@ end to end through the real server loop over a stub env (the benchmark
 itself needs robosuite and LIBERO, which CI doesn't have)."""
 
 import importlib.util
+import json
 import socket
 import sys
 import threading
@@ -349,6 +350,45 @@ def test_set_goal_scores_one_objects_pick(server_module, tmp_path):
     }
     with pytest.raises(ValueError, match="not in the scene"):
         env.set_goal({"c_1": [["pick", "c_1"]]})
+
+
+def test_shift_object_moves_one_objects_y(server_module, tmp_path):
+    class Model:
+        joint_names = ("butter_1_joint0", "milk_1_joint0", "butter_door_joint")
+
+        def get_joint_qpos_addr(self, name):
+            return {"butter_1_joint0": (0, 7), "milk_1_joint0": (7, 14)}.get(name, 14)
+
+    class Sim:
+        def __init__(self):
+            self.model = Model()
+            self.data = type("Data", (), {"qpos": np.arange(15.0)})()
+            self.forwards = 0
+
+        def forward(self):
+            self.forwards += 1
+
+    sim = Sim()
+    path = tmp_path / "task_description.json"
+    entries = [{"task": "t"}, {"step": "Step: pick butter", "object": "butter"}]
+    path.write_text(json.dumps(entries))
+    assert server_module._movable(sim, path, ["pick butter", "wait"]) == {
+        "steps": ["butter_1", None],
+        "unrelated": ["milk_1"],
+        "y": {"butter_1": 1.0, "milk_1": 8.0},
+    }
+    assert server_module._movable(sim, tmp_path / "none.json", []) is None
+
+    env = server_module.RoboCerebraEnv(tmp_path, render=False)
+    env.env = PrintingEnv()
+    env.env.sim = sim
+    env.env._post_process = lambda: None
+    env.env._update_observables = lambda force: None
+    assert env.shift_object("milk_1", 0.25)["y"] == 0.25
+    assert sim.data.qpos[8] == 0.25 and sim.data.qpos[1] == 1.0 and sim.forwards == 1
+    for name in ("cup_1", "butter_door"):
+        with pytest.raises(ValueError, match="no free joint"):
+            env.shift_object(name, 0.0)
 
 
 def test_regions_lists_what_the_pick_checker_sees(server_module, tmp_path):
