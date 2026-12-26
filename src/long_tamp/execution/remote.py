@@ -6,7 +6,7 @@ robot has its own controller PC. ``serve_backend(backend, port=...)`` serves a
 backend on the robot's side; ``RemoteBackend(host, port)`` is the planner's
 side, an :class:`ExecutionBackend` that forwards ``start``, ``poll``,
 ``cancel`` and the optional methods the served backend has (``start_error``,
-``observed_config``, ``disturb``, and a hand's ``open_gripper``,
+``observed_config``, ``object_poses``, ``disturb``, and a hand's ``open_gripper``,
 ``close_gripper`` and ``gripper_state``).
 
 The wire is length-prefixed JSON frames, **never pickle**: a socket is not a
@@ -67,6 +67,7 @@ _HEADER = struct.Struct(">I")
 def encode(value: Any) -> Any:
     """``value`` as plain JSON data. Tagged objects are one-key dicts whose
     key starts with ``$``; unknown types raise ``TypeError``."""
+    from long_tamp.tasks.task_planning.object_poses import ObservedPose
     from long_tamp.tasks.task_planning.skills import SkillCommand
 
     if isinstance(value, ExecutionStatus):  # a str: before the primitives
@@ -126,6 +127,16 @@ def encode(value: Any) -> Any:
         }
     if isinstance(value, GripperState):
         return {"$gripper": {"width": value.width, "effort": value.effort}}
+    if isinstance(value, ObservedPose):
+        return {
+            "$observed_pose": {
+                "position": list(value.position),
+                "quaternion": list(value.quaternion),
+                "stamp": float(value.stamp),
+                "frame": value.frame,
+                "confidence": float(value.confidence),
+            }
+        }
     if isinstance(value, tuple):
         return {"$tuple": [encode(v) for v in value]}
     if isinstance(value, list):
@@ -160,6 +171,7 @@ def decode(value: Any) -> Any:
 
 
 def _decode_tagged(tag: str, body: Any) -> Any:
+    from long_tamp.tasks.task_planning.object_poses import ObservedPose
     from long_tamp.tasks.task_planning.skills import SkillCommand, SkillPose, SkillSpec
 
     if tag == "$status":
@@ -198,6 +210,8 @@ def _decode_tagged(tag: str, body: Any) -> Any:
         )
     if tag == "$gripper":
         return GripperState(body["width"], body["effort"])
+    if tag == "$observed_pose":
+        return ObservedPose(**body)
     if tag == "$tuple":
         return tuple(decode(v) for v in body)
     raise ValueError(f"unknown tag {tag!r}")

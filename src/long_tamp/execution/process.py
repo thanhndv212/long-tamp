@@ -6,8 +6,8 @@ planner: planning ahead in the executor's worker thread then slows both down
 while planning ran next to it). ``ProcessBackend(factory, *args)`` builds the
 backend in a separate process, like a robot controller on its own computer,
 and forwards the contract (``start``, ``poll``, ``cancel``) and the optional
-methods the backend has (``start_error``, ``observed_config``, ``disturb``)
-over a pipe.
+methods the backend has (``OPTIONAL``: ``start_error``, ``observed_config``,
+``object_poses``, ...) over a pipe.
 
 Commands are pickled, so their paths are sampled into arrays first
 (``SampledPath``, in the caller's thread); the factory and its arguments must
@@ -28,6 +28,7 @@ from .sampled import sampled
 OPTIONAL = (
     "start_error",
     "observed_config",
+    "object_poses",
     "disturb",
     "displace",
     "open_gripper",
