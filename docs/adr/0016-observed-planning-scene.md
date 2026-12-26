@@ -45,4 +45,4 @@ planner can start from where they are, but an observed pose can't be copied into
 - Errors sideways are not corrected, so an object seen a millimetre inside a wall is rejected.
 - In scenes with contact surfaces, `clearance` has to match the height their placement
   constraint expects.
-- It is a start-of-mission step. Moving objects between steps is #139.
+- It is a start-of-mission step. Objects that move between steps are ADR-0017.

@@ -115,6 +115,8 @@ outcome = plan_execute_repair(plan, execute, policy, max_rounds=3)
   opens the hand and plans from the observed configuration before the retry. Past
   `max_retries` the loop gives up, and `outcome.failures` holds every failure, oldest
   first, for a supervisor or an escalation report.
+- `retry_world_drift` does the same for a step stopped because objects moved (ADR-0017).
+  `BaseMissionDomain.retry` uses both.
 
 Screw assembly: `task_screw_assembly.py --planner up --replan 3` runs this loop with
 `screw_domain.repair_policy` (a clamp that can't reach a part's seat is blocked for that

@@ -139,7 +139,8 @@ in order.
 7. **Execute.** The path goes to the execution backend (MuJoCo, playback, or a robot) under
    `run_command`: retries while busy, heartbeats, a deadline scaled to the path's duration
    ([ADR-0004](adr/0004-execution-contract.md)). Before it runs, a drift check compares the
-   robot with the path's start and replans if they differ. With `plan_ahead`, the next step
+   robot with the path's start, and optionally the objects with where the plan assumes them
+   ([ADR-0017](adr/0017-object-drift.md)), and replans if they differ. With `plan_ahead`, the next step
    plans while this one moves.
 8. **Record.** Effects that no sensor can see later (a screw driven) are recorded only after
    the motion ran. Every status change goes to `events.jsonl`.
@@ -282,9 +283,9 @@ commit.
 
 | What | Where it lives | What porting it takes |
 |---|---|---|
-| The headless mission command: `--replan`, `--resume`, `--inject-failure/-drift/-miss`, `--instruction … --supervise`, `--summary`, `--check`, `--plan-ahead`, `--concurrent`, `--remote`, `--grasp contact`, `--sim-record` | `task_screw_assembly.main()`, about 450 lines | a `python -m long_tamp.mission run --domain …` next to `ui` and `serve` (which only run the chat-driven mission) |
+| The headless mission command: `--replan`, `--resume`, `--inject-failure/-drift/-miss/-move`, `--instruction … --supervise`, `--summary`, `--check`, `--plan-ahead`, `--concurrent`, `--remote`, `--grasp contact`, `--sim-record` | `task_screw_assembly.main()`, about 450 lines | a `python -m long_tamp.mission run --domain …` next to `ui` and `serve` (which only run the chat-driven mission) |
 | Seeding HPP's shooter (libc `srand`), pinocchio, NumPy and `random` | `seed_everything` | a library helper; every HPP mission needs it to be reproducible |
-| Fault injection around a backend: bump a joint, move an object, just before a step | `DriftInjector`, `MissInjector` | `execution/` wrappers; they use only `disturb` / `displace`, which `MuJoCoBackend` has |
+| Fault injection around a backend: bump a joint, move an object, just before or after a step | `DriftInjector`, `MissInjector`, `MoveInjector` | `execution/` wrappers; they use only `disturb` / `displace`, which `MuJoCoBackend` has |
 | MuJoCo grasp wiring: the grip table, weld or contact grasps, finger pads | `grip_table`, `weld_grasps`, `contact_grasps`, `robotiq_pads` | a `sim/` helper from a `FingerClosureTable` and the gripper models (the pad size is already on `GripperModel`) |
 | Replanning from the observed world, keeping carried objects as planned; opening hands | `observed_start`, `screw_mission.opened_config` | `BaseMissionDomain` defaults; today they find hands by the Robotiq joint names |
 | Moving one arm to a named pose with what it holds | `run_home_move`, `home_target` | a `Move` refinement in `tasks/` with named poses from the task YAML (they are `build_scene` constants now) |
