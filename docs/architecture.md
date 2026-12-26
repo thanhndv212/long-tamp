@@ -210,7 +210,9 @@ that.
 
 | Role | Proposes | Checked by |
 |---|---|---|
-| Grounder | which scene objects an instruction means | known objects |
+| Grounder | which scene objects an instruction means (from names, or images too) | known objects |
+| Outcome verifier | whether a step did what it declares, from before and after images | only declared effects; can fail a step, never pass one |
+| Failure diagnoser | the cause of a failure, from an image | a closed list of facts |
 | Goal writer | goal literals | syntax, vocabulary, the task planner finding a plan |
 | Plan reviewer | constraints, blocked bindings (never steps) | the planner validating them |
 | Execution supervisor | retry / relax goal / abort / escalate | allowed actions; a relaxed goal must be a strict subset |

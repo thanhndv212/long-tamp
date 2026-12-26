@@ -320,7 +320,7 @@ Images in the gateway, local open models, VLM roles and learned-policy skills, p
 - [ ] [#142](https://github.com/thanhndv212/long-tamp/issues/142) Open models in the loop, adopted by measurement
 - [x] [#143](https://github.com/thanhndv212/long-tamp/issues/143) Image inputs in the model gateway
 - [ ] [#144](https://github.com/thanhndv212/long-tamp/issues/144) Local open-model serving profile
-- [ ] [#145](https://github.com/thanhndv212/long-tamp/issues/145) VLM roles, visual grounder, outcome verifier, failure diagnoser
+- [x] [#145](https://github.com/thanhndv212/long-tamp/issues/145) VLM roles, visual grounder, outcome verifier, failure diagnoser
 - [ ] [#146](https://github.com/thanhndv212/long-tamp/issues/146) Learned-policy (VLA) skills
 - [ ] [#147](https://github.com/thanhndv212/long-tamp/issues/147) Component benchmark harness
 - [ ] [#148](https://github.com/thanhndv212/long-tamp/issues/148) M10 exit test, benchmark report with adoption decisions

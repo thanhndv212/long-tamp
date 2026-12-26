@@ -148,6 +148,10 @@ class PlanExecutor:
       ``validate_config`` checks the merged motion for collisions). If they
       can't be merged, the steps' motions run one after another, in planning
       order. Either way the group's steps commit once all of it has run.
+    - ``before_motion(nodes)`` and ``after_motion(nodes)``: called around the
+      motion of the steps it commits. ``after_motion`` may return why a step
+      failed although its motion succeeded (a verifier). Not with
+      ``plan_ahead``, which plans the next step before the check could run.
     """
 
     def __init__(
@@ -164,7 +168,12 @@ class PlanExecutor:
         plan_ahead: bool = False,
         concurrent: bool = False,
         validate_config: Callable[[Any], bool] | None = None,
+        before_motion: Callable[[list[dict[str, Any]]], None] | None = None,
+        after_motion: Callable[[list[dict[str, Any]]], str | None] | None = None,
     ) -> None:
+        if plan_ahead and (before_motion is not None or after_motion is not None):
+            raise ValueError("plan_ahead can't check a step after its motion")
+        self.before_motion, self.after_motion = before_motion, after_motion
         self.session = session
         self.backend = backend
         self.policy = policy or ExecutionPolicy()
@@ -286,7 +295,11 @@ class PlanExecutor:
             )
             self._worker.start()
             return None
+        if commands and self.before_motion is not None:
+            self.before_motion(nodes)
         error = self._execute(node, commands)
+        if not error and commands and self.after_motion is not None:
+            error = self.after_motion(nodes) or ""
         if error:
             return error
         for done in nodes:

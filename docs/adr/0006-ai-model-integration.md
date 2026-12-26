@@ -65,3 +65,10 @@ input passes the same validation gate.
 - Each role needs its own checker and test. Fake clients keep the test suite free of API
   calls; live runs are smoke missions, recorded under `script/screw_assembly/results/`.
 - PDDLStream (#23) leaves M6 for the backlog: this work takes its place.
+- Amended by #145: three roles look at camera images (`task_planning/vision.py`), off unless a
+  mission gives them a camera and a model.
+  - The visual grounder has the text grounder's contract and falls back to it.
+  - The outcome verifier can fail a step whose motion succeeded, naming only effects the step
+    declares. It can't pass a failed one. The executor checks it before recording effects.
+  - The failure diagnoser picks a cause from a closed list. It runs only when the repair loop
+    wouldn't already retry, so deterministic repair still goes first.

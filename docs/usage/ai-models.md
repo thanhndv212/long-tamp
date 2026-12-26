@@ -141,6 +141,45 @@ tokens). When it stops, it writes `escalation.md` and `escalation.json` to the r
 schema, how a request becomes a prompt, how an answer becomes a value), a checker and a
 fallback, run with `refine`.
 
+## Roles that look at the scene
+
+Three roles work from camera images (`long_tamp.tasks.task_planning.vision`). They are off
+unless the mission gives them a camera and a model:
+
+```python
+from long_tamp.ai import Image
+from long_tamp.mission import MissionRunner
+from long_tamp.tasks.task_planning.vision import VisionRoles
+
+vision = VisionRoles.from_models(
+    capture=lambda: Image(camera_png()),        # the current view, encoded
+    models={"ground": "anthropic:claude-opus-5-5", "verify": "openai:my-model"},
+)                                                # no "diagnose": that role is off
+runner = MissionRunner(domain, scene, vision=vision)
+```
+
+| Role | Sees | Writes | Checked by | Fallback |
+|---|---|---|---|---|
+| `ground` | the scene, once per instruction | the objects the instruction means | known objects | the text grounder |
+| `verify` | before and after each step's motion | success, failure with the effects that don't hold, or unsure | only effects the step declares | unsure: the executor's result stands |
+| `diagnose` | the scene after a failure | one cause, or none | a closed list built from the step and the objects | no cause |
+
+- **The verifier can only fail a step.** It never turns a failure into a success. A grasp it
+  sees missing becomes `grasp_missed(gripper, object)`, which the repair loop retries. Any
+  other effect becomes `not_achieved(predicate, ...)` or `still_holds(predicate, ...)`, and
+  the domain's `repair_policy` decides.
+- **The diagnoser runs only when repair wouldn't already retry.** Its causes are
+  `grasp_missed(gripper, object)` and `in_the_way(object)`. The default policy doesn't use
+  `in_the_way`, but the supervisor and the escalation report show it.
+- **`verify` costs a model call per executed step**, and excludes `plan_ahead`.
+- **The grounder must be able to tell the objects apart.** It sees the image and the names,
+  not which is which. If the names don't say it, describe the objects in the domain's
+  `goal_notes` ("cube1 is red").
+- `vision.log` keeps every verdict and diagnosis with its reason.
+
+After a failed place, the world state still says the hand is empty: reconciling it with what
+the camera sees is [#140](https://github.com/thanhndv212/long-tamp/issues/140).
+
 ## The screw-assembly mission
 
 ```bash
