@@ -2,6 +2,7 @@
 APIs. No API calls: the SDKs are faked."""
 
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -101,6 +102,20 @@ def test_configure_loads_the_env_file_and_maps_endpoints(tmp_path, monkeypatch):
     import os
 
     assert os.environ["OPENAI_BASE_URL"] == "http://host.docker.internal:9/v1"
+
+
+def test_the_local_model_preset_loads(monkeypatch):
+    for name in ("OPENAI_API_KEY", "OPENAI_BASE_URL", "LONG_TAMP_GOAL_MODEL"):
+        monkeypatch.setenv(name, "")
+        monkeypatch.delenv(name)
+    monkeypatch.setattr(ai_config, "in_container", lambda: False)
+    preset = Path(__file__).parents[1] / "docs/usage/ai-local.env"
+    if not preset.is_file():
+        pytest.skip("needs the source tree")
+    configure(preset)
+    client = make_client()
+    assert client.spec.api == "openai"
+    assert client.base_url == "http://localhost:11434/v1"
 
 
 def test_make_client_picks_the_adapter_and_endpoint(monkeypatch):
