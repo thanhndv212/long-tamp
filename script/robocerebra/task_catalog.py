@@ -55,7 +55,8 @@ ISSUES = {
     "R4": 159,
     "R5": 160,
     "R6": 161,
-    "R7": 162,
+    "R7a": 247,
+    "R7b": 162,
     "R8": 163,
     "R9": 186,
     "R10": 187,
@@ -67,13 +68,16 @@ ISSUES = {
 # Rounds on the roadmap with no results yet: what they add, and what waits on them.
 NOT_RUN = [
     (
-        "R7",
-        "A, B",
-        (
-            "Random_Disturbance, Observation_Mismatching and Mix; row B"
-            " (camera poses #151, goals from the step text #145) for the Memory conditions"
-        ),
-        "planner results on the {other} cases outside Ideal",
+        "R7a",
+        "A, C",
+        "Random_Disturbance, Observation_Mismatching and Mix, with the simulator's object poses",
+        "planner results on the {shifted} cases of these conditions",
+    ),
+    (
+        "R7b",
+        "B",
+        "all six conditions, with camera poses (#151) and goals from the step text (#145)",
+        "planner results on the {memory} Memory cases, and row B everywhere",
     ),
 ]
 ISSUE_URL = "https://github.com/thanhndv212/long-tamp/issues"
@@ -300,7 +304,7 @@ def build(out: Path) -> None:
         "  with no resets (a dropped object stays dropped). D hands the whole goal to the",
         "  mission runner, which orders and repairs the steps itself. B is A with the",
         "  object poses from the simulated camera and the goals written from the step",
-        "  text, not from the simulator; no round has run it yet (R7).",
+        "  text, not from the simulator; no round has run it yet (R7b).",
         "- **Cells** are rollouts that got the step done over rollouts that tried it",
         f"  (✅ all, 🟡 some, ❌ none, {NONE} not attempted: the predicate is unsupported, e.g.",
         "  `open`/`turnon` before R12, #161). Row C counts a step done when",
@@ -385,11 +389,12 @@ def build(out: Path) -> None:
         table.append(
             (label, row, change, f"[`{name}`]({path})", len(data["cases"]), headline)
         )
-    other = sum(not case.startswith("Ideal/") for case in catalog)
+    memory = sum(case.startswith("Memory_") for case in catalog)
+    shifted = sum(not case.startswith(("Ideal/", "Memory_")) for case in catalog)
     for label, row, change, waits in NOT_RUN:
-        waits = waits.format(other=other)
+        waits = waits.format(memory=memory, shifted=shifted)
         table.append((label, row, change, "not run yet", NONE, f"waits on it: {waits}"))
-    table.sort(key=lambda r: int(r[0][1:]))
+    table.sort(key=lambda r: int(re.search(r"\d+", r[0])[0]))
     for label, row, change, results, cases, headline in table:
         issue = f"[#{ISSUES[label]}]({ISSUE_URL}/{ISSUES[label]})"
         lines.append(
@@ -513,11 +518,12 @@ def build(out: Path) -> None:
                 f"Grasp handles (R3): {record['handles']} on its {record['objects']} objects.",
             ]
         if not case.startswith("Ideal/"):
+            label = "R7b" if case.startswith("Memory_") else "R7a"
             lines += [
                 "",
                 (
-                    f"Not run by a planner round yet: its condition waits on R7"
-                    f" ([#162]({ISSUE_URL}/162))."
+                    f"Not run by a planner round yet: its condition waits on {label}"
+                    f" ([#{ISSUES[label]}]({ISSUE_URL}/{ISSUES[label]}))."
                 ),
             ]
         elif not ran:

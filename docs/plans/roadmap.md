@@ -173,8 +173,9 @@ M8 is the gate for the missions: M9 and M10 (except #147) can start alongside M7
 M12 gives a sim showcase before the real-arm one. The open benchmark (M11, #156–#163) grew
 ahead of the rest: its env server needs M7's remote backend (#125), its first runs need M8,
 and it brought one new library feature, articulated objects (#161). Its Ideal condition is
-in; the other five conditions wait on M9's simulated camera (#151) and M10's goal writer
-(#145).
+in. Disturbance, mismatch and mix with privileged state (#247, rows A and C) need only M9's
+observed poses (#137); the simulated-camera runs of all six conditions (#162, row B) also
+wait on M9's camera (#151) and M10's goal writer (#145). None of it needs the SO-101 arm.
 
 ```mermaid
 flowchart LR
@@ -190,7 +191,8 @@ flowchart LR
   R4["#159 Ideal subset ✓"]
   R5["#160 pour ✓"]
   R6["#161 articulated objects ✓"]
-  R7["#162 disturbance, mismatch, mix"]
+  R7A["#247 disturbance, mismatch, mix<br/>(rows A and C)"]
+  R7["#162 six conditions,<br/>sim camera (row B)"]
   R8["#163 continuous variant + tables<br/>(row C on Ideal)"]
   R9["#186 mission per rollout<br/>(row D on Ideal)"]
   X["#154 M11 exit"]
@@ -208,10 +210,10 @@ flowchart LR
   M8 --> R4
   R4 --> R5
   R4 --> R6
-  R4 --> R7
+  R4 --> R7A
   CAM --> R7
   M10 --> R7
-  R7 --> R8
+  R7 --> X
   R5 --> X
   R6 --> X
   R8 --> X
@@ -234,16 +236,19 @@ flowchart LR
   CAM --> X2
   X2 --> S6
   M9 --> CAM
+  R7A --> R7
+  R7A --> R8
+  M9 -->|"#137"| R7A
   classDef hw fill:#ffe0b2,stroke:#e65100,stroke-width:2px,color:#000
   classDef bench fill:#bbdefb,stroke:#0d47a1,stroke-width:2px,color:#000
   class S1,S2,S3,S4,S5,S6 hw
-  class R1,R2,R3,R4,R5,R6,R7,R8,R9,X bench
+  class R1,R2,R3,R4,R5,R6,R7A,R7,R8,R9,X bench
   classDef done fill:#c8e6c9,stroke:#1b5e20,stroke-width:3px,color:#000
   classDef partial fill:#f1f8e9,stroke:#1b5e20,stroke-width:2px,stroke-dasharray:5 3,color:#000
   class M8,R1,R2,R4,R5,R6,R8,R9 done
   class M7,R3 partial
   linkStyle 16,17,18,22,23,25 stroke:#e65100,stroke-width:3px
-  linkStyle 0,1,2,3,5,6,7,10,11,12,13,26,27,29 stroke:#0d47a1,stroke-width:3px
+  linkStyle 0,1,2,3,5,6,7,10,11,12,13,26,27,29,33,34 stroke:#0d47a1,stroke-width:3px
 ```
 
 Orange: the real-hardware path on the SO-101 (soarm_tamp S1–S6, see its
@@ -252,7 +257,8 @@ Blue: the simulated benchmark path (RoboCerebra, #156–#163 and #186, closing M
 Uncoloured nodes are the library milestones and the sim showcase (M12, closing with #214).
 Green: done. Pale green, dashed: partly done (M7 waits on its real-robot exit run;
 #158 has handles for every class, but the pick checker passes for 18 of 25, with 5 more held).
-Rows C and D are in on Ideal only; the other conditions wait on #162.
+Rows C and D are in on Ideal only; the other conditions wait on #247 (rows A and C) and
+#162 (row B).
 
 ## M7 — Hardware execution: remote backends and grippers (0.10.0)
 
@@ -346,9 +352,10 @@ planner-based entry has been published. #153 is split into:
 - [x] [#160](https://github.com/thanhndv212/long-tamp/issues/160) R5 Pour action
 - [x] [#161](https://github.com/thanhndv212/long-tamp/issues/161) R6 Articulated objects: drawers, doors, knobs
       (rows A, C and D on Ideal: R12–R14, every fixture step supported)
-- [ ] [#162](https://github.com/thanhndv212/long-tamp/issues/162) R7 Disturbance, mismatch and mix conditions (needs #151, #145)
+- [ ] [#247](https://github.com/thanhndv212/long-tamp/issues/247) R7a Disturbance, mismatch and mix with privileged state (rows A and C; needs #137)
+- [ ] [#162](https://github.com/thanhndv212/long-tamp/issues/162) R7b All six conditions with the simulated camera (row B; needs #247, #151, #145)
 - [x] [#163](https://github.com/thanhndv212/long-tamp/issues/163) R8 Continuous variant and results tables
-      (row C on Ideal in: 83.0% by Eq. 1; the other conditions wait on #162)
+      (row C on Ideal in: 83.0% by Eq. 1; the other conditions wait on #247)
 - [x] [#186](https://github.com/thanhndv212/long-tamp/issues/186) R9 Whole-task planning on `long_tamp.mission` (row D)
       (row D on Ideal in: 81.2% by Eq. 1; follow-ups #187 place on an object done, #188 flat-object grasp, #189 held start in collision, #190 tracker stall)
 
@@ -372,9 +379,10 @@ unsupported: row A passes 713 of 760 segments (93.8%), row C completes 83.0% and
 81.2%, with 44 and 46 of 100 rollouts with every step done
 (`script/robocerebra/results/2026-11-03-r12-ideal-hpp-articulated.json`,
 `…-r13-ideal-hpp-continuous.json`, `…-r14-ideal-hpp-mission.json`; these also take in
-#158, #188, #190, #194 and #195). The other five conditions (#162) are the critical path to the full table.
+#158, #188, #190, #194 and #195). The other five conditions (#247,
+then #162) are the critical path to the full table.
 
-**Exit test:** RoboCerebra results for all six conditions committed with seeds (rows A privileged state, B simulated camera, C continuous variant), each with an assumptions table and compared with the published numbers.
+**Exit test:** RoboCerebra results for all six conditions committed with seeds (row B, simulated camera); rows A (privileged state) and C (continuous variant) cover the four without the memory conditions, which privileged state makes trivial. Each row comes with an assumptions table and is compared with the published numbers.
 
 ## M12 — SO-101 simulation showcase (0.14.0)
 
