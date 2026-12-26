@@ -21,11 +21,11 @@ n_video = 0
 
 CAUSE = {
     "black_book": "No handle plans in the scene. Since #158 a tilted grasp, leaning toward the robot, picks it",
-    "plate": "No handle plans in the scene (near-flat rim; a top pinch puts the hand in the table). Since #188 it is pushed to the table's edge and pinched there, past 150 steps (the rerun's limit is 800)",
+    "plate": "No handle plans in the scene (near-flat rim; a top pinch puts the hand in the table). Since #188 it is pushed to the table's edge and pinched there, past 150 steps (its limit is 800)",
     "rack": "No handle plans at Ideal/case2, 0.85 m from the base. Recorded at Memory_Execution/case1, 0.75 m out (the rack is only ever a place target)",
     "glazed_rim_porcelain_ramekin": "Every grasp needs a joint at its limit under OSC_POSE (20 cm in front of the base). Since #158 a tilted grasp, leaning toward the robot, picks it",
     "macaroni_and_cheese": "Every grasp needs a joint at its limit under OSC_POSE (20 cm in front of the base); knocked over. Since #158 a tilted grasp, leaning toward the robot, holds it (it starts in no region)",
-    "moka_pot": "No handle plans: 21 cm in front of the base, its top-down grasps need joint 4 at its stop and its tilted ones do not plan either. Never a pick goal in the benchmark; also unregistrable",
+    "moka_pot": "No handle plans in HPP: 21 cm in front of the base, its pregrasps fold the forearm into the shoulder. Since #158 a straight hand motion from the start posture reaches a tilted grasp and holds it (it starts in no region). Never a pick goal in the benchmark",
     "white_bowl": "Its 2 mm rim slipped out of the pinch: the pads overhung the rim by half their length, and the lift began while the fingers still closed. Since #158 the pads sink down the wall and the close waits for the fingers to stop",
     "ketchup": "Starts in no region (origin above the table band)",
     "milk": "Starts in no region (origin above the table band)",

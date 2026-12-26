@@ -187,7 +187,7 @@ flowchart LR
   SIM["#152 SO-101 stacking in sim (M12)"]
   R1["#156 env server ✓"]
   R2["#157 scene exporter ✓"]
-  R3["#158 grasps (18/25)"]
+  R3["#158 grasps"]
   R4["#159 Ideal subset ✓"]
   R5["#160 pour ✓"]
   R6["#161 articulated objects ✓"]
@@ -245,8 +245,8 @@ flowchart LR
   class R1,R2,R3,R4,R5,R6,R7A,R7,R8,R9,X bench
   classDef done fill:#c8e6c9,stroke:#1b5e20,stroke-width:3px,color:#000
   classDef partial fill:#f1f8e9,stroke:#1b5e20,stroke-width:2px,stroke-dasharray:5 3,color:#000
-  class M8,R1,R2,R4,R5,R6,R8,R9 done
-  class M7,R3 partial
+  class M8,R1,R2,R3,R4,R5,R6,R8,R9 done
+  class M7 partial
   linkStyle 16,17,18,22,23,25 stroke:#e65100,stroke-width:3px
   linkStyle 0,1,2,3,5,6,7,10,11,12,13,26,27,29,33,34 stroke:#0d47a1,stroke-width:3px
 ```
@@ -256,7 +256,7 @@ Orange: the real-hardware path on the SO-101 (soarm_tamp S1–S6, see its
 Blue: the simulated benchmark path (RoboCerebra, #156–#163 and #186, closing M11 with #154).
 Uncoloured nodes are the library milestones and the sim showcase (M12, closing with #214).
 Green: done. Pale green, dashed: partly done (M7 waits on its real-robot exit run;
-#158 has handles for every class, but the pick checker passes for 18 of 25, with 5 more held).
+see each milestone for what is left).
 Rows C and D are in on Ideal only; the other conditions wait on #247 (rows A and C) and
 #162 (row B).
 
@@ -346,8 +346,8 @@ planner-based entry has been published. #153 is split into:
 
 - [x] [#156](https://github.com/thanhndv212/long-tamp/issues/156) R1 Env server behind the remote backend protocol (needs #125)
 - [x] [#157](https://github.com/thanhndv212/long-tamp/issues/157) R2 MuJoCo model → URDF/SRDF scene exporter
-- [ ] [#158](https://github.com/thanhndv212/long-tamp/issues/158) R3 Grasp handle library for the benchmark's object classes
-      (handles for all 25 classes; 18 of 25 picked and 5 more held; the plate's edge pinch is past 150 steps and moka_pot has no handle that plans)
+- [x] [#158](https://github.com/thanhndv212/long-tamp/issues/158) R3 Grasp handle library for the benchmark's object classes
+      (all 25 classes grasped and lifted: 19 picked, 6 held that the checker cannot register; the plate's edge pinch takes 630 steps)
 - [x] [#159](https://github.com/thanhndv212/long-tamp/issues/159) R4 Goal translator, in-hand start state, OSC_POSE tracker; Ideal subset (needs M8)
 - [x] [#160](https://github.com/thanhndv212/long-tamp/issues/160) R5 Pour action
 - [x] [#161](https://github.com/thanhndv212/long-tamp/issues/161) R6 Articulated objects: drawers, doors, knobs

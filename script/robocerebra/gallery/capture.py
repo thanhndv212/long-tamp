@@ -55,7 +55,7 @@ class Recorder:
 
 def main():
     recorded = json.loads(
-        (REPO / "script/robocerebra/results/2026-11-01-r3-thin-rims.json").read_text()
+        (REPO / "script/robocerebra/results/2026-12-26-r3-direct-reach.json").read_text()
     )["classes"]
     only = set(sys.argv[1:])
     OUT.mkdir(parents=True, exist_ok=True)
