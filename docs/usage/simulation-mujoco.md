@@ -93,6 +93,61 @@ measured:
 
 The screw assembly's `--summary` adds an `execution` block with the worst of each.
 
+## Camera and observed poses
+
+`CameraView` renders RGB frames of the scene from any pose, without touching the model or its
+physics. The camera frame is the optical one: x right, y down, z forward.
+
+```python
+from long_tamp.sim import Camera, CameraView, MarkerPoses, MuJoCoBackend, box_markers
+from long_tamp.tasks.task_planning import Box, GeometricState, NoisyPoses
+
+cube = Box((0.015, 0.015, 0.015))
+markers = box_markers("cube1", cube, size=0.022, first_id=0)     # ids 0-4: top and sides
+backend = MuJoCoBackend(export, to_qpos, markers=markers)
+
+camera = Camera.look_at((0.0, -0.25, 0.3), target=(0.0, 0.0, 0.0), width=640, height=480)
+view = CameraView(backend.model, backend.data, camera)
+view.capture().png()                                             # for a file, or a model
+
+exact = backend                                                  # MuJoCo's own poses
+noisy = NoisyPoses(backend, position=0.005, angle=0.03, dropout=0.05, seed=0)
+seen = MarkerPoses(view.capture, markers)                        # detected in the frame
+state = GeometricState(seen, shapes={"cube1": cube})             # on / clear / at
+```
+
+All three are an `ObjectPoseSource` (ADR-0014), so the predicates don't know which one they
+read. `NoisyPoses` wraps any source. Its noise depends on the seed, the object and the
+timestamp only, so a run repeats.
+
+- **Extras:** markers need OpenCV (`pip install "long-tamp[sim,vision]"`). The camera alone
+  needs only `sim`.
+- **No display:** set `MUJOCO_GL=egl` (GPU) or `osmesa` (software) before Python starts.
+- **Pixels:** the same state gives the same frame on one machine. Another GPU or GL backend
+  may differ in the last bits.
+
+Error of the marker poses against MuJoCo's own: a 30 mm cube with 22 mm markers, 640x480,
+45 degree field of view, the camera looking down at 45 degrees, 600 random places and yaws per
+row (`script/sim_camera/marker_error.py`). Errors are over the poses with a confidence of at
+least 0.5, `GeometricState`'s default:
+
+| Markers | Distance | Seen | Confident | Position, median / p95 | Angle, median / p95 |
+| --- | --- | --- | --- | --- | --- |
+| top only | 0.2 m | 100% | 100% | 0.4 / 0.8 mm | 0.1 / 0.3° |
+| top only | 0.3 m | 100% | 100% | 0.9 / 1.7 mm | 0.2 / 0.4° |
+| top only | 0.4 m | 100% | 95% | 1.7 / 3.5 mm | 0.3 / 0.6° |
+| top only | 0.5 m | 100% | 38% | 2.4 / 6.3 mm | 0.5 / 1.2° |
+| top only | 0.6 m | 99% | 0% | 5.5 / 5.5 mm | 0.6 / 0.6° |
+| top and sides | 0.2 m | 100% | 100% | 0.1 / 0.2 mm | 0.1 / 0.2° |
+| top and sides | 0.3 m | 100% | 100% | 0.2 / 0.6 mm | 0.1 / 0.3° |
+| top and sides | 0.4 m | 100% | 100% | 0.5 / 1.3 mm | 0.2 / 0.6° |
+| top and sides | 0.5 m | 100% | 98% | 1.1 / 4.5 mm | 0.6 / 1.5° |
+| top and sides | 0.6 m | 100% | 74% | 2.7 / 8.3 mm | 1.1 / 2.5° |
+
+A single small marker can be read as tilted either way. `MarkerPoses` gives such a pose a low
+confidence instead of guessing, so put markers on several faces. The frames have no lens
+distortion, blur or sensor noise: expect a real camera to do worse.
+
 ## Not yet
 
 - Contact-rich grasping and screwing: grasps are welds. Contact grasps, and a screwing skill

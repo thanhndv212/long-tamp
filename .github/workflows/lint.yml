@@ -32,7 +32,7 @@ jobs:
           python-version: "3.12"
       # The same extras as test-standalone: mypy reads the types of the packages
       # that are installed (numpy, mujoco), so the set decides the result.
-      - run: pip install --upgrade pip && pip install -e ".[dev,planning,sim]"
+      - run: pip install --upgrade pip && pip install -e ".[dev,planning,sim,vision]"
       # Configuration and the list of modules not yet checked: pyproject.toml,
       # [tool.mypy]. Every other module must be clean.
       - run: mypy
@@ -46,9 +46,14 @@ jobs:
         with:
           python-version: "3.12"
       # Verify the base install independently of the native HPP extra.
-      - run: pip install --upgrade pip && pip install -e ".[dev,planning,sim]"
+      - run: pip install --upgrade pip && pip install -e ".[dev,planning,sim,vision]"
       - run: python -c "import long_tamp; print(long_tamp.get_available_backends())"
+      # Software rendering, for the simulated camera (tests/test_sim_camera.py).
+      - run: sudo apt-get update -q && sudo apt-get install -yq libosmesa6
       - run: python -m pytest tests/ -q --timeout=300 --timeout-method=thread
+        env:
+          MUJOCO_GL: osmesa
+          LONG_TAMP_REQUIRE_RENDERING: "1"
       - run: python script/validate_standalone_install.py
 
   behaviortree:

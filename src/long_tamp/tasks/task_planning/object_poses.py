@@ -17,8 +17,10 @@ States are closed-world, so an object with no pose (or one below
 
 from __future__ import annotations
 
+import math
+import zlib
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import Protocol, runtime_checkable
 
@@ -92,6 +94,61 @@ class ObjectPoseSource(Protocol):
     """
 
     def object_poses(self) -> Mapping[str, ObservedPose]: ...
+
+
+class NoisyPoses:
+    """Another source's poses as a noisy detector would report them.
+
+    Each pose moves by Gaussian noise of ``position`` metres on every axis and
+    turns by ``angle`` radians about every axis (standard deviations). With
+    probability ``dropout`` an object is not seen, so it is absent. The noise
+    depends on ``seed``, the object and its ``stamp`` only: reading the same
+    instant again gives the same poses, and so does another run.
+    """
+
+    def __init__(
+        self,
+        source: ObjectPoseSource,
+        *,
+        position: float = 0.0,
+        angle: float = 0.0,
+        dropout: float = 0.0,
+        seed: int = 0,
+    ) -> None:
+        _non_negative(position=position, angle=angle)
+        if not 0.0 <= dropout <= 1.0:
+            raise ValueError(f"dropout must be in [0, 1], got {dropout}")
+        self.source = source
+        self.position = position
+        self.angle = angle
+        self.dropout = dropout
+        self.seed = seed
+
+    def object_poses(self) -> dict[str, ObservedPose]:
+        noisy = {}
+        for name, pose in self.source.object_poses().items():
+            stamp = int(np.float64(pose.stamp).view(np.uint64))
+            rng = np.random.default_rng([self.seed, zlib.crc32(name.encode()), stamp])
+            missed = rng.random() < self.dropout
+            offset = rng.normal(0.0, self.position, 3)
+            turn = rng.normal(0.0, self.angle, 3)
+            if not missed:
+                noisy[name] = replace(
+                    pose,
+                    position=tuple((pose.position + offset).tolist()),
+                    quaternion=_turned(pose.quaternion, turn),
+                )
+        return noisy
+
+
+def _turned(quaternion, turn: np.ndarray):
+    """``quaternion`` after a rotation by the vector ``turn`` (world axes)."""
+    angle = float(np.linalg.norm(turn))
+    if angle == 0.0:
+        return quaternion
+    a = turn / angle * math.sin(angle / 2)
+    w, v, u = math.cos(angle / 2), np.array(quaternion[:3]), quaternion[3]
+    return (*(w * v + u * a + np.cross(a, v)).tolist(), w * u - float(a @ v))
 
 
 @dataclass(frozen=True)
