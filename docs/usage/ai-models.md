@@ -72,7 +72,7 @@ Tested on an Apple M3 Pro (36 GB), Ollama 0.30.10, 4-bit weights:
 
 | Model | Memory in use | Result |
 |---|---|---|
-| `qwen3-vl:8b-instruct` | 10 GB | works. Grounder, goal writer and plan reviewer in 5–14 s a call on the screw assembly |
+| `qwen3-vl:8b-instruct` | 10 GB | works. Wrote the goal and constraints of a one-part screw assembly (5–14 s a call), and the mission completed |
 | `qwen3-vl:8b` | | **don't use**: it reasons before it answers, 47 s to 5 min a call, often past the timeout |
 
 - **Take the `instruct` variant** of a model that has both.
