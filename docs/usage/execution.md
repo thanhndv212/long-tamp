@@ -216,7 +216,8 @@ again after that, up to three replans per step.
 
 - **It can't be replanned:** the step fails with facts such as `world_drift(part1)` and
   `penetrates(part1, workbench)`. `run_with_repair` retries it like a missed grasp.
-- **Not checked:** held objects, objects the source doesn't see, and the first step in MuJoCo,
+- **Held objects** are believed to be in their gripper. One seen elsewhere is only reported (below).
+- **Not checked:** objects the source doesn't see, and the first step in MuJoCo,
   which has no poses before its first command unless you call `reset(q)`.
 - **Tolerance:** keep it above the noise of the source.
 
@@ -226,6 +227,39 @@ new commands. Without the second, the step fails with reason `world_drift`.
 
 The screw assembly checks with `--backend mujoco`: `--max-object-drift M` (default 0.02), and
 `--inject-move "bootstrap: pick driver:part1:0,-0.03,0"` moves an object after a step's motion.
+
+### When observation and belief disagree
+
+Three rules decide what to believe (ADR-0018):
+
+| Case | Rule |
+|---|---|
+| The object is held | It is where the grasp tracker says, whatever is seen |
+| The observation is older than `max_age` | It expires: the object counts as not observed, and planning keeps its last believed pose |
+| A held object is clearly seen elsewhere | The mission goes on, and the fact `seen_away(object, gripper)` is reported |
+
+The first two are wrappers around any pose source:
+
+```python
+from long_tamp.tasks.task_planning import (
+    FreePoses, FreshPoses, GeometricState, GraspTrackerState,
+)
+
+fresh = FreshPoses(camera_poses, max_age=2.0, clock=camera_clock)
+runner.observe_start(fresh)
+runner.run_mission(backend=backend, object_source=fresh, max_object_drift=0.02)
+
+# at / on / clear atoms, without the objects in a hand
+free = FreePoses(fresh, GraspTrackerState(runner.planner))
+geometry = GeometricState(free, spots=spots, shapes=shapes)
+```
+
+`clock` returns the current time on the clock the source stamps with. Without it, ages are
+measured from the newest stamp in each reading, so a source that stops altogether never expires.
+`observe_start` and the drift check already apply the first rule themselves.
+
+`seen_away` needs `max_object_drift`, whose tolerances it uses. It is in the result's
+`disagreements`, and the supervisor sees it in its prompt and in `escalation.md`.
 
 ## Grippers and grasp verification
 

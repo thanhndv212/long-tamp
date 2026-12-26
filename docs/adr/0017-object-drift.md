@@ -19,7 +19,8 @@ is not. `observe_start` (ADR-0016) reads the object poses once, before the first
    ended is not enough: with plan-ahead, or in a parallel group, the plan is older or newer
    than that.
 3. **Only free objects are compared.** A held object goes where its gripper or fixture does;
-   whether it is still held is grasp verification's job (ADR-0009), and #140's.
+   whether it is still held is grasp verification's job (ADR-0009). One seen elsewhere is
+   reported, not acted on (ADR-0018).
 4. **What `place_observed` corrected is not a move.** The runner remembers the seen pose next to
    the placed one, so settling an object on its support doesn't use up the tolerance.
 5. **Beyond the tolerance, replan the step from the observation.** The executor emits
@@ -38,7 +39,8 @@ is not. `observe_start` (ADR-0016) reads the object poses once, before the first
 - It is off unless `max_object_drift` is given, and needs an `ObjectPoseSource`.
 - The tolerance has to be above the source's noise, and below what a grasp survives. The screw
   assembly uses 20 mm, with MuJoCo's exact poses.
-- An object nobody sees counts as not moved. #140 decides when an old observation expires.
+- An object nobody sees counts as not moved. Old observations expire with
+  `FreshPoses` (ADR-0018).
 - A move during a motion is seen before the next one, not while the robot moves.
 - MuJoCo has no poses before its first command, so a mission's first step isn't checked unless
   the backend was reset first.

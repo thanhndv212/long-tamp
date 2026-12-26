@@ -52,3 +52,4 @@ What becomes easier, harder, or required. What we give up.
 | [0015](0015-simulated-camera.md) | A simulated camera outside the model, and poses read from it | Accepted |
 | [0016](0016-observed-planning-scene.md) | The planning scene from observed poses | Accepted |
 | [0017](0017-object-drift.md) | Objects that move mid-mission | Accepted |
+| [0018](0018-observation-and-belief.md) | When observation and belief disagree | Accepted |
