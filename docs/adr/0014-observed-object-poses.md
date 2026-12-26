@@ -49,7 +49,7 @@ Forces:
 - `clear(b)` can be wrong when an unseen object is on `b`. Check `unobserved()` before
   relying on it.
 - Staleness is not judged: the source may keep an old pose with its old `stamp`. Rules for
-  stale, hidden and held objects are #140.
+  stale, hidden and held objects are in ADR-0018.
 - An object held just above another can read as `on` it. A mission that needs the difference
   checks `holds` as well.
 - Shapes are boxes. A bowl's box is closed at the top, so "in the bowl" is not `on`; a

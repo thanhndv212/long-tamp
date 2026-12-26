@@ -19,6 +19,7 @@ from long_tamp.mission import MissionRunner, MissionScene  # noqa: E402
 from long_tamp.mission.runner import MAX_WORLD_REPLANS  # noqa: E402
 from long_tamp.tasks.refiner import Refinement  # noqa: E402
 from long_tamp.tasks.task_planning import (  # noqa: E402
+    FreshPoses,
     RecordedFacts,
     displaced,
 )
@@ -117,7 +118,7 @@ def mission(moves=None):
     return runner, World(q, moves)
 
 
-def run(runner, world, **kwargs):
+def tray_plan(runner):
     steps = []
     for obj in "ab":
         cube = {"gripper": GRIPPER, "object": obj}
@@ -125,10 +126,13 @@ def run(runner, world, **kwargs):
             ("pick", {**cube, "region": "table"}),
             ("place", {**cube, "region": "tray"}),
         ]
-    document = runner.domain.planned_document(steps, runner.world_atoms())
+    return runner.domain.planned_document(steps, runner.world_atoms())
+
+
+def run(runner, world, **kwargs):
     events = []
     result = runner.run_mission(
-        document=document,
+        document=tray_plan(runner),
         backend=world,
         on_event=events.append,
         **{"max_object_drift": 0.02, **kwargs},
@@ -181,6 +185,73 @@ def test_objects_within_tolerance_held_or_unseen_are_not_moved():
     result, events = run(runner, world)
     assert result["success"] and events == []
     assert refined(runner) == LABELS
+
+
+@pytest.mark.parametrize("plan_ahead", [False, True])
+def test_a_held_object_seen_elsewhere_is_a_fact_not_a_move(plan_ahead):
+    runner, world = mission({"pick a": {"a": at(0.9)}})
+    result, events = run(runner, world, plan_ahead=plan_ahead)
+    assert result["success"] and events == []
+    assert refined(runner) == LABELS
+    (seen,) = result["disagreements"]
+    assert seen["step"] == "place a"
+    assert seen["facts"] == [f"seen_away(a, {GRIPPER})"]
+    assert "held by" in seen["message"]
+
+
+@pytest.mark.parametrize("hidden", [{}, {"a": at(0.9, confidence=0.1)}])
+def test_a_held_object_hidden_or_barely_seen_is_no_disagreement(hidden):
+    runner, world = mission()
+
+    def hide(w):
+        if w.started == ["pick a"]:
+            del w.poses["a"]
+            w.poses.update(hidden)
+
+    world.on_check = hide
+    result, _ = run(runner, world)
+    assert result["success"] and result["disagreements"] == []
+
+
+def test_an_expired_pose_is_neither_a_move_nor_a_disagreement():
+    old = {"a": at(0.9, stamp=1.0), "b": at(0.25, stamp=1.0)}
+    for source, moved in ((lambda w: w, True), (lambda w: FreshPoses(w, 2.0), False)):
+        runner, world = mission({"pick a": old})
+        world.poses["c"] = at(0.4, stamp=9.0)
+        world._at = lambda q: {**World._at(q), "c": at(0.4, stamp=9.0)}
+        result, events = run(runner, world, object_source=source(world))
+        assert result["success"]
+        assert bool(events) is moved
+        assert bool(result["disagreements"]) is moved
+
+
+def test_a_dropped_object_is_found_once_the_hand_lets_go():
+    # a falls while it is carried, and stays there.
+    fallen = {"a": at(0.0, 0.3)}
+    runner, world = mission({"pick a": fallen, "place a": fallen})
+    result, events = run(runner, world)
+    assert [d["step"] for d in result["disagreements"]] == ["place a"]
+    assert len(events) == 1 and "a by" in events[0]["message"]
+
+
+def test_the_supervisor_sees_the_disagreement(tmp_path):
+    runner, world = mission({"pick a": {"a": at(0.9)}, "place a": {"b": at(0.39)}})
+    # No task planner needed: this is about what the supervisor is told.
+    runner.plan_from_goal = lambda *args, **kwargs: tray_plan(runner)
+    result = runner.run_supervised(
+        None,
+        1,
+        {"backend": world, "max_object_drift": 0.02},
+        "clear the table",
+        ["placed_at(a, tray)", "placed_at(b, tray)"],
+        [],
+        None,
+        tmp_path,
+    )
+    assert not result["success"]
+    fact = f"seen_away(a, {GRIPPER})"
+    assert [d["facts"] for d in result["disagreements"]] == [[fact]]
+    assert fact in (tmp_path / "escalation.md").read_text()
 
 
 def test_without_the_option_nothing_is_checked():

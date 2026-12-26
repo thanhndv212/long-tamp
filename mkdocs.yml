@@ -104,6 +104,7 @@ nav:
           - "0015 Simulated camera": adr/0015-simulated-camera.md
           - "0016 Observed planning scene": adr/0016-observed-planning-scene.md
           - "0017 Object drift": adr/0017-object-drift.md
+          - "0018 Observation and belief": adr/0018-observation-and-belief.md
   - Plans:
       - Roadmap: plans/roadmap.md
       - "Simulation benchmark selection": plans/sim-benchmark-selection.md

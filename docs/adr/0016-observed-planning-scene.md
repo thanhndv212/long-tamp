@@ -33,8 +33,8 @@ planner can start from where they are, but an observed pose can't be copied into
 4. **`MissionRunner.observe_start(source)`** replaces every copy of the initial configuration,
    or raises `ObservationRejected` and changes nothing.
 5. **Not seen is not wrong.** An object without a usable pose keeps the pose it had and is
-   listed in `unseen`. A held object keeps its grasp. #140 decides what to do when belief and
-   observation disagree.
+   listed in `unseen`. A held object keeps its grasp. ADR-0018 has the rules for when belief
+   and observation disagree.
 
 ## Consequences
 

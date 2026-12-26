@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   can't be, the step fails with `world_drift(object)` and is retried. `PlanExecutor` takes
   `moved_objects` and `on_world_drift`; the screw assembly takes `--max-object-drift` and
   `--inject-move`.
+- Rules for observations that contradict the belief (#140, ADR-0018): `FreePoses` leaves out the
+  objects the grasp tracker says are held, and `FreshPoses` those seen too long ago. A held
+  object seen away from its gripper becomes the fact `seen_away(object, gripper)`, in
+  `run_mission`'s `disagreements`, the supervisor's `Situation` and the escalation report.
 - RoboCerebra's `Random_Disturbance`, `Observation_Mismatching` and `Mix` conditions (#247)
   in `evaluate_case` and `evaluate.py`: objects are shifted and the instruction lags as in
   the benchmark, seeded. An object seen to jump makes the policy plan again

@@ -212,8 +212,10 @@ runner = MissionRunner(domain, scene, vision=vision)
   `goal_notes` ("cube1 is red").
 - `vision.log` keeps every verdict and diagnosis with its reason.
 
-After a failed place, the world state still says the hand is empty: reconciling it with what
-the camera sees is [#140](https://github.com/thanhndv212/long-tamp/issues/140).
+After a failed place, the world state still says the hand is empty. With an `ObjectPoseSource`
+and `max_object_drift`, the next step's check sees that the object is not where it was placed
+([Objects that moved](execution.md#objects-that-moved)). An object believed held but seen
+elsewhere reaches the supervisor as `seen_away(object, gripper)`.
 
 ## The screw-assembly mission
 

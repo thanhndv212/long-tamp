@@ -79,12 +79,22 @@ class Situation:
     #: Every failure the repair loop saw, oldest first: the fact history
     #: (``RepairOutcome.failures``), e.g. each ``grasp_missed`` it retried.
     failures: list[dict[str, Any]] = field(default_factory=list)
+    #: Where observation contradicts the state (ADR-0018), oldest first:
+    #: ``step``, ``facts`` (``seen_away(object, gripper)``) and ``message``.
+    disagreements: list[dict[str, Any]] = field(default_factory=list)
 
 
 def _failure_lines(failures: Sequence[dict[str, Any]]) -> list[str]:
     return [
         f"- {f.get('step')}: {', '.join(f.get('facts', [])) or f.get('message', '')}"
         for f in failures
+    ]
+
+
+def _disagreement_lines(disagreements: Sequence[dict[str, Any]]) -> list[str]:
+    return [
+        f"- before {d['step']}: {', '.join(d['facts'])}: {d['message']}"
+        for d in disagreements
     ]
 
 
@@ -179,6 +189,9 @@ def _prompt(situation: Situation, feedback: Sequence[str]) -> str:
     lines += ["", "Current state:", *[f"- {a}" for a in situation.vocabulary.state]]
     if not situation.vocabulary.state:
         lines.append("- (nothing)")
+    if situation.disagreements:
+        lines += ["", "What was seen against that state (it may be wrong):"]
+        lines += _disagreement_lines(situation.disagreements)
     lines += ["", f"Why the repair loop gave up: {situation.message}"]
     if situation.failure:
         lines += [
@@ -336,6 +349,7 @@ def write_report(
         "repair_message": situation.message,
         "blocked": situation.blocked,
         "failures": situation.failures,
+        "disagreements": situation.disagreements,
         "state": list(situation.vocabulary.state),
         "decisions": decisions,
     }
@@ -360,6 +374,9 @@ def write_report(
         lines.append(f"- Ruled out: {situation.blocked}")
     if situation.failures:
         lines += ["", "## Fact history", "", *_failure_lines(situation.failures)]
+    if situation.disagreements:
+        lines += ["", "## Seen against the state", ""]
+        lines += _disagreement_lines(situation.disagreements)
     lines += [
         "",
         "## Goal",
