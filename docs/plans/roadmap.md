@@ -302,11 +302,11 @@ The mission runtime that uses every layer (task planner, refiner, executor, repa
 
 Object poses from sensors feed the predicates and the planning scene, and an object moved mid-mission is caught before the step that depends on it.
 
-- [ ] [#137](https://github.com/thanhndv212/long-tamp/issues/137) Observed object poses and geometric predicates
+- [x] [#137](https://github.com/thanhndv212/long-tamp/issues/137) Observed object poses and geometric predicates
 - [ ] [#138](https://github.com/thanhndv212/long-tamp/issues/138) Planning scene from observed poses
 - [ ] [#139](https://github.com/thanhndv212/long-tamp/issues/139) Object drift check and replan
 - [ ] [#140](https://github.com/thanhndv212/long-tamp/issues/140) Reconcile observation with belief
-- [ ] [#151](https://github.com/thanhndv212/long-tamp/issues/151) Simulated camera, rendered views and marker poses (moved from M11: the exit test below needs it)
+- [x] [#151](https://github.com/thanhndv212/long-tamp/issues/151) Simulated camera, rendered views and marker poses (moved from M11: the exit test below needs it)
 - [ ] [#141](https://github.com/thanhndv212/long-tamp/issues/141) M9 exit test, object moved mid-mission in MuJoCo
 
 **Exit test:** with a simulated camera in MuJoCo, an object moved mid-mission triggers a replan; 10/10 seeds complete or escalate cleanly.

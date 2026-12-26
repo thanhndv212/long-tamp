@@ -106,6 +106,12 @@ sim = [
     "pycollada>=0.8",
 ]
 
+# ArUco markers in camera images (long_tamp.sim.pose_sources). 4.9 is the first
+# OpenCV with the corner refinement window relative to the marker.
+vision = [
+    "opencv-python-headless>=4.9",
+]
+
 # black and ruff are pinned to the versions of .pre-commit-config.yaml and the
 # CI lint job (tests/test_lint_pins.py), so a check passes or fails the same
 # everywhere. The docs toolchain is the [docs] extra below.
