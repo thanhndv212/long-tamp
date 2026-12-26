@@ -31,7 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   env file preset, `docs/usage/ai-local.env` (#144).
 - RoboCerebra row B (#162): `evaluate.py --pose-noise MM --angle-noise DEG` gives the policy
   noisy object poses, and `--goals FILE` step goals a model wrote from the step texts
-  (`write_goals.py`, which also scores them).
+  (`write_goals.py`, which also scores them). Goals from `claude-opus-5-6` and
+  `qwen3-vl:8b-instruct` are included, each with 88% of the steps right.
 
 ### Fixed
 

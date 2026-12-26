@@ -944,29 +944,37 @@ not attempted. Against `goal.json`, over the 60 cases' 557 scored steps (218 dis
 | Model | Steps right | No accepted goal | Cases all right | Tokens in / out | Median call |
 | --- | --- | --- | --- | --- | --- |
 | `qwen3-vl:8b-instruct`, Ollama, M3 Pro | 489 / 557 (88%) | 26 | 25 / 60 | 187 k / 7 k | 2.1 s |
+| `claude-opus-5-6`, through a gateway | 490 / 557 (88%) | 0 | 25 / 60 | 592 k / 10 k | 1.1 s |
 
-Its errors are mostly food put into a bowl or on a plate (`pour` in the benchmark, `on`, `in`
-or nothing here), and steps whose text doesn't say which: "the butter" with two in the scene,
-"dining set group" for the coffee table. The second kind needs the image or the earlier steps.
-A few count as wrong but ask for the same place (`on` a table region instead of `in`).
+The scores are equal, the errors are not:
+
+- **Food put into a bowl or pan, or on a plate** is `pour` in the benchmark. Opus writes `on`
+  the same container: 48 of its 67 errors. The local model writes `on`, a wrong place, or
+  nothing.
+- **The text doesn't say which**: "the butter" with two in the scene, "dining set group" for
+  the coffee table. These are Opus's other 19 errors, and both models make them. They need the
+  image or the earlier steps.
+- A few of the local model's count as wrong but ask for the same place (`on` a table region
+  instead of `in`).
 
 The prompt was fixed before scoring and not tuned to these results.
 
 **Small batch** (cases 1 and 7 of each condition, seeds 0 and 1; segments passed, all with
 5 mm / 1° noise). Not the row's result: that is 100 rollouts per condition.
 
-| Condition | Benchmark's goals | `qwen3-vl:8b-instruct`'s goals |
-| --- | --- | --- |
-| Ideal | 21 / 26 | 14 / 26 |
-| Random_Disturbance | 21 / 26 | 17 / 26 |
-| Observation_Mismatching | 16 / 22 | 14 / 22 |
-| Mix | 17 / 36 | 17 / 36 |
-| Memory_Exploration | 20 / 44 | 20 / 44 |
-| Memory_Execution | 30 / 40 | 26 / 40 |
-| All | 125 / 194 | 108 / 194 |
+| Condition | Benchmark's goals | `claude-opus-5-6`'s | `qwen3-vl:8b-instruct`'s |
+| --- | --- | --- | --- |
+| Ideal | 21 / 26 | 18 / 26 | 14 / 26 |
+| Random_Disturbance | 21 / 26 | 19 / 26 | 17 / 26 |
+| Observation_Mismatching | 16 / 22 | 14 / 22 | 14 / 22 |
+| Mix | 17 / 36 | 17 / 36 | 17 / 36 |
+| Memory_Exploration | 20 / 44 | 20 / 44 | 20 / 44 |
+| Memory_Execution | 30 / 40 | 30 / 40 | 26 / 40 |
+| All | 125 / 194 | 118 / 194 | 108 / 194 |
 
-In these cases the model got only the pours into bowls wrong. One wrong goal can cost more
-than its own step.
+In these cases both models got only the pours into bowls wrong. One wrong goal can cost more
+than its own step. Rollouts also vary by a segment or so between runs with the same goals and
+seed, so small differences mean little here.
 
 **Assumptions**: as in the table above, except
 
