@@ -195,6 +195,38 @@ clamped part would break the grasp in the real world, so the planner can't start
 configuration either. `--inject-drift
 "LABEL:JOINT:RAD"` bumps a joint just before step LABEL's motion, to exercise this.
 
+## Objects that moved
+
+The check above covers the robot's joints. With an `ObjectPoseSource` (ADR-0014), a mission also
+checks the objects (ADR-0017):
+
+```python
+runner.run_mission(
+    backend=backend,
+    max_object_drift=0.02,        # m; None (default): no check
+    max_object_turn=0.2,          # rad
+    object_source=camera_poses,   # default: the backend, if it has object_poses()
+)
+```
+
+Before a step's motion runs, each object nobody holds is compared with where the step's plan
+assumes it. Beyond the tolerance, the step emits a `world_drift` event and is planned again with
+the object where it was seen, following the rules of `observe_start`. The objects are checked
+again after that, up to three replans per step.
+
+- **It can't be replanned:** the step fails with facts such as `world_drift(part1)` and
+  `penetrates(part1, workbench)`. `run_with_repair` retries it like a missed grasp.
+- **Not checked:** held objects, objects the source doesn't see, and the first step in MuJoCo,
+  which has no poses before its first command unless you call `reset(q)`.
+- **Tolerance:** keep it above the noise of the source.
+
+With your own `PlanExecutor`, pass `moved_objects(nodes)` (name -> `Displacement`, which
+`displaced(expected, seen, ...)` computes) and `on_world_drift(nodes, moved)`, which returns the
+new commands. Without the second, the step fails with reason `world_drift`.
+
+The screw assembly checks with `--backend mujoco`: `--max-object-drift M` (default 0.02), and
+`--inject-move "bootstrap: pick driver:part1:0,-0.03,0"` moves an object after a step's motion.
+
 ## Grippers and grasp verification
 
 A backend that drives a hand implements `GripperActuation` (ADR-0009):
@@ -247,6 +279,7 @@ planning thread first. A motion that fails stops the plan at the next step bound
 | `idle_between_motions` | seconds the robot waited between two motions, which is what planning ahead removes |
 | `waited_for_motion` | seconds planning waited for motion (plan-ahead only) |
 | `drift_replans` | steps replanned because of drift |
+| `world_drift_replans` | replans because objects moved |
 
 The screw assembly takes `--plan-ahead`, `--max-drift RAD` and, with `--backend mujoco`,
 `--sim-speed 1` (real time: without it motion takes no wall time, so there is nothing to

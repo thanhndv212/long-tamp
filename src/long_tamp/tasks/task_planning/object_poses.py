@@ -96,6 +96,48 @@ class ObjectPoseSource(Protocol):
     def object_poses(self) -> Mapping[str, ObservedPose]: ...
 
 
+@dataclass(frozen=True)
+class Displacement:
+    """How far an object is from where it was expected: ``distance`` metres
+    and ``angle`` radians, and the ``pose`` it was seen at."""
+
+    distance: float
+    angle: float
+    pose: ObservedPose
+
+    def __str__(self) -> str:
+        return f"{1000 * self.distance:.0f} mm, {math.degrees(self.angle):.0f} deg"
+
+
+def displaced(
+    expected: Mapping[str, ObservedPose],
+    seen: Mapping[str, ObservedPose],
+    *,
+    distance: float,
+    angle: float,
+    min_confidence: float = 0.5,
+) -> dict[str, Displacement]:
+    """The ``expected`` objects ``seen`` more than ``distance`` metres or
+    ``angle`` radians away. An object not seen, or below ``min_confidence``,
+    is not known to have moved. Poses in two frames raise ``ValueError``."""
+    moved = {}
+    for name, was in expected.items():
+        now = seen.get(name)
+        if now is None or now.confidence < min_confidence:
+            continue
+        if now.frame != was.frame:
+            raise ValueError(
+                f"{name} was observed in frame {now.frame!r}, not {was.frame!r}"
+            )
+        dot = abs(float(np.dot(was.quaternion, now.quaternion)))
+        found = Displacement(
+            math.dist(was.position, now.position), 2 * math.acos(min(1.0, dot)), now
+        )
+        if found.distance > distance or found.angle > angle:
+            moved[name] = found
+    return moved
+
+
 class NoisyPoses:
     """Another source's poses as a noisy detector would report them.
 

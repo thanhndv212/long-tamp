@@ -136,7 +136,8 @@ Each object is levelled and moved vertically onto its support, within `Placement
 (10 mm and 0.2 rad by default). An object that is not seen keeps its pose from the scene file
 and is listed in `observed.unseen`; one that is held stays in its grasp. The simulator has no
 poses before `reset(q)` or its first command, and `observe_start` refuses a source that sees
-nothing.
+nothing. `run_mission(max_object_drift=0.02)` keeps comparing during the mission, see
+[objects that moved](execution.md#objects-that-moved).
 
 - **Extras:** markers need OpenCV (`pip install "long-tamp[sim,vision]"`). The camera alone
   needs only `sim`.

@@ -19,8 +19,8 @@
   var MAIN_ROLES = ["sequence", "fallback", "retry", "parallel", "condition",
                     "operation", "transaction"];
   var PLAN_ROLES = MAIN_ROLES.concat(["complete", "ready", "precondition",
-                    "attempts", "execute", "motion", "drift", "pause", "plan",
-                    "progress", "watchdog"]);
+                    "attempts", "execute", "motion", "drift", "world_drift", "pause",
+                    "plan", "progress", "watchdog"]);
   var KIND_ICONS = { sequence: "→", fallback: "?", retry: "↻",
                      parallel: "⇉", condition: "◇", operation: "▸",
                      transaction: "■" };
@@ -293,6 +293,7 @@
         }
         break;
       case "drift":
+      case "world_drift":
         n.drifts += 1;
         break;
       case "progress":

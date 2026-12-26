@@ -41,6 +41,9 @@ MOTION_ROLE = "motion"
 #: Python executor only: before a step's motion, the robot was too far from
 #: where the plan starts (``FAILURE``, with ``start_drift``); it is replanned.
 DRIFT_ROLE = "drift"
+#: Python executor only: before a step's motion, an object was not where the
+#: plan assumes it (``FAILURE``, with ``object_drift``); it is replanned.
+WORLD_DRIFT_ROLE = "world_drift"
 #: Opt-in (``plan_event``): the plan about to run, its IR document in the
 #: event's ``plan`` field, so a viewer can draw it; emitted again when a new
 #: plan replaces it (a replan, a chat edit).

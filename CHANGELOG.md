@@ -19,6 +19,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ObservationRejected` with facts such as `penetrates(part1, workbench)`.
   `long_tamp.planning.place_observed` does the same on plain Pinocchio models.
   `ProcessBackend` and `RemoteBackend` forward `object_poses`.
+- Objects moved mid-mission (#139, ADR-0017): with `run_mission(max_object_drift=...)`, the
+  objects nobody holds are compared before each step with where its plan assumes them. One that
+  moved emits a `world_drift` event and the step is planned again from the observation; if it
+  can't be, the step fails with `world_drift(object)` and is retried. `PlanExecutor` takes
+  `moved_objects` and `on_world_drift`; the screw assembly takes `--max-object-drift` and
+  `--inject-move`.
 - RoboCerebra's `Random_Disturbance`, `Observation_Mismatching` and `Mix` conditions (#247)
   in `evaluate_case` and `evaluate.py`: objects are shifted and the instruction lags as in
   the benchmark, seeded. An object seen to jump makes the policy plan again

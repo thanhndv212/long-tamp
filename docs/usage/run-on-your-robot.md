@@ -227,10 +227,13 @@ Beyond `max_start_drift` the executor emits a `drift` event and calls `on_drift(
 observe)`, which plans the step again from `observe(like)`. Without `on_drift` the step
 fails with reason `drift`. See [drift](execution.md#drift-replanning-from-the-observed-state).
 
-`observed_config` only knows the arm's joints, so it keeps the objects from `like`. Until
-#139, an object moved during the mission is caught by grasp verification, not here. Where the
-objects are at the start can come from perception: give the backend an `object_poses()`
-(ADR-0014) and call `MissionRunner.observe_start(backend)` ([ADR-0016](../adr/0016-observed-planning-scene.md)).
+`observed_config` only knows the arm's joints, so it keeps the objects from `like`. Where the
+objects are can come from perception: give the backend an `object_poses()` (ADR-0014), or pass
+another source as `object_source`. Then call `MissionRunner.observe_start(backend)`
+([ADR-0016](../adr/0016-observed-planning-scene.md)) for the start, and give `run_mission` a
+`max_object_drift` to replan when an object moves during the mission. Without them, a moved
+object is only caught by grasp verification. See
+[objects that moved](execution.md#objects-that-moved).
 
 ## 6. Grippers and grasp verification
 
@@ -281,5 +284,6 @@ The library stops commands. It does not make the arm safe. The robot's side owns
    from where the planner runs.
 3. Unplugging the client (or killing the planner) stops the arm within `timeout`.
 4. `start_error` reads near zero at the start of each step, and a hand bump past
-   `max_start_drift` triggers a replan.
+   `max_start_drift` triggers a replan. With `max_object_drift`, so does moving an object
+   between two steps.
 5. A grasp on nothing reports `grasp_missed` and the mission retries.

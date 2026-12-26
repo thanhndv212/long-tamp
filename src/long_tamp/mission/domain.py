@@ -52,6 +52,7 @@ from long_tamp.tasks.task_planning.repair import (
     Binding,
     Failure,
     retry_missed_grasp,
+    retry_world_drift,
 )
 from long_tamp.tasks.task_planning.session import WorldState
 from long_tamp.tasks.task_planning.skeleton import Step, skeleton_document
@@ -411,7 +412,7 @@ class BaseMissionDomain:
         return [(failure["capability"], binding)] if binding else []
 
     def retry(self, failure: Failure) -> bool:
-        return retry_missed_grasp(failure)
+        return retry_missed_grasp(failure) or retry_world_drift(failure)
 
     # -- geometry and execution ----------------------------------------------
 
