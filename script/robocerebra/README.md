@@ -902,6 +902,80 @@ finger still touching the last object, from where HPP does not plan.
 - The policy reads goals, not instructions, so a lagging instruction means planning step
   0's goal again from step 1's state.
 
+### Row B: noisy poses and written goals (#162)
+
+Row B takes away the two things rows A and C read from the simulator exactly: where the
+objects are, and what each step means. The rest is row A's.
+
+```bash
+# Once: write every step's goal from its text (no simulator; asks once per distinct step).
+python script/robocerebra/write_goals.py write --scenes results/goal-scenes.json \
+    --model openai:qwen3-vl:8b-instruct --jobs 1 --out GOALS.json
+# Then the rollouts, which need no model.
+python script/robocerebra/evaluate.py Ideal/case1 --rollouts 10 \
+    --policy long_tamp.eval.robocerebra_policy:hpp_policy_continuous \
+    --pose-noise 5 --angle-noise 1 --goals GOALS.json --out results/row-b.json
+```
+
+`write_goals.py scenes --out results/goal-scenes.json` lists the names in every case's scene (needs the
+benchmark).
+
+**Poses** (`long_tamp.eval.robocerebra_perception.NoisyClient`). These are **noisy ground
+truth, not marker detections**: the benchmark's objects carry no markers. Every object pose the policy
+gets, in the observations and in the exported scene, has Gaussian noise, drawn anew each
+control step from the rollout's seed. An object's own regions move with it. The robot's state, the finger
+contacts, the fixtures and the benchmark's success checks stay exact.
+
+Segments passed by noise level (standard deviation per position axis / rotation about each axis), with
+the benchmark's own goals, on Ideal cases 1, 4, 6 and 10, seeds 0 and 1:
+
+| Noise | Passed |
+| --- | --- |
+| none | 56 / 62 |
+| 2 mm, 0.5° | 54 / 62 |
+| **5 mm, 1°** (row B) | 49 / 62 |
+| 10 mm, 2° | 43 / 62 |
+
+**Goals** (`long_tamp.eval.robocerebra_goals`). The model gets one step's text and the names
+in the scene, no image and no `goal.json`. Its answer is checked (one literal, known names of
+the right kind) and goes back with the reason up to twice. A step without an accepted goal is
+not attempted. Against `goal.json`, over the 60 cases' 557 scored steps (218 distinct):
+
+| Model | Steps right | No accepted goal | Cases all right | Tokens in / out | Median call |
+| --- | --- | --- | --- | --- | --- |
+| `qwen3-vl:8b-instruct`, Ollama, M3 Pro | 489 / 557 (88%) | 26 | 25 / 60 | 187 k / 7 k | 2.1 s |
+
+Its errors are mostly food put into a bowl or on a plate (`pour` in the benchmark, `on`, `in`
+or nothing here), and steps whose text doesn't say which: "the butter" with two in the scene,
+"dining set group" for the coffee table. The second kind needs the image or the earlier steps.
+A few count as wrong but ask for the same place (`on` a table region instead of `in`).
+
+The prompt was fixed before scoring and not tuned to these results.
+
+**Small batch** (cases 1 and 7 of each condition, seeds 0 and 1; segments passed, all with
+5 mm / 1° noise). Not the row's result: that is 100 rollouts per condition.
+
+| Condition | Benchmark's goals | `qwen3-vl:8b-instruct`'s goals |
+| --- | --- | --- |
+| Ideal | 21 / 26 | 14 / 26 |
+| Random_Disturbance | 21 / 26 | 17 / 26 |
+| Observation_Mismatching | 16 / 22 | 14 / 22 |
+| Mix | 17 / 36 | 17 / 36 |
+| Memory_Exploration | 20 / 44 | 20 / 44 |
+| Memory_Execution | 30 / 40 | 26 / 40 |
+| All | 125 / 194 | 108 / 194 |
+
+In these cases the model got only the pours into bowls wrong. One wrong goal can cost more
+than its own step.
+
+**Assumptions**: as in the table above, except
+
+| | |
+| --- | --- |
+| Object poses | the simulator's plus Gaussian noise, 5 mm along and 1° about each axis, independent each step (20 Hz) |
+| Goals | written by the model from each step's text; steps are already split by the benchmark |
+| Object names | given: the scene's own list, without looking at an image |
+
 ### Published results on RoboCerebra
 
 The paper's metric differs from ours. Its success rate (Eq. 1) is the share of a
