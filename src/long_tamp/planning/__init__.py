@@ -24,6 +24,13 @@ Usage:
 from .config import ConfigGenerator, bfs_edge_path, freeze_joints_by_substrings
 from .constraints import ConstraintBuilder, FactoryConstraintRegistry
 from .graph import GraphBuilder
+from .observed import (
+    ObservationRejected,
+    ObservedScene,
+    PlacementTolerance,
+    observe_task,
+    place_observed,
+)
 from .path_io import (
     PathLoadError,
     get_num_paths,
@@ -49,6 +56,10 @@ __all__ = [
     "ConstraintBuilder",
     "FactoryConstraintRegistry",
     "GraphBuilder",
+    # Observed poses
+    "ObservationRejected",
+    "ObservedScene",
+    "PlacementTolerance",
     # Path I/O
     "Manifest",
     "PathLoadError",
@@ -71,6 +82,8 @@ __all__ = [
     "load_manifest",
     "load_paths_from_directory",
     "next_grasp_to_indices",
+    "observe_task",
+    "place_observed",
     "replay_paths",
     "validate",
 ]
