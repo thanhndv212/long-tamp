@@ -17,7 +17,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in `evaluate_case` and `evaluate.py`: objects are shifted and the instruction lags as in
   the benchmark, seeded. An object seen to jump makes the policy plan again
   (`replan_on_shift`, `--no-shift-replan`).
-  from it with tolerances per predicate.
 - A simulated camera (#151, ADR-0015): `long_tamp.sim.CameraView` renders RGB frames of a
   MuJoCo scene from any pose, and `MarkerPoses` reads object poses from ArUco markers in them
   (`MuJoCoBackend(markers=...)`; needs the new `vision` extra). `MuJoCoBackend.object_poses()`
