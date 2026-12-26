@@ -4,6 +4,15 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      m9_seeds:
+        description: >-
+          Run only the M9 exit test (#141) on these seeds, a JSON list such as
+          [1,2,3]; empty runs the usual jobs
+        default: ""
+      m9_push:
+        description: "With m9_seeds: push by DX,DY,DZ metres on every seed"
+        default: ""
   # The slow planning jobs below are a monthly check (1st of the month);
   # run them on demand with `gh workflow run pypi.yml --ref <branch>`.
   schedule:
@@ -14,6 +23,7 @@ permissions:
 
 jobs:
   test-hpp:
+    if: ${{ !inputs.m9_seeds }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -41,7 +51,7 @@ jobs:
   # grasp()/release() on the screw-assembly cell (our own assets, seeded):
   # the blocking real-scene check of the primitives.
   nightly-grasp-release:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.m9_seeds)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -80,7 +90,7 @@ jobs:
           --timeout=540 --timeout-method=thread
 
   nightly-mission:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.m9_seeds)
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -109,7 +119,43 @@ jobs:
             tests/test_object_drift_screw.py -m slow_planning \
             --timeout=1260 --timeout-method=thread
 
+  # The M9 exit test (#141): a noisy camera, a part pushed mid-mission, one
+  # machine per seed. On demand only:
+  #   gh workflow run pypi.yml --ref <branch> -f m9_seeds='[1,2,3,4,5,6,7,8,9,10]'
+  m9-exit:
+    if: github.event_name == 'workflow_dispatch' && inputs.m9_seeds != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: ${{ fromJSON(inputs.m9_seeds || '[0]') }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: python -m pip install -e ".[hpp,sim,planning]"
+      - run: python -m pip freeze | tee wheel-versions.txt
+      - name: Run the seed
+        working-directory: script/screw_assembly
+        env:
+          SEED: ${{ matrix.seed }}
+          PUSH: ${{ inputs.m9_push }}
+        run: |
+          python build_scene.py --parts 2
+          python perception_batch.py --first "$SEED" --seeds 1 ${PUSH:+"--push=$PUSH"} --out perception
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: m9-seed-${{ matrix.seed }}
+          path: |
+            script/screw_assembly/perception/
+            wheel-versions.txt
+
   distribution:
+    if: ${{ !inputs.m9_seeds }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

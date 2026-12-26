@@ -555,6 +555,18 @@ class MissInjector:
         return getattr(self._backend, name)
 
 
+def parse_pose_noise(spec: str) -> dict[str, float]:
+    """``--pose-noise "MM,DEG[,DROPOUT]"`` as ``NoisyPoses`` options."""
+    values = [float(v) for v in spec.split(",")]
+    if len(values) not in (2, 3):
+        raise ValueError(f"{spec!r}: expected MM,DEG or MM,DEG,DROPOUT")
+    return {
+        "position": values[0] / 1000.0,
+        "angle": math.radians(values[1]),
+        "dropout": values[2] if len(values) == 3 else 0.0,
+    }
+
+
 class MoveInjector:
     """``--inject-move``: move an object once a step's motion has run, as if
     someone moved it before the next step. The object drift check
@@ -683,6 +695,14 @@ def main() -> int:
         "further than this (m) from where its plan assumes it (default 0.02, #139)",
     )
     ap.add_argument(
+        "--pose-noise",
+        metavar="MM,DEG[,DROPOUT]",
+        help="with --backend mujoco: watch the objects through a simulated camera "
+        "instead of reading the simulator's exact poses: Gaussian noise of MM and "
+        "DEG per axis, and the probability that an object is not seen, e.g. "
+        "2,0.6,0.05; seeded by --seed (#141)",
+    )
+    ap.add_argument(
         "--sim-speed",
         type=float,
         default=math.inf,
@@ -768,9 +788,10 @@ def main() -> int:
     ap.add_argument(
         "--supervise",
         action="store_true",
-        help="with --instruction: when the repair loop gives up, a model decides "
+        help="with --planner up: when the repair loop gives up, a model decides "
         "(retry, relax the goal, abort, escalate) within limits; stops write an "
-        "escalation report to the run folder (#88)",
+        "escalation report to the run folder (#88). Without --instruction there "
+        "is no model, and it escalates at once",
     )
     ap.add_argument(
         "--ai-env",
@@ -826,8 +847,10 @@ def main() -> int:
         args.planner = "up"  # the instruction is a goal: a task planner plans it
     if args.chat and (args.instruction or args.supervise or args.replan):
         ap.error("--chat runs on its own (no --instruction, --supervise or --replan)")
-    if args.supervise and not args.instruction:
-        ap.error("--supervise needs --instruction")
+    if args.supervise and args.planner != "up":
+        ap.error("--supervise needs --instruction or --planner up")
+    if args.pose_noise and args.backend != "mujoco":
+        ap.error("--pose-noise needs --backend mujoco")
     if args.resume and args.run_dir is None:
         ap.error("--resume needs --run-dir")
     if args.replan and args.planner != "up":
@@ -950,6 +973,12 @@ def main() -> int:
             inject=inject,
             control=control,
         )
+        if args.pose_noise:
+            from long_tamp.tasks.task_planning import NoisyPoses
+
+            mission["object_source"] = NoisyPoses(
+                mission["backend"], seed=args.seed, **parse_pose_noise(args.pose_noise)
+            )
         goal, constraints = None, []
         client = None
         if args.instruction or args.chat:
@@ -1012,8 +1041,8 @@ def main() -> int:
                 q_start,
                 args.replan or 3,
                 split_options(mission)[1],
-                args.instruction,
-                goal,
+                args.instruction or "the mission's own goal",
+                goal or runner.domain.default_goal(),
                 constraints,
                 client,
                 run_dir,
