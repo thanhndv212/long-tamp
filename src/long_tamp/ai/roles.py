@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from typing import Any, Generic, TypeVar
 
 from .client import AIError, AIOutputError
+from .images import Image
 
 T = TypeVar("T")
 
@@ -107,20 +108,28 @@ def refine(
 class ModelRole(Generic[T]):
     """A role answered by a model: its instructions, its answer's JSON
     schema, how a request (plus feedback) becomes the user message, and how
-    an answer becomes the output (raising ``Rejected`` or ``Unsupported``)."""
+    an answer becomes the output (raising ``Rejected`` or ``Unsupported``).
+    ``images`` picks what the model is shown of a request (default: nothing)."""
 
     name: str
     system: str
     schema: dict[str, Any]
     render: Callable[[Any, Sequence[str]], str]
     parse: Callable[[Any], T]
+    images: Callable[[Any], Sequence[Image]] | None = None
 
     def proposer(self, client: Any, request: Any) -> Callable[[list[str]], T]:
         """A proposer for ``refine``: one model call per round."""
 
         def propose(feedback: list[str]) -> T:
+            shown = list(self.images(request)) if self.images is not None else []
+            extra = {"images": shown} if shown else {}
             answer = client.complete_json(
-                self.system, self.render(request, feedback), self.schema, role=self.name
+                self.system,
+                self.render(request, feedback),
+                self.schema,
+                role=self.name,
+                **extra,
             )
             return self.parse(answer)
 

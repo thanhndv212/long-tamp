@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Image inputs in the model gateway: `complete_json(..., images=[Image.from_file(...)])` for
+  Anthropic and OpenAI-compatible models, and `ModelRole.images`. `CallRecord` records each
+  image's SHA-256, and `ModelClient.image_dir` keeps the images (#143).
+
+### Fixed
+
+- A model client drops the JSON schema for later calls only when asking without it worked,
+  not after any rejected request (#143).
+
 ## [0.9.1] - 2026-12-13
 
 Fixes and hardening after 0.9.0; no new features. Missions plan faster: the 4-part screw

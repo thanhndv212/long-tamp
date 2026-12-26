@@ -1,4 +1,5 @@
-"""One call shape for any model: a JSON answer to a system and a user message.
+"""One call shape for any model: a JSON answer to a system and a user message,
+with images if the model takes them.
 
 ``make_client("openai:gpt-x")`` returns a ``ModelClient`` whose
 ``complete_json(system, user, schema)`` returns the parsed JSON answer, by
@@ -26,11 +27,13 @@ from __future__ import annotations
 import json
 import re
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 from .config import ModelSpec, host_endpoint, parse_model
+from .images import Image
 
 # -- errors ------------------------------------------------------------------
 
@@ -104,6 +107,9 @@ class CallRecord:
     error: str | None = None
     #: Whether the answer came in plain-JSON mode (the schema was refused).
     json_mode: bool = False
+    #: SHA-256 of each image sent, in order (``ModelClient.image_dir`` keeps
+    #: the images themselves).
+    images: list[str] = field(default_factory=list)
 
     def metrics(self) -> dict[str, Any]:
         return {
@@ -114,6 +120,7 @@ class CallRecord:
                 "input_tokens": self.input_tokens,
                 "output_tokens": self.output_tokens,
                 "json_mode": self.json_mode or None,
+                "images": self.images or None,
             }.items()
             if v is not None
         }
@@ -155,6 +162,9 @@ class ModelClient:
     on_call: Callable[[CallRecord], None] | None = None
     #: The SDK client; built on first use unless given.
     sdk: Any = None
+    #: Where to keep the images sent, each as ``<sha256>.<suffix>`` (default:
+    #: not kept, only their hashes are recorded).
+    image_dir: str | Path | None = None
     records: list[CallRecord] = field(default_factory=list)
     _json_schema: bool = True
 
@@ -164,24 +174,38 @@ class ModelClient:
         user: str,
         schema: dict[str, Any],
         role: str = "model",
+        images: Sequence[Image] = (),
     ) -> Any:
         """The model's JSON answer to ``user`` under ``system``, matching
         ``schema`` (checked by the endpoint when it supports schemas; the
-        caller checks the content either way)."""
+        caller checks the content either way). ``images`` come before the
+        text of ``user``, in order."""
+        if self.image_dir is not None:
+            for image in images:
+                image.save(self.image_dir)
         t0 = time.monotonic()
-        record = CallRecord(role=role, model=str(self.spec), seconds=0.0)
+        record = CallRecord(
+            role=role,
+            model=str(self.spec),
+            seconds=0.0,
+            images=[image.sha256 for image in images],
+        )
         try:
             try:
-                text, usage = self._call(system, user, schema, self._json_schema)
+                text, usage = self._call(
+                    system, user, schema, self._json_schema, images
+                )
             except Exception as error:
                 status = getattr(error, "status_code", None)
                 if not (
                     self._json_schema and _is_sdk_error(error) and status in (400, 422)
                 ):
                     raise
-                # The endpoint refused the schema: ask in plain JSON mode.
+                # The endpoint may have refused the schema: ask in plain JSON
+                # mode, and keep to it only if that is what helped (it may
+                # refuse the images, or anything else).
+                text, usage = self._call(system, user, schema, False, images)
                 self._json_schema = False
-                text, usage = self._call(system, user, schema, False)
             record.json_mode = not self._json_schema
             record.input_tokens, record.output_tokens = usage
             return _parse_json(text)
@@ -201,7 +225,12 @@ class ModelClient:
                 self.on_call(record)
 
     def _call(
-        self, system: str, user: str, schema: dict[str, Any], with_schema: bool
+        self,
+        system: str,
+        user: str,
+        schema: dict[str, Any],
+        with_schema: bool,
+        images: Sequence[Image] = (),
     ) -> tuple[str, tuple[int | None, int | None]]:
         raise NotImplementedError
 
@@ -242,13 +271,26 @@ class AnthropicClient(ModelClient):
             not url or "api.anthropic.com" in url
         )
 
-    def _call(self, system, user, schema, with_schema):
+    def _call(self, system, user, schema, with_schema, images=()):
         sdk = self._sdk()
+        content: Any = user
+        if images:
+            content = [
+                {
+                    "type": "image",
+                    "source": {
+                        "type": "base64",
+                        "media_type": image.media_type,
+                        "data": image.base64,
+                    },
+                }
+                for image in images
+            ] + [{"type": "text", "text": user}]
         kwargs: dict[str, Any] = {
             "model": self.spec.model,
             "max_tokens": self.max_tokens,
             "system": system if with_schema else system + _json_instruction(schema),
-            "messages": [{"role": "user", "content": user}],
+            "messages": [{"role": "user", "content": content}],
         }
         output_config: dict[str, Any] = {}
         if with_schema:
@@ -299,7 +341,7 @@ class OpenAIClient(ModelClient):
             )
         return self.sdk
 
-    def _call(self, system, user, schema, with_schema):
+    def _call(self, system, user, schema, with_schema, images=()):
         if with_schema:
             response_format = {
                 "type": "json_schema",
@@ -308,12 +350,23 @@ class OpenAIClient(ModelClient):
         else:
             response_format = {"type": "json_object"}
             system = system + _json_instruction(schema)
+        content: Any = user
+        if images:
+            content = [
+                {
+                    "type": "image_url",
+                    "image_url": {
+                        "url": f"data:{image.media_type};base64,{image.base64}"
+                    },
+                }
+                for image in images
+            ] + [{"type": "text", "text": user}]
         response = self._sdk().chat.completions.create(
             model=self.spec.model,
             max_completion_tokens=self.max_tokens,
             messages=[
                 {"role": "system", "content": system},
-                {"role": "user", "content": user},
+                {"role": "user", "content": content},
             ],
             response_format=response_format,
         )
