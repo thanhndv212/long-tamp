@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Observed object poses (#137, ADR-0014): the `ObjectPoseSource` protocol, and
+  `GeometricState`, a world-state source that reads `at(o, spot)`, `on(a, b)` and `clear(o)`
+  from it with tolerances per predicate. No pose source ships yet.
 - Image inputs in the model gateway: `complete_json(..., images=[Image.from_file(...)])` for
   Anthropic and OpenAI-compatible models, and `ModelRole.images`. `CallRecord` records each
   image's SHA-256, and `ModelClient.image_dir` keeps the images (#143).
