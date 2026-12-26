@@ -16,6 +16,14 @@ The HPP policy (#159, row A)::
 Row C, the continuous variant (#163), runs each rollout through without
 ``resume(k)``: add ``--continuous``.
 
+The perturbed conditions (#247) run by naming their cases; both rows use the
+policy that recovers a dropped object::
+
+    python script/robocerebra/evaluate.py Random_Disturbance/case1 \
+        --policy long_tamp.eval.robocerebra_policy:hpp_policy_continuous --out ...
+
+``--no-shift-replan`` turns replanning on an observed shift off.
+
 Row D (#186) hands each case's whole goal to long_tamp's mission loop
 instead of a policy per segment, with one budget of ``--step-limit`` env
 steps per task step for the rollout: ``--mission`` (no ``--policy``). Each
@@ -47,6 +55,7 @@ sys.path.insert(0, str(HERE))
 from replay_demo import server_command  # noqa: E402
 
 from long_tamp.eval import RoboCerebraClient, evaluate_cases  # noqa: E402
+from long_tamp.eval.robocerebra_conditions import Condition  # noqa: E402
 from long_tamp.eval.robocerebra_runner import merge_results  # noqa: E402
 
 
@@ -83,6 +92,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="with --mission, do not check a pick against the place or pour after it",
     )
+    parser.add_argument(
+        "--no-shift-replan",
+        action="store_true",
+        help="do not plan again when an object is seen to jump (Random_Disturbance, Mix)",
+    )
     parser.add_argument("--env-sh", default="~/devel/hpp/robocerebra/env.sh")
     parser.add_argument(
         "--bench", default=os.environ.get("RC_BENCH"), help="RoboCerebra_Bench (default: env.sh's RC_BENCH)"
@@ -104,6 +118,9 @@ def main(argv: list[str] | None = None) -> int:
         return _write(result, Path(args.out))
     if args.mission and (args.policy or args.continuous):
         parser.error("--mission takes neither --policy nor --continuous")
+    perturbed = [case for case in args.cases if Condition.of(case) != Condition()]
+    if args.mission and perturbed:
+        parser.error(f"--mission does not run the perturbed conditions: {', '.join(perturbed)}")
     if not args.policy and not args.mission:
         parser.error("--policy or --mission is required unless --merge")
     if args.rollouts < 1:
@@ -123,6 +140,7 @@ def main(argv: list[str] | None = None) -> int:
                 seeds=seeds,
                 step_limit=args.step_limit,
                 resume=not args.continuous,
+                replan_on_shift=False if args.no_shift_replan else None,
             )
             result["policy"] = args.policy
             between = "no resume" if args.continuous else "resume(k)"

@@ -20,7 +20,8 @@ long_tamp's side (issue #156).
 `cases()`, `load(case, model="bddl")` (builds the env: Panda, `OSC_POSE`, 20 Hz,
 as the benchmark's `task_runner.py`), `reset(step=0, settle=None, restore_demo=False)`,
 `resume(step)`, `step(actions)` ((7,) or (N, 7)), `check()`, `get_state()`,
-`set_state(sim_state, controller=None)`, `render(cameras=None, size=256)`, `demo()`,
+`set_state(sim_state, controller=None)`, `shift_object(obj, y)` (the benchmark's
+disturbance), `render(cameras=None, size=256)`, `demo()`,
 `export_scene()`, `set_goal(goal)` (replaces the loaded case's goal, for example
 `{"butter_1": [["pick", "butter_1"]]}` as a one-step task: the pick checker judges
 only objects in the goal).
@@ -835,6 +836,71 @@ case9 opens the microwave on every seed, but nothing orders one object's
 chain against another's: the bowl can go into the microwave before the
 pudding and cookies are poured into it. case3 drops (0.60 → 0.35), a step
 outside the fixtures.
+
+### Disturbance, mismatch and mix (R7a, #247)
+
+`evaluate_case` perturbs the cases of these three conditions as the benchmark's
+`episode.py` does (`long_tamp.eval.robocerebra_conditions`):
+
+| Condition | Cases | What happens |
+| --- | --- | --- |
+| `Random_Disturbance` | Ideal's | 10 steps after each `resume(k)`, one object jumps to its y at build time ± 0.15 m, the sign alternating. With probability 1/2 it is the step's own object, even out of the hand; otherwise one no step uses |
+| `Observation_Mismatching` | Ideal's | the scene starts at step 1's state with step 0's instruction, and the 15 settling steps open the gripper. Step 1 follows without a resume; resumes start at step 2. Step 0's subtasks are not scored |
+| `Mix` | its own | both |
+
+```bash
+python script/robocerebra/evaluate.py Random_Disturbance/case1 --rollouts 10 \
+    --policy long_tamp.eval.robocerebra_policy:hpp_policy_continuous \
+    --out results/disturbance-hpp.json
+```
+
+Add `--continuous` for row C. Both rows need `hpp_policy_continuous`: it picks up an
+object that is no longer in the hand. Row D (`--mission`) refuses these cases.
+
+**Replanning.** The runner does not tell the policy about a shift. It reads the
+objects' poses each step through `ObjectPoseSource` (#137), and an object that moves
+more than 5 cm across in one step, both in the world and relative to the hand, was
+not moved by the robot. The hand then holds still until the object rests, and the
+policy plans again within the same 150 steps. If no new plan is found, the old one goes
+on. `--no-shift-replan` turns this off, for
+comparison. Each segment records its `shift`, the jumps `observed` and its `replans`;
+the summary's `shifted_segments` counts them by kind of object.
+
+With and without it on a small batch (row A, `Random_Disturbance` cases 1, 3, 6 and 9,
+seeds 0 and 1; segments passed):
+
+| Shifted object | Replanning | `--no-shift-replan` |
+| --- | --- | --- |
+| the step's own | 20 / 24 | 10 / 24 |
+| one no step uses | 28 / 34 | 30 / 34 |
+| none (segment 0) | 6 / 8 | 6 / 8 |
+
+What still fails in these and a few other rollouts: a place whose object is pulled out of
+the hand needs a pick and a place in the 140 steps left, and a replan may start with a
+finger still touching the last object, from where HPP does not plan.
+
+**Assumptions**
+
+| | |
+| --- | --- |
+| Object poses | exact, from the simulator, every step (20 Hz) |
+| Goals | each step's predicates from `goal.json`, not its instruction |
+| Grasps | authored or generated per object class (R3) |
+| Collision geometry | exported from the case's `MjModel` |
+| Controller | `OSC_POSE`, the benchmark's |
+| Planning time | not counted; the simulator waits |
+| Budget | 150 steps a segment, including holding still and replans |
+
+**Differences from the benchmark**
+
+- Its shifts are unseeded. Ours are drawn from the rollout's seed.
+- It shifts only with resume. Row C shifts at the same steps of the same segments.
+- It always runs a segment's 150 steps. We stop one when its predicates register, so a
+  segment done within 10 steps is not shifted.
+- As there, a shift may move nothing: in row C an unrelated object can already be at the y
+  drawn.
+- The policy reads goals, not instructions, so a lagging instruction means planning step
+  0's goal again from step 1's state.
 
 ### Published results on RoboCerebra
 

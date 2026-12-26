@@ -13,6 +13,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Observed object poses (#137, ADR-0014): the `ObjectPoseSource` protocol, and
   `GeometricState`, a world-state source that reads `at(o, spot)`, `on(a, b)` and `clear(o)`
   from it with tolerances per predicate. No pose source ships yet.
+- RoboCerebra's `Random_Disturbance`, `Observation_Mismatching` and `Mix` conditions (#247)
+  in `evaluate_case` and `evaluate.py`: objects are shifted and the instruction lags as in
+  the benchmark, seeded. An object seen to jump makes the policy plan again
+  (`replan_on_shift`, `--no-shift-replan`).
+  from it with tolerances per predicate.
+- A simulated camera (#151, ADR-0015): `long_tamp.sim.CameraView` renders RGB frames of a
+  MuJoCo scene from any pose, and `MarkerPoses` reads object poses from ArUco markers in them
+  (`MuJoCoBackend(markers=...)`; needs the new `vision` extra). `MuJoCoBackend.object_poses()`
+  gives the exact poses, and `NoisyPoses` adds noise and misses to any source.
 - Image inputs in the model gateway: `complete_json(..., images=[Image.from_file(...)])` for
   Anthropic and OpenAI-compatible models, and `ModelRole.images`. `CallRecord` records each
   image's SHA-256, and `ModelClient.image_dir` keeps the images (#143).

@@ -101,6 +101,7 @@ nav:
           - "0012 Mission runner": adr/0012-mission-runner.md
           - "0013 Splitting the two large classes": adr/0013-splitting-the-two-large-classes.md
           - "0014 Observed object poses": adr/0014-observed-object-poses.md
+          - "0015 Simulated camera": adr/0015-simulated-camera.md
   - Plans:
       - Roadmap: plans/roadmap.md
       - "Simulation benchmark selection": plans/sim-benchmark-selection.md
