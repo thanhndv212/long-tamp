@@ -35,6 +35,7 @@ from .config import (
     load_env_file,
     parse_model,
 )
+from .images import Image
 
 __all__ = [
     "AIAuthError",
@@ -49,6 +50,7 @@ __all__ = [
     "CallRecord",
     "DEFAULT_ENV_FILE",
     "DEFAULT_MODEL",
+    "Image",
     "ModelClient",
     "ModelSpec",
     "OpenAIClient",

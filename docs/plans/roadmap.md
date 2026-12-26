@@ -318,7 +318,7 @@ Object poses from sensors feed the predicates and the planning scene, and an obj
 Images in the gateway, local open models, VLM roles and learned-policy skills, plus a benchmark that decides where a model replaces a rule (ADR-0006 still holds: a model writes problems and facts, never plans). Runs in parallel with M7–M9: #142–#146 have no dependency on them, and #146 is tested in MuJoCo with a scripted policy; #147 waits for M8's template domain (#135).
 
 - [ ] [#142](https://github.com/thanhndv212/long-tamp/issues/142) Open models in the loop, adopted by measurement
-- [ ] [#143](https://github.com/thanhndv212/long-tamp/issues/143) Image inputs in the model gateway
+- [x] [#143](https://github.com/thanhndv212/long-tamp/issues/143) Image inputs in the model gateway
 - [ ] [#144](https://github.com/thanhndv212/long-tamp/issues/144) Local open-model serving profile
 - [ ] [#145](https://github.com/thanhndv212/long-tamp/issues/145) VLM roles, visual grounder, outcome verifier, failure diagnoser
 - [ ] [#146](https://github.com/thanhndv212/long-tamp/issues/146) Learned-policy (VLA) skills

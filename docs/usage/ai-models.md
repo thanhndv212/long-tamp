@@ -80,6 +80,21 @@ goal = goal_from_instruction("assemble part 2", ModelGoalWriter(client), vocabul
 - **Claude on Anthropic's own endpoint** also gets an effort level and the server-side
   refusal fallback. Other models and gateways get a plain request.
 
+### Images
+
+Both APIs take images (PNG, JPEG, GIF, WebP), if the model does:
+
+```python
+from long_tamp.ai import Image
+
+client = make_client("openai:my-model", image_dir="run/images")
+client.complete_json(system, user, schema, images=[Image.from_file("wrist.png")])
+```
+
+They come before the text, in order. A role shows images by setting `ModelRole.images`, a
+function from its request to the images. A model that takes no images fails with the
+endpoint's error, usually `AIRequestError`.
+
 ## Errors
 
 Failures are typed, whichever SDK raised them:
@@ -103,6 +118,10 @@ Every call, successful or not, produces a `CallRecord`: role, model, seconds, to
 {"role": "model", "name": "goal", "status": "SUCCESS",
  "metrics": {"model": "openai:cx/gpt-6.1-sol", "input_tokens": 620, "output_tokens": 386, "seconds": 23.8}}
 ```
+
+A call with images also records `images`, the SHA-256 of each. With `image_dir` set, the
+client keeps the images there as `<sha256>.png` (or `.jpg`, `.gif`, `.webp`), one file per
+distinct image. Without it, only the hashes remain.
 
 ## Roles
 
