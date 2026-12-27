@@ -27,7 +27,7 @@ from long_tamp.tasks.task_planning.predicates import Literal  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_mission_domain import GRIPPER, PickPlaceDomain  # noqa: E402
-from test_mission_runner import FakePath, FakePlanner  # noqa: E402
+from test_mission_runner import FakePath, FakePlanner, FakeTracker  # noqa: E402
 from test_planning_observed import CUBES, HALF, Poses, at, scene  # noqa: E402
 
 TRAY_X = -0.5
@@ -46,11 +46,15 @@ class Refiner:
         self.planner, self.q_scene_init = planner, list(q)
         self.refined: list[tuple[str, list[float]]] = []
         self.fail: set[int] = set()  # calls that find no path
+        self.resume: set[int] = set()  # calls that resume first
 
     def refine(self, step, q_init):
         self.refined.append((step.label, list(q_init)))
+        self.planner._call_start = dict(self.planner.grasp_tracker.current_grasps)
+        if len(self.refined) in self.resume:
+            # As the planner does: a new tracker, the old one is left behind.
+            self.planner.grasp_tracker = FakeTracker(self.planner._call_start)
         grasps = self.planner.grasp_tracker.current_grasps
-        self.planner._call_start = dict(grasps)
         verb, name = step.label.split()
         ((gripper, handle),) = step.sequence
         if len(self.refined) in self.fail:
@@ -247,6 +251,16 @@ def test_a_dropped_object_fails_the_step_that_let_go_of_it(plan_ahead):
         assert xyz(q, "a")[:2] == pytest.approx([0.0, 0.3])
         assert xyz(q, "b")[2] == pytest.approx(xyz(runner.scene.q_init, "b")[2])
     assert "placed_at(a, tray)" not in runner.world_atoms()
+
+
+def test_an_object_grasped_after_a_resume_is_held_not_released():
+    # Seen away from the hand after "pick a", whose planning resumed: that is
+    # a disagreement. Only "place a" lets go of it.
+    runner, world = mission({"pick a": FALLEN, "place a": FALLEN})
+    runner.refiner.resume = {1}
+    result, _ = run(runner, world)
+    assert failed(result, "not where it was released: a by")["step"] == "place a"
+    assert world.started == ["pick a", "place a"]
 
 
 @pytest.mark.parametrize("plan_ahead", [False, True])
