@@ -1,8 +1,8 @@
 name: RoboCerebra rollouts
 
 # RoboCerebra row B (#162) on GitHub's runners. Each job runs one case's rollouts, one process
-# a seed, and uploads one JSON a rollout. arm64, like the machine the other rows ran on. Not part of a PR's checks: it runs
-# only when `ci/robocerebra*` is pushed.
+# a seed, and uploads one JSON a rollout. arm64, like the machine the other rows ran on. Not
+# part of a PR's checks: it runs only when a `ci/robocerebra*` branch is pushed.
 on:
   push:
     branches: ["ci/robocerebra*"]
@@ -14,7 +14,7 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
 
 env:
-  # The code the rollouts run: the commit the local row B runs are frozen at.
+  # The commit whose code the rollouts run (row B of 2026-12-27); change it for a new round.
   CODE_REF: ebd734c
   SEEDS: "0 1 2 3 4 5 6 7 8 9"
 
