@@ -16,8 +16,9 @@ it completes 83.0% of the Ideal condition's key state changes and 39.0% of Mix's
 methods work from camera images, so the numbers are not like for like; the assumptions are in
 `script/robocerebra/README.md`.
 
-The library itself is unchanged since 0.10.0: this release adds results and benchmark tooling,
-which stay in the repository and are not part of the PyPI package.
+The Python package is the same as 0.10.0 apart from its version. The benchmark adapter,
+`long_tamp.eval`, was already in it; what is new, the results and the scripts that run and merge
+them, is in the repository only.
 
 ### Added
 
