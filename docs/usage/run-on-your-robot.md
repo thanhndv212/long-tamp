@@ -232,7 +232,8 @@ objects are can come from perception: give the backend an `object_poses()` (ADR-
 another source as `object_source`. Then call `MissionRunner.observe_start(backend)`
 ([ADR-0016](../adr/0016-observed-planning-scene.md)) for the start, and give `run_mission` a
 `max_object_drift` to replan when an object moves during the mission. Without them, a moved
-object is only caught by grasp verification. See
+object is only caught by grasp verification. A retry after a missed grasp also takes the objects
+from `object_source`: pass it even if the backend itself has the `object_poses()`. See
 [objects that moved](execution.md#objects-that-moved).
 
 ## 6. Grippers and grasp verification

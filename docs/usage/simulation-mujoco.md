@@ -66,7 +66,7 @@ python task_screw_assembly.py --seed 1 --no-viewer --backend mujoco --run-dir ru
 |---|---|
 | Tracking control | a torque motor per driven joint (mimic followers excluded): PD on the path's position and velocity, gains scheduled on the joint's apparent inertia for a critically damped response at `bandwidth` (10 Hz), gravity and Coriolis compensated, torques limited to the URDF effort; damping runs through MuJoCo's implicit integrator |
 | Grippers | the planner's finger joint is tracked like any joint; the Robotiq linkage follows through its mimic equalities |
-| Grasps | welds, not contacts. At each command's start every object is welded to what carries it in the plan (a robot link it moves rigidly with, else the world). A new grasp snaps the object into the planner's grasp if it is within `grasp_tolerance` (2 cm); otherwise the command fails, "grasp missed". A release leaves the object where the simulation put it |
+| Grasps | welds by default (`grasp="contact"`: the fingers hold the object by friction, and each step corrects the integration errors that would let it creep as the arm moves). At each command's start every object is welded to what carries it in the plan (a robot link it moves rigidly with, else the world). A new grasp snaps the object into the planner's grasp if it is within `grasp_tolerance` (2 cm); otherwise the command fails, "grasp missed". A release leaves the object where the simulation put it |
 | Timing | planned paths keep their geometry but not always a followable timing (they may start at full speed, or turn corners instantly): each is retimed along its own parameter, rest to rest, never faster than planned, within the URDF velocity limits and `max_acceleration` (3 rad/s²), slowing through corners, then stretched until inverse dynamics needs at most `torque_margin` (80 %) of each joint's effort |
 | Contacts | off by default (`contacts=True`): paths are collision-free in the planner and grasps are welds |
 | Speed | `speed` simulated seconds per wall-clock second; `math.inf` runs each command in one poll |
@@ -120,6 +120,16 @@ All three are an `ObjectPoseSource` (ADR-0014), so the predicates don't know whi
 read. `NoisyPoses` wraps any source. Its noise depends on the seed, the object and the
 timestamp only, so a run repeats.
 
+When the mission talks to the simulator from another process (`ProcessBackend`,
+`RemoteBackend`), give the camera to the backend instead: it renders and detects where the
+simulation runs, and only the poses cross over.
+
+```python
+backend = MuJoCoBackend(export, to_qpos, markers=markers, camera=camera)
+backend.seen_poses()                                             # what the camera sees
+backend.object_poses()                                           # still MuJoCo's own poses
+```
+
 To plan a mission from what a source sees instead of the poses in the scene file, call
 `observe_start` before running it (ADR-0016):
 
@@ -166,6 +176,22 @@ least 0.5, `GeometricState`'s default:
 A single small marker can be read as tilted either way. `MarkerPoses` gives such a pose a low
 confidence instead of guessing, so put markers on several faces. The frames have no lens
 distortion, blur or sensor noise: expect a real camera to do worse.
+
+### In the screw cell
+
+`--camera` watches the parts of the screw assembly in rendered images
+(`script/screw_assembly/screw_camera.py`): two 45 mm markers on each part, one 1280x960 camera
+1.2 m away. `measure_camera.py` compares it with MuJoCo's poses on the recorded motions of ten
+missions:
+
+| When | Seen | Position, median / p95 / max | Angle, median / max |
+| --- | --- | --- | --- |
+| after a motion, where the mission looks | 420 of 420 | 0.3 / 0.8 / 3.7 mm | 0.3 / 0.5° |
+| during the motions | 2896 of 3000 | 0.3 / 0.8 / 17.6 mm | 0.3 / 2.4° |
+| a part pushed 25-56 mm | 200 of 200 | 0.3 / 0.8 / 0.9 mm | 0.4 / 0.8° |
+
+A camera above the bench saw the parts in only 190 of the 420 looks: the arms are in the way.
+The driver has no marker, because an arm or its rack holds it all the time.
 
 ## Not yet
 

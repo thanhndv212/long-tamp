@@ -1,0 +1,27 @@
+{
+  "seed": 2,
+  "kill": "after b03-clamp_and_screw",
+  "exit": -9,
+  "killed": true,
+  "resume_exit": 0,
+  "resume_seconds": 14.6,
+  "completed_before_kill": [
+    "b00-grasp",
+    "b01-home",
+    "b02-grasp",
+    "b03-clamp_and_screw"
+  ],
+  "skipped_by_effect": [
+    "b00-grasp",
+    "b02-grasp",
+    "b03-clamp_and_screw"
+  ],
+  "skipped_by_guard": [],
+  "planned_again": [],
+  "homes_rerun": [
+    "b01-home"
+  ],
+  "never_done": [],
+  "resumed_run_completed": true,
+  "pass": true
+}

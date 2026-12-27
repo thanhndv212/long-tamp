@@ -12,11 +12,18 @@ Each run is classified:
   was noticed (``world_drift``, or ``grasp_missed`` if the camera missed it);
 - **escalated**: it stopped with a named cause and ``escalation.md``;
 - **unclean**: anything else (a crash, a timeout, a stop without a cause, a
-  push nobody noticed).
+  push nobody noticed, a stop that has nothing to do with the push).
+
+With ``--miss`` the part is moved 10 cm just as its grasp starts instead, too
+late for the camera check: the hand closes on nothing, and the retry has to
+find the part through the camera (#263). It needs ``--grasp contact``.
+
+With ``--camera`` the poses come from ArUco markers in rendered images instead
+(``screw_camera.py``, #265): real occlusion and real detection errors.
 
 The gate passes when no run is unclean. The runs also measure false alarms:
-``world_drift`` for an object nobody pushed, and ``seen_away`` for a held
-object (nobody takes one out of a gripper here, so each one is false).
+``world_drift`` for an object nobody pushed, and ``seen_away`` for an object
+that is in its gripper (true only for the pushed part, when its grasp missed).
 
     python3 build_scene.py --parts 2                  # in a scratch copy
     python3 perception_batch.py --seeds 10 --par 2 --out perception
@@ -56,19 +63,30 @@ def push_of(seed: int) -> tuple[str, tuple[float, float, float]]:
     return f"part{part}", (round(rng.uniform(-0.015, 0.0), 4), round(dy, 4), 0.0)
 
 
+def miss_of(seed: int) -> tuple[str, tuple[float, float, float]]:
+    """The part ``seed`` takes away from a closing hand, and by how much [m]:
+    sideways and clear of the open fingers, away from the other part."""
+    part = 1 if seed % 2 else 2
+    return f"part{part}", (0.0, -0.10 if part == 1 else 0.10, 0.0)
+
+
 def run_seed(seed: int, args: argparse.Namespace) -> dict[str, Any]:
     out = Path(args.out).resolve()
     run_dir = out / f"run{seed:03d}"
     summary = out / f"summary_{seed:03d}.json"
-    part, delta = push_of(seed)
+    part, delta = miss_of(seed) if args.miss else push_of(seed)
     if args.push:
         delta = tuple(float(v) for v in args.push.split(","))
-    move = f"{AFTER}:{part}:{','.join(str(v) for v in delta)}"
+    option, label = "--inject-move", AFTER
+    if args.miss:
+        option, label = "--inject-miss", f"{part} A0: grasp"
+    move = f"{label}:{part}:{','.join(str(v) for v in delta)}"
     cmd = [
         *(sys.executable, "-u", str(HERE / "task_screw_assembly.py")),
         *("--seed", str(seed), "--no-viewer", "--backend", "mujoco"),
         *("--planner", "up", "--replan", "3", "--supervise"),
-        *("--pose-noise", args.noise, "--inject-move", move),
+        *(("--camera",) if args.camera else ("--pose-noise", args.noise)),
+        *(option, move, "--grasp", args.grasp),
         *("--run-dir", str(run_dir), "--summary", str(summary)),
     ]
     summary.unlink(missing_ok=True)
@@ -93,7 +111,10 @@ def run_seed(seed: int, args: argparse.Namespace) -> dict[str, Any]:
         "seed": seed,
         "pushed": part,
         "push_mm": [round(1000 * v, 1) for v in delta],
-        "noise": args.noise,
+        "injected": "miss" if args.miss else "move",
+        "source": "camera" if args.camera else "noise",
+        "noise": None if args.camera else args.noise,
+        "grasp": args.grasp,
         "exit": code,
         "wall_s": round(time.monotonic() - t0, 1),
         **judge(result, read_events(run_dir / "events.jsonl"), part, run_dir),
@@ -143,6 +164,8 @@ def judge(
         noticed = "world_drift"
     elif any(f.startswith("grasp_missed(") and pushed in f for f in facts):
         noticed = "grasp_missed"
+        # The hand closed on nothing: seeing the part elsewhere is right.
+        held = [f for f in held if pushed not in f]
     # The recorded facts, not the last plan's count: a repaired mission ran
     # several plans.
     screws = facts_named(run_dir / "facts.json", "screwed")
@@ -160,7 +183,12 @@ def judge(
     elif not stopped or not (run_dir / "escalation.md").exists():
         why = "stopped without an escalation report"
     else:
-        outcome, why = "escalated", f"{failure.get('step')}: {', '.join(facts)}"
+        why = f"{failure.get('step')}: {', '.join(facts)}"
+        # A stop over something else, or before the push, tests nothing here.
+        if noticed or any(pushed in f for f in facts):
+            outcome = "escalated"
+        else:
+            why = f"stopped for another reason: {why}"
     return {
         "outcome": outcome,
         "why": why,
@@ -202,12 +230,23 @@ def main() -> int:
     ap.add_argument("--first", type=int, default=1)
     ap.add_argument("--par", type=int, default=1)
     ap.add_argument("--noise", default=NOISE, help="--pose-noise of every run")
+    ap.add_argument(
+        "--camera",
+        action="store_true",
+        help="watch the parts in rendered images instead of noisy poses",
+    )
     ap.add_argument("--push", metavar="DX,DY,DZ", help="this push [m] on every seed")
+    ap.add_argument("--grasp", choices=("weld", "contact"), default="weld")
+    ap.add_argument(
+        "--miss", action="store_true", help="make a grasp miss instead of a push"
+    )
     ap.add_argument("--timeout", type=float, default=1800, help="s, per run")
     ap.add_argument("--out", type=Path, default=Path("perception"))
     ap.add_argument("--collect", type=Path, help="gather this folder's records")
     ap.add_argument("--json", type=Path)
     args = ap.parse_args()
+    if args.miss and args.grasp != "contact":
+        ap.error("--miss needs --grasp contact: a weld has no hand to close")
     if args.collect:
         # seed_NNN.json anywhere below: one folder per CI artifact.
         found = args.collect.rglob("seed_*.json")

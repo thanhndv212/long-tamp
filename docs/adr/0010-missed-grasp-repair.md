@@ -61,6 +61,11 @@ than the last failure to decide what to do.
 - A hand the backend can't open (weld grasps: no hand is bound) starts the retry with
   its fingers as in the initial configuration, open: the observed ones are still closed,
   and the grasp edge keeps the fingers where they start.
-- "Re-observe" is the backend's configuration. A real robot needs a perception update of
-  the object poses here. Until there is one, a retry on hardware replans against the pose
-  the object had last time.
+- "Re-observe" is the backend's configuration, unless the mission has an `object_source`
+  (#263, ADR-0014). Then the joints come from the backend and the objects from the source:
+  the missed object where it is seen if that is more than 5 mm or 3° from the belief, even if
+  a fixture was thought to hold it, and other free objects by the drift tolerances
+  (ADR-0017). The belief is the start of the failed step, not the end of its plan, where the
+  object is already in the hand. An object that isn't seen keeps it; so does one whose pose
+  can't be planned from, which adds `penetrates(...)` and the like to the failure. The retry
+  still runs: the drift check before its motion stops it if the object is clearly elsewhere.

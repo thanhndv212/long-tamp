@@ -14,7 +14,9 @@ closes.
 passes is the next minor release, in the order the gates pass; when milestones finish out
 of order, the next one released takes the next minor and the targets after it shift
 (re-planned on 2026-11-10: M8 finished before M7, so M8 is 0.9.0 and M7 0.10.0, and M11
-was split into the benchmark, M11, and the SO-101 sim showcase, M12).
+was split into the benchmark, M11, and the SO-101 sim showcase, M12; and on 2026-12-27: M9's
+gate passed first, so M9 is 0.10.0 and M11 0.11.0, and M7, which waits on its real-robot run,
+moves to 0.12.0 and M10 to 0.13.0).
 
 ## Direction
 
@@ -259,7 +261,7 @@ Green: done. Pale green, dashed: partly done (M7 waits on its real-robot exit ru
 see each milestone for what is left).
 Row D ran on Ideal only; rows A and C on the four conditions without memory, row B on all six.
 
-## M7 — Hardware execution: remote backends and grippers (0.10.0)
+## M7 — Hardware execution: remote backends and grippers (0.12.0)
 
 [Milestone 7](https://github.com/thanhndv212/long-tamp/milestone/7)
 
@@ -295,7 +297,7 @@ The mission runtime that uses every layer (task planner, refiner, executor, repa
 
 **Passed 2026-10-18 (#136):** V3 gate 10/10, 0/140 replanning blocks, 12/12 recoveries, median 1058 s (dev 1181 s); autonomy batch 0 unclean, 0 unchecked decisions (3 completed, 7 escalated); the template domain planned, ran and was repaired from the mission UI chat. Results: `script/screw_assembly/results/2026-10-18-m8-exit-*.json`.
 
-## M9 — Perception-backed world state (0.11.0)
+## M9 — Perception-backed world state (0.10.0)
 
 [Milestone 9](https://github.com/thanhndv212/long-tamp/milestone/9)
 
@@ -308,18 +310,24 @@ Object poses from sensors feed the predicates and the planning scene, and an obj
 - [x] [#151](https://github.com/thanhndv212/long-tamp/issues/151) Simulated camera, rendered views and marker poses (moved from M11: the exit test below needs it)
 - [x] [#141](https://github.com/thanhndv212/long-tamp/issues/141) M9 exit test, object moved mid-mission in MuJoCo
 
-Extended after the exit test, before 0.11.0:
+Extended after the exit test, before the release:
 
 - [x] [#262](https://github.com/thanhndv212/long-tamp/issues/262) Check what a step released, and the world after the last step
-- [ ] [#263](https://github.com/thanhndv212/long-tamp/issues/263) Missed-grasp recovery from the object source, not the simulator's poses
-- [ ] [#264](https://github.com/thanhndv212/long-tamp/issues/264) Exit test with contact grasps and more misses
-- [ ] [#265](https://github.com/thanhndv212/long-tamp/issues/265) Exit test on synthetic images
+- [x] [#263](https://github.com/thanhndv212/long-tamp/issues/263) Missed-grasp recovery from the object source, not the simulator's poses
+- [x] [#264](https://github.com/thanhndv212/long-tamp/issues/264) Exit test with contact grasps and more misses
+- [x] [#265](https://github.com/thanhndv212/long-tamp/issues/265) Exit test on synthetic images
 
 **Exit test:** with a simulated camera in MuJoCo, an object moved mid-mission triggers a replan; 10/10 seeds complete or escalate cleanly.
 
 **Passed 2026-12-27 (#141):** 10/10 seeds of the two-part screw assembly completed, each after one replan for a part pushed 29–54 mm; no false `world_drift` or `seen_away` in 120 steps. A push into the other part escalated with `penetrates(part2, part1)`. The camera was MuJoCo's poses plus noise (2 mm, 0.6° per axis, 5% misses), not rendered images, and grasps were welds. Results: `script/screw_assembly/results/2026-12-27-m9-exit-test.json`.
 
-## M10 — Open VLM/VLA models in the loop (0.12.0)
+**With contact grasps (#264, 2026-12-27):** 10/10 seeds completed with 5% missed observations and 10/10 with 20%, with no false `world_drift` or `seen_away` in 120 steps each, so the 20 mm tolerance stays. The first runs completed only 1/10 and 3/10: a held part crept about 2 mm per arm motion in MuJoCo until the screwdriver missed the hole, which the backend now prevents. Results: `script/screw_assembly/results/2026-12-27-m9-contact-exit-test.json`.
+
+**On synthetic images (#265):** the same ten pushes, seen through markers in rendered frames: 10/10 completed, no false `world_drift` or `seen_away` in 120 steps. Grasps were welds. Results: `script/screw_assembly/results/2026-12-27-m9-camera-exit-test.json`; the camera's own error is in `2026-12-27-m9-camera-error.json`.
+
+**Release gates (2026-12-27, PyPI wheels on GitHub, 0.9.1 on the same machines):** V3 passed, 10/10 missions, 0/140 replanning blocks, 15/15 recoveries, median 527 s (0.9.1: 510 s); V4 passed, all scenarios and kill-and-resume runs. Results: `script/screw_assembly/results/2026-12-27-release-0.10.0-*.json` and `script/twin/results/2026-12-27-release-0.10.0-twin-scenarios.json`.
+
+## M10 — Open VLM/VLA models in the loop (0.13.0)
 
 [Milestone 10](https://github.com/thanhndv212/long-tamp/milestone/10)
 
@@ -335,7 +343,7 @@ Images in the gateway, local open models, VLM roles and learned-policy skills, p
 
 **Exit test:** a benchmark report in MuJoCo with an adoption decision per role (keeping the baseline is a valid outcome).
 
-## M11 — Open benchmark: RoboCerebra (0.13.0)
+## M11 — Open benchmark: RoboCerebra (0.11.0)
 
 [Milestone 11](https://github.com/thanhndv212/long-tamp/milestone/11)
 

@@ -8,6 +8,7 @@ Long-horizon, multi-arm task-and-motion planning (TAMP) for manipulation, built 
 
 - **Long-horizon sequence planning.** `GraspSequencePlanner` chains an arbitrary number of grasp/place/hand-over phases, each with its own minimal phase-local constraint graph, so planning cost grows **linearly (O(N))** with the number of grasps instead of combinatorially (**O(N!)**).
 - **Multiple robots & objects.** The scene composes several arms into one shared, mutually-collision-aware planning model — able to act independently, cooperate, or hand off objects — alongside any number of free-flying objects/tools, with grasp legality data-driven via `VALID_PAIRS` so adding one is a config change.
+- **Observed worlds.** A mission can start from object poses a camera sees, notices an object that was moved, dropped or missed by the gripper, and replans from where it is ([Execution](docs/usage/execution.md)). MuJoCo stands in for the robot and its camera, rendered images included ([Simulation](docs/usage/simulation-mujoco.md)).
 - **Reproducibility, introspection & crash recovery.** Crash-safe JSONL run logging plus a path-capture mechanism (`PathRecorder`) record every phase/edge/path so a run can be replayed, continuity-checked, and checkpointed/resumed rather than replanned from scratch.
 - **Declarative task planning → BehaviorTree.CPP.** A versioned, capability-checked task plan (`tasks/task_planning/`) compiles deterministically to a BehaviorTree.CPP tree, run by a standalone C++ host through an embedded-CPython bridge with no ROS and no network hop (see *Task Planning* below).
 - **Scene visualization.** Interactive 3D viewers: browser-based **viser** (default, no X11) or **gepetto-viewer** (Qt).
@@ -181,4 +182,4 @@ MIT - See [LICENSE](LICENSE) file
 
 ---
 
-**Last Updated**: 2026-09-02
+**Last Updated**: 2026-12-27

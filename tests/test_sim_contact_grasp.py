@@ -185,6 +185,24 @@ def test_a_contact_grasp_holds_a_part_through_a_carry_move(scene):
     assert finger == pytest.approx(scene.closure[FINGER], abs=0.02)
 
 
+def test_a_held_part_does_not_creep_as_the_arm_keeps_moving(scene):
+    """Friction doesn't pull an object back, so a small error in every step
+    adds up over a mission: a tool held through one ended 6 mm off."""
+    backend = make_backend(scene)
+    start = scene.start()
+    end = scene.carried(start)
+    backend.reset(start)
+    hand = backend.model.body("ur10_left/gripper_tcp").id
+    part = backend.model.body(PART).id
+    held = []
+    for a, b in [(start, end), (end, start)] * 3:
+        result = run(backend, Carry(scene, a, b, 1.0))
+        assert result.status is ExecutionStatus.SUCCESS, result.message
+        held.append(backend._relative(backend.data, hand, part)[0])
+    crept = [float(np.linalg.norm(h - held[0])) for h in held]
+    assert max(crept) < 0.0005, crept
+
+
 def test_a_released_part_stays_where_it_was_let_go(scene):
     backend = make_backend(scene)
     start = scene.start()
@@ -200,6 +218,20 @@ def test_a_released_part_stays_where_it_was_let_go(scene):
     moved = backend.data.xpos[backend.model.body(PART).id] - here
     assert np.linalg.norm(moved) < 0.005
     assert backend.data.qpos[scene.joint(FINGER)] < 0.05
+
+
+def test_each_body_collides_as_its_geoms_do(scene):
+    """MuJoCo 4.1+ skips body pairs by these bits, which the compiler sets
+    before the backend changes the geoms': stale, the fingers met nothing."""
+    model = make_backend(scene).model
+    for body in range(model.nbody):
+        geoms = model.geom_bodyid == body
+        assert model.body_contype[body] == np.bitwise_or.reduce(
+            model.geom_contype[geoms], initial=0
+        ), model.body(body).name
+        assert model.body_conaffinity[body] == np.bitwise_or.reduce(
+            model.geom_conaffinity[geoms], initial=0
+        ), model.body(body).name
 
 
 def test_welds_remain_the_default(scene):

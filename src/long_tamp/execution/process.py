@@ -29,6 +29,7 @@ OPTIONAL = (
     "start_error",
     "observed_config",
     "object_poses",
+    "seen_poses",
     "disturb",
     "displace",
     "open_gripper",

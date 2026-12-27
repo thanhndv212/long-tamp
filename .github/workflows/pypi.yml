@@ -10,8 +10,13 @@ on:
           Run only the M9 exit test (#141) on these seeds, a JSON list such as
           [1,2,3]; empty runs the usual jobs
         default: ""
-      m9_push:
-        description: "With m9_seeds: push by DX,DY,DZ metres on every seed"
+      m9_args:
+        description: "With m9_seeds: more perception_batch.py options, e.g. --grasp contact"
+        default: ""
+      gate_baseline:
+        description: >-
+          Run only the release gates, V3 and V4, against this tag or commit,
+          e.g. v0.9.1
         default: ""
   # The slow planning jobs below are a monthly check (1st of the month);
   # run them on demand with `gh workflow run pypi.yml --ref <branch>`.
@@ -23,7 +28,7 @@ permissions:
 
 jobs:
   test-hpp:
-    if: ${{ !inputs.m9_seeds }}
+    if: ${{ !inputs.m9_seeds && !inputs.gate_baseline }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -51,7 +56,7 @@ jobs:
   # grasp()/release() on the screw-assembly cell (our own assets, seeded):
   # the blocking real-scene check of the primitives.
   nightly-grasp-release:
-    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.m9_seeds)
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.m9_seeds && !inputs.gate_baseline)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -90,7 +95,7 @@ jobs:
           --timeout=540 --timeout-method=thread
 
   nightly-mission:
-    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.m9_seeds)
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.m9_seeds && !inputs.gate_baseline)
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -136,16 +141,19 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - run: python -m pip install -e ".[hpp,sim,planning]"
+      - run: python -m pip install -e ".[hpp,sim,planning,vision]"
       - run: python -m pip freeze | tee wheel-versions.txt
+      # Software rendering, for --camera.
+      - run: sudo apt-get update -q && sudo apt-get install -yq libosmesa6
       - name: Run the seed
         working-directory: script/screw_assembly
         env:
           SEED: ${{ matrix.seed }}
-          PUSH: ${{ inputs.m9_push }}
+          ARGS: ${{ inputs.m9_args }}
+          MUJOCO_GL: osmesa
         run: |
           python build_scene.py --parts 2
-          python perception_batch.py --first "$SEED" --seeds 1 ${PUSH:+"--push=$PUSH"} --out perception
+          python perception_batch.py --first "$SEED" --seeds 1 $ARGS --out perception
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -154,8 +162,126 @@ jobs:
             script/screw_assembly/perception/
             wheel-versions.txt
 
+  # The release gates of docs/development/validation.md, on demand only:
+  #   gh workflow run pypi.yml --ref <branch> -f gate_baseline=v0.9.1
+  # V3: each seed runs the baseline and then this branch on one machine, with
+  # the same wheels, so that the runners' speeds don't decide the comparison.
+  gate-v3-seed:
+    if: github.event_name == 'workflow_dispatch' && inputs.gate_baseline != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    env:
+      SEED: ${{ matrix.seed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: candidate
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.gate_baseline }}
+          path: baseline
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install both, with the same wheels
+        run: |
+          python -m venv venv-candidate
+          venv-candidate/bin/pip install -q -e "candidate[hpp]"
+          venv-candidate/bin/pip freeze --exclude-editable | tee wheel-versions.txt
+          python -m venv venv-baseline
+          venv-baseline/bin/pip install -q -c wheel-versions.txt -e "baseline[hpp]"
+      - name: Run the four-part mission on both
+        run: |
+          mkdir -p out/baseline out/candidate
+          name=seed_$(printf %03d "$SEED")
+          for side in baseline candidate; do
+            (
+              cd $side/script/screw_assembly
+              py=$GITHUB_WORKSPACE/venv-$side/bin/python
+              $py -c "import long_tamp; print(long_tamp.__file__)" | grep "/$side/" || exit 1
+              $py build_scene.py --parts 4
+              PYTHONFAULTHANDLER=1 timeout --kill-after=30s 65m \
+                $py -u task_screw_assembly.py --seed "$SEED" --no-viewer \
+                --summary "$GITHUB_WORKSPACE/out/$side/$name.json" \
+                > "$GITHUB_WORKSPACE/out/$side/$name.log" 2>&1
+              echo "$side seed $SEED exit $?"
+            ) || echo "::error::$side seed $SEED failed"
+          done
+          test -s out/baseline/$name.json && test -s out/candidate/$name.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gate-v3-${{ matrix.seed }}
+          path: |
+            out/
+            wheel-versions.txt
+
+  gate-v3:
+    needs: gate-v3-seed
+    if: always() && github.event_name == 'workflow_dispatch' && inputs.gate_baseline != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: gate-v3-*
+          path: gate
+          merge-multiple: true
+      - name: Compare
+        run: |
+          # A mission that crashed left no summary: it must not go unnoticed.
+          test "$(ls gate/out/candidate/seed_*.json | wc -l)" -eq 10
+          cd script/screw_assembly
+          python summarize.py ../../gate/out/baseline --json ../../gate/baseline.json
+          python summarize.py ../../gate/out/candidate --json ../../gate/candidate.json \
+            --gate --baseline ../../gate/baseline.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gate-v3
+          path: gate/*.json
+
+  gate-v4:
+    if: github.event_name == 'workflow_dispatch' && inputs.gate_baseline != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: scenarios, dir: screw_assembly, parts: 2, run: "scenarios.py --all --seed 1"}
+          - {name: twin-scenarios, dir: twin, parts: 0, run: "scenarios.py --all --seed 1"}
+          - {name: kill-resume-during, dir: screw_assembly, parts: 1, run: "kill_resume.py --seed 1"}
+          - {name: kill-resume-after, dir: screw_assembly, parts: 1, run: "kill_resume.py --seed 2 --kill-after b03-clamp_and_screw"}
+          - {name: kill-resume-part2, dir: screw_assembly, parts: 2, run: "kill_resume.py --seed 3 --kill-during b07-clamp_and_screw"}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: python -m pip install -e ".[hpp]"
+      - name: ${{ matrix.name }}
+        working-directory: script/${{ matrix.dir }}
+        run: |
+          if [ ${{ matrix.parts }} -gt 0 ]; then python build_scene.py --parts ${{ matrix.parts }}; fi
+          python ${{ matrix.run }} --json "$GITHUB_WORKSPACE/${{ matrix.name }}.json"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gate-v4-${{ matrix.name }}
+          path: ${{ matrix.name }}.json
+
   distribution:
-    if: ${{ !inputs.m9_seeds }}
+    if: ${{ !inputs.m9_seeds && !inputs.gate_baseline }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

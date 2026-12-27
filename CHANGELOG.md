@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-27
+
+Milestone M9: the world state comes from what a camera sees. A mission can start from
+observed object poses, notices an object that was moved, dropped or missed by the gripper,
+and replans from where it is. The exit test pushes a part mid-mission in MuJoCo: 10/10 seeds
+complete with noisy poses, with contact grasps and on rendered images.
+
+The checks are opt-in: pass `max_object_drift` (and `object_source`) to `run_mission`. Also in:
+images and vision roles for the model gateway (part of M10), and RoboCerebra's disturbance
+conditions and goal writers (part of M11, whose results come in 0.11.0).
+
 ### Added
 
 - RoboCerebra results for all six conditions (#247, #162, #154): rows A and C on
@@ -41,11 +52,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   are recorded, so one dropped in the last step no longer ends in success. After the last step
   every free object is compared, and one that moved is in `disagreements`. `PlanExecutor` takes
   `before_commit`.
+- Missed grasps are retried from the object source (#263): with `run_mission(object_source=...)`
+  the robot's joints still come from the backend, but the objects from the source, not from
+  `observed_config(like, True)`. An object that is not seen, or seen where it can't be, keeps its
+  believed pose and is in `disagreements`. `perception_batch.py` takes `--miss` and `--grasp`.
 - The M9 exit test (#141): `script/screw_assembly/perception_batch.py` pushes a part mid-mission
   under a noisy simulated camera and checks that every seed completes or escalates cleanly
   (10/10 completed); the `m9_seeds` input of `pypi.yml` runs it on GitHub, one machine per
   seed. The screw assembly takes `--pose-noise MM,DEG[,DROPOUT]`, and `--supervise` works
   without `--instruction`: with no model it escalates as soon as repair gives up.
+- The M9 exit test with contact grasps (#264): 10/10 seeds completed with 5% and with 20% missed
+  observations, no false alarms. `perception_batch.py --grasp contact --noise 2,0.6,0.2`.
+- The M9 exit test on synthetic images (#265): `MuJoCoBackend(camera=)` renders the scene in the
+  simulator's own process and offers the markers it finds as `seen_poses()`, also through
+  `ProcessBackend` and `RemoteBackend`. The screw assembly and `perception_batch.py` take
+  `--camera`, and `measure_camera.py` measures its error. 10/10 seeds completed, no
+  false alarms.
+- The V3 and V4 validation gates run on GitHub on demand: the `gate_baseline` input of
+  `pypi.yml` compares a branch with any tag, both on the same machine for each seed.
 - RoboCerebra's `Random_Disturbance`, `Observation_Mismatching` and `Mix` conditions (#247)
   in `evaluate_case` and `evaluate.py`: objects are shifted and the instruction lags as in
   the benchmark, seeded. An object seen to jump makes the policy plan again
@@ -74,8 +98,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Contact grasps no longer creep (#264): an object held by friction moved about 2 mm in the hand
+  with every arm motion, whatever the grip force, so a tool carried through a mission ended
+  too far off to drive a screw. The slip came from the time stepping; it now stays below 1 mm.
 - A model client drops the JSON schema for later calls only when asking without it worked,
   not after any rejected request (#143).
+- `MarkerPoses` finds an object by a single marker far from the object's origin (#265). The
+  solver started tens of pixels off and could end centimetres to metres away, with a
+  confidence high enough to be used.
+- Contact grasps hold again with MuJoCo 4.1 and later (#264): the fingers closed through the
+  object, because the backend changed the geoms' collision bits but not the per-body ones
+  that MuJoCo now skips pairs by.
 
 ## [0.9.1] - 2026-12-13
 
@@ -1441,7 +1474,8 @@ First public release, on PyPI as `long-tamp`.
   in ~18s as the *second* phase of a multi-grasp sequence but failed 6/6 draws when built as
   the *only* phase of a single-gripper session. Not root-caused.
 
-[Unreleased]: https://github.com/thanhndv212/long-tamp/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/thanhndv212/long-tamp/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/thanhndv212/long-tamp/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/thanhndv212/long-tamp/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/thanhndv212/long-tamp/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/thanhndv212/long-tamp/compare/v0.7.0...v0.8.0

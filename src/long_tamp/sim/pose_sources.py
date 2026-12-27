@@ -69,9 +69,12 @@ class Marker:
     def corners(self) -> np.ndarray:
         """The corners (4 x 3) in the object's frame, in the order OpenCV
         detects them: top left, top right, bottom right, bottom left."""
+        return self.square() @ self.pose.rotation.T + self.pose.position
+
+    def square(self) -> np.ndarray:
+        """The same corners in the marker's own frame."""
         h = self.size / 2
-        flat = np.array([[-h, h, 0], [h, h, 0], [h, -h, 0], [-h, -h, 0]])
-        return flat @ self.pose.rotation.T + self.pose.position
+        return np.array([[-h, h, 0], [h, h, 0], [h, -h, 0], [-h, -h, 0]])
 
 
 #: Face -> (its outward normal, the marker's upward direction).
@@ -220,20 +223,30 @@ class MarkerPoses:
             grey, None, fx=2, fy=2, interpolation=self._cv2.INTER_CUBIC
         )
         corners, ids, _ = self._detector.detectMarkers(grey)
-        seen: dict[str, list[tuple[np.ndarray, np.ndarray]]] = {}
+        seen: dict[str, list[tuple[Marker, np.ndarray]]] = {}
         for pixels, i in zip(corners, [] if ids is None else np.ravel(ids)):
             marker = self._markers.get(int(i))
             if marker is not None:
-                pair = (marker.corners(), (pixels.reshape(4, 2) + 0.5) / 2 - 0.5)
+                pair = (marker, (pixels.reshape(4, 2) + 0.5) / 2 - 0.5)
                 seen.setdefault(marker.object, []).append(pair)
         poses = {}
         for name, pairs in seen.items():
-            points = np.concatenate([p for p, _ in pairs])
             pixels = np.concatenate([p for _, p in pairs])
+            if len(pairs) == 1:
+                # In the marker's own frame, centred: with the object's origin
+                # elsewhere, OpenCV's solver for one square starts tens of
+                # pixels off and the refinement can end metres away.
+                points = pairs[0][0].square()
+            else:
+                points = np.concatenate([m.corners() for m, _ in pairs])
             solution = self._solve(points, pixels, frame.camera.matrix)
             if solution is None:
                 continue
             rotation, position, confidence = solution
+            if len(pairs) == 1:
+                face = pairs[0][0].pose
+                rotation = rotation @ face.rotation.T
+                position = position - rotation @ np.array(face.position)
             camera = frame.camera.pose
             world = camera.rotation @ position + camera.position
             poses[name] = ObservedPose(

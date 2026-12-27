@@ -226,6 +226,18 @@ again after that, up to three replans per step.
   which has no poses before its first command unless you call `reset(q)`.
 - **Tolerance:** keep it above the noise of the source.
 
+**After a missed grasp**, the retry takes the robot's joints from the backend and the objects from
+`object_source`, with or without `max_object_drift`:
+
+| The object the hand missed | The retry |
+|---|---|
+| is seen more than 5 mm (or 3°) from where it was believed | aims where it is seen |
+| is not seen, or the source fails | aims where it was believed; `disagreements` says so |
+| is seen where it can't be, inside another body for example | the same, and `penetrates(...)` joins the failure's facts |
+
+Without an `object_source`, the objects come from the backend's `observed_config`. In MuJoCo those
+are the exact poses, which no camera gives you.
+
 With your own `PlanExecutor`, pass `moved_objects(nodes)` (name -> `Displacement`, which
 `displaced(expected, seen, ...)` computes) and `on_world_drift(nodes, moved)`, which returns the
 new commands. Without the second, the step fails with reason `world_drift`. `before_commit(nodes)`
@@ -234,8 +246,13 @@ runs after the motion, and returns why the step failed after all, or None.
 The screw assembly checks with `--backend mujoco`: `--max-object-drift M` (default 0.02), and
 `--inject-move "bootstrap: pick driver:part1:0,-0.03,0"` moves an object after a step's motion.
 `--pose-noise 2,0.6,0.05` watches the objects through a simulated camera: noise of 2 mm and
-0.6° per axis, and 5% of the objects missed. `perception_batch.py` runs all of this over many
-seeds (the M9 exit test).
+0.6° per axis, and 5% of the objects missed; `--camera` finds them in
+[rendered images](simulation-mujoco.md#in-the-screw-cell) instead. `perception_batch.py` runs all of this over many
+seeds (the M9 exit test), and GitHub runs it with one machine per seed:
+
+```bash
+gh workflow run pypi.yml --ref <branch> -f m9_seeds='[1,2,3]' -f m9_args='--grasp contact'
+```
 
 ### When observation and belief disagree
 

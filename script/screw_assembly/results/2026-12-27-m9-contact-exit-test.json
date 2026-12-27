@@ -1,0 +1,630 @@
+{
+ "date": "2026-12-27",
+ "validation": "#264 M9 exit test with contact grasps, at 5% and 20% missed observations",
+ "environment": "GitHub Actions ubuntu-latest, Python 3.11, PyPI HPP wheels, one machine per seed; 5%: https://github.com/thanhndv212/long-tamp/actions/runs/52091972818, 20%: https://github.com/thanhndv212/long-tamp/actions/runs/52091975689",
+ "command": "gh workflow run pypi.yml --ref feature/264-contact-exit-test -f m9_seeds='[1,2,3,4,5,6,7,8,9,10]' -f m9_args='--grasp contact' (5%); m9_args='--grasp contact --noise 2,0.6,0.2' (20%)",
+ "scene": "two-part screw assembly, contact grasps, --max-object-drift 0.02",
+ "notes": "Camera: MuJoCo's poses with Gaussian noise of 2 mm and 0.6 deg per axis, and 5% or 20% independent misses. Before contact grasps stopped creeping (PR 269) the same tests completed 1/10 (5%, https://github.com/thanhndv212/long-tamp/actions/runs/52088283525) and 3/10 (20%, https://github.com/thanhndv212/long-tamp/actions/runs/52088300007); every other seed escalated cleanly on screw_misaligned, with no false alarm. The 20 mm tolerance is unchanged. A runner fix made after these runs (a part grasped after a resume counted as released) can only remove false failures.",
+ "settings": {
+  "5% misses": {
+   "noise": "2,0.6,0.05",
+   "summary": {
+    "runs": 10,
+    "expected": 10,
+    "completed": 10,
+    "escalated": 0,
+    "unclean": 0,
+    "noticed": {
+     "world_drift": 10,
+     "grasp_missed": 0
+    },
+    "steps": 120,
+    "false_world_drift": 0,
+    "false_seen_away": 0,
+    "gate": "PASS"
+   },
+   "runs": [
+    {
+     "seed": 1,
+     "pushed": "part1",
+     "push_mm": [
+      -2.3,
+      -29.0,
+      0.0
+     ],
+     "injected": "move",
+     "noise": "2,0.6,0.05",
+     "grasp": "contact",
+     "exit": 0,
+     "wall_s": 227.4,
+     "outcome": "completed",
+     "why": null,
+     "noticed": "world_drift",
+     "world_drift_events": [
+      "moved since the step was planned: part1 by 30 mm, 0 deg: replanning"
+     ],
+     "false_world_drift": 0,
+     "false_seen_away": [],
+     "screws_driven": 4,
+     "screws_expected": 4,
+     "steps": 12,
+     "task_replans": 0,
+     "retries": 0,
+     "facts": [],
+     "mission_s": 223.3
+    },
+    {
+     "seed": 2,
+     "pushed": "part2",
+     "push_mm": [
+      -0.8,
+      53.7,
+      0.0
+     ],
+     "injected": "move",
+     "noise": "2,0.6,0.05",
+     "grasp": "contact",
+     "exit": 0,
+     "wall_s": 314.7,
+     "outcome": "completed",
+     "why": null,
+     "noticed": "world_drift",
+     "world_drift_events": [
+      "moved since the step was planned: part2 by 58 mm, 1 deg: replanning"
+     ],
+     "false_world_drift": 0,
+     "false_seen_away": [],
+     "screws_driven": 4,
+     "screws_expected": 4,
+     "steps": 12,
+     "task_replans": 0,
+     "retries": 0,
+     "facts": [],
+     "mission_s": 309.36
+    },
+    {
+     "seed": 3,
+     "pushed": "part1",
+     "push_mm": [
+      -6.8,
+      -32.1,
+      0.0
+     ],
+     "injected": "move",
+     "noise": "2,0.6,0.05",
+     "grasp": "contact",
+     "exit": 0,
+     "wall_s": 416.4,
+     "outcome": "completed",
+     "why": null,
+     "noticed": "world_drift",
+     "world_drift_events": [
+      "moved since the step was planned: part1 by 36 mm, 1 deg: replanning"
+     ],
+     "false_world_drift": 0,
+     "false_seen_away": [],
+     "screws_driven": 4,
+     "screws_expected": 4,
+     "steps": 12,
+     "task_replans": 0,
+     "retries": 0,
+     "facts": [],
+     "mission_s": 410.31
+    },
+    {
+     "seed": 4,
+     "pushed": "part2",
+     "push_mm": [
+      -13.5,
+      32.1,
+      0.0
+     ],
+     "injected": "move",
+     "noise": "2,0.6,0.05",
+     "grasp": "contact",
+     "exit": 0,
+     "wall_s": 371.1,
+     "outcome": "completed",
+     "why": null,
+     "noticed": "world_drift",
+     "world_drift_events": [
+      "moved since the step was planned: part2 by 35 mm, 1 deg: replanning"
+     ],
+     "false_world_drift": 0,
+     "false_seen_away": [],
+     "screws_driven": 4,
+     "screws_expected": 4,
+     "steps": 12,
+     "task_replans": 0,
+     "retries": 0,
+     "facts": [],
+     "mission_s": 365.84
+    },
+    {
+     "seed": 5,
+     "pushed": "part1",
+     "push_mm": [
+      -3.9,
+      -43.7,
+      0.0
+     ],
+     "injected": "move",
+     "noise": "2,0.6,0.05",
+     "grasp": "contact",
+     "exit": 0,
+     "wall_s": 361.1,
+     "outcome": "completed",
+     "why": null,
+     "noticed": "world_drift",
+     "world_drift_events": [
+      "moved since the step was planned: part1 by 44 mm, 1 deg: replanning"
+     ],
+     "false_world_drift": 0,
+     "false_seen_away": [],
+     "screws_driven": 4,
+     "screws_expected": 4,
+     "steps": 12,
+     "task_replans": 0,
+     "retries": 0,
+     "facts": [],
+     "mission_s": 356.92
+    },
+    {
+     "seed": 6,
+     "pushed": "part2",
+     "push_mm": [
+      -2.7,
+      48.8,
+      0.0
+     ],
+     "injected": "move",
+     "noise": "2,0.6,0.05",
+     "grasp": "contact",
+     "exit": 0,
+     "wall_s": 462.9,
+     "outcome": "completed",
+     "why": null,
+     "noticed": "world_drift",
+     "world_drift_events": [
+      "moved since the step was planned: part2 by 49 mm, 1 deg: replanning"
+     ],
+     "false_world_drift": 0,
+     "false_seen_away": [],
+     "screws_driven": 4,
+     "screws_expected": 4,
+     "steps": 12,
+     "task_replans": 0,
+     "retries": 0,
+     "facts": [],
+     "mission_s": 458.35
+    },
+    {
+     "seed": 7,
+     "pushed": "part1",
+     "push_mm": [
+      -12.7,
+      -34.7,
+      0.0
+     ],
+     "injected": "move",
+     "noise": "2,0.6,0.05",
+     "grasp": "contact",
+     "exit": 0,
+     "wall_s": 531.7,
+     "outcome": "completed",
+     "why": null,
+     "noticed": "world_drift",
+     "world_drift_events": [
+      "moved since the step was planned: part1 by 36 mm, 1 deg: replanning"
+     ],
+     "false_world_drift": 0,
+     "false_seen_away": [],
+     "screws_driven": 4,
+     "screws_expected": 4,
+     "steps": 12,
+     "task_replans": 0,
+     "retries": 0,
+     "facts": [],
+     "mission_s": 526.91
+    },
+    {
+     "seed": 8,
+     "pushed": "part2",
+     "push_mm": [
+      -0.6,
+      31.8,
+      0.0
+     ],
+     "injected": "move",
+     "noise": "2,0.6,0.05",
+     "grasp": "contact",
+     "exit": 0,
+     "wall_s": 223.0,
+     "outcome": "completed",
+     "why": null,
+     "noticed": "world_drift",
+     "world_drift_events": [
+      "moved since the step was planned: part2 by 32 mm, 1 deg: replanning"
+     ],
+     "false_world_drift": 0,
+     "false_seen_away": [],
+     "screws_driven": 4,
+     "screws_expected": 4,
+     "steps": 12,
+     "task_replans": 0,
+     "retries": 0,
+     "facts": [],
+     "mission_s": 218.58
+    },
+    {
+     "seed": 9,
+     "pushed": "part1",
+     "push_mm": [
+      -9.4,
+      -38.9,
+      0.0
+     ],
+     "injected": "move",
+     "noise": "2,0.6,0.05",
+     "grasp": "contact",
+     "exit": 0,
+     "wall_s": 239.1,
+     "outcome": "completed",
+     "why": null,
+     "noticed": "world_drift",
+     "world_drift_events": [
+      "moved since the step was planned: part1 by 40 mm, 0 deg: replanning"
+     ],
+     "false_world_drift": 0,
+     "false_seen_away": [],
+     "screws_driven": 4,
+     "screws_expected": 4,
+     "steps": 12,
+     "task_replans": 0,
+     "retries": 0,
+     "facts": [],
+     "mission_s": 235.11
+    },
+    {
+     "seed": 10,
+     "pushed": "part2",
+     "push_mm": [
+      -8.6,
+      42.1,
+      0.0
+     ],
+     "injected": "move",
+     "noise": "2,0.6,0.05",
+     "grasp": "contact",
+     "exit": 0,
+     "wall_s": 366.4,
+     "outcome": "completed",
+     "why": null,
+     "noticed": "world_drift",
+     "world_drift_events": [
+      "moved since the step was planned: part2 by 44 mm, 1 deg: replanning"
+     ],
+     "false_world_drift": 0,
+     "false_seen_away": [],
+     "screws_driven": 4,
+     "screws_expected": 4,
+     "steps": 12,
+     "task_replans": 0,
+     "retries": 0,
+     "facts": [],
+     "mission_s": 361.26
+    }
+   ]
+  },
+  "20% misses": {
+   "noise": "2,0.6,0.2",
+   "summary": {
+    "runs": 10,
+    "expected": 10,
+    "completed": 10,
+    "escalated": 0,
+    "unclean": 0,
+    "noticed": {
+     "world_drift": 10,
+     "grasp_missed": 0
+    },
+    "steps": 120,
+    "false_world_drift": 0,
+    "false_seen_away": 0,
+    "gate": "PASS"
+   },
+   "runs": [
+    {
+     "seed": 1,
+     "pushed": "part1",
+     "push_mm": [
+      -2.3,
+      -29.0,
+      0.0
+     ],
+     "injected": "move",
+     "noise": "2,0.6,0.2",
+     "grasp": "contact",
+     "exit": 0,
+     "wall_s": 420.0,
+     "outcome": "completed",
+     "why": null,
+     "noticed": "world_drift",
+     "world_drift_events": [
+      "moved since the step was planned: part1 by 30 mm, 0 deg: replanning"
+     ],
+     "false_world_drift": 0,
+     "false_seen_away": [],
+     "screws_driven": 4,
+     "screws_expected": 4,
+     "steps": 12,
+     "task_replans": 0,
+     "retries": 0,
+     "facts": [],
+     "mission_s": 414.74
+    },
+    {
+     "seed": 2,
+     "pushed": "part2",
+     "push_mm": [
+      -0.8,
+      53.7,
+      0.0
+     ],
+     "injected": "move",
+     "noise": "2,0.6,0.2",
+     "grasp": "contact",
+     "exit": 0,
+     "wall_s": 222.9,
+     "outcome": "completed",
+     "why": null,
+     "noticed": "world_drift",
+     "world_drift_events": [
+      "moved since the step was planned: part2 by 58 mm, 1 deg: replanning"
+     ],
+     "false_world_drift": 0,
+     "false_seen_away": [],
+     "screws_driven": 4,
+     "screws_expected": 4,
+     "steps": 12,
+     "task_replans": 0,
+     "retries": 0,
+     "facts": [],
+     "mission_s": 218.85
+    },
+    {
+     "seed": 3,
+     "pushed": "part1",
+     "push_mm": [
+      -6.8,
+      -32.1,
+      0.0
+     ],
+     "injected": "move",
+     "noise": "2,0.6,0.2",
+     "grasp": "contact",
+     "exit": 0,
+     "wall_s": 354.1,
+     "outcome": "completed",
+     "why": null,
+     "noticed": "world_drift",
+     "world_drift_events": [
+      "moved since the step was planned: part1 by 36 mm, 0 deg: replanning"
+     ],
+     "false_world_drift": 0,
+     "false_seen_away": [],
+     "screws_driven": 4,
+     "screws_expected": 4,
+     "steps": 12,
+     "task_replans": 0,
+     "retries": 0,
+     "facts": [],
+     "mission_s": 349.09
+    },
+    {
+     "seed": 4,
+     "pushed": "part2",
+     "push_mm": [
+      -13.5,
+      32.1,
+      0.0
+     ],
+     "injected": "move",
+     "noise": "2,0.6,0.2",
+     "grasp": "contact",
+     "exit": 0,
+     "wall_s": 371.5,
+     "outcome": "completed",
+     "why": null,
+     "noticed": "world_drift",
+     "world_drift_events": [
+      "moved since the step was planned: part2 by 36 mm, 1 deg: replanning"
+     ],
+     "false_world_drift": 0,
+     "false_seen_away": [],
+     "screws_driven": 4,
+     "screws_expected": 4,
+     "steps": 12,
+     "task_replans": 0,
+     "retries": 0,
+     "facts": [],
+     "mission_s": 365.81
+    },
+    {
+     "seed": 5,
+     "pushed": "part1",
+     "push_mm": [
+      -3.9,
+      -43.7,
+      0.0
+     ],
+     "injected": "move",
+     "noise": "2,0.6,0.2",
+     "grasp": "contact",
+     "exit": 0,
+     "wall_s": 185.4,
+     "outcome": "completed",
+     "why": null,
+     "noticed": "world_drift",
+     "world_drift_events": [
+      "moved since the step was planned: part1 by 44 mm, 1 deg: replanning"
+     ],
+     "false_world_drift": 0,
+     "false_seen_away": [],
+     "screws_driven": 4,
+     "screws_expected": 4,
+     "steps": 12,
+     "task_replans": 0,
+     "retries": 0,
+     "facts": [],
+     "mission_s": 181.52
+    },
+    {
+     "seed": 6,
+     "pushed": "part2",
+     "push_mm": [
+      -2.7,
+      48.8,
+      0.0
+     ],
+     "injected": "move",
+     "noise": "2,0.6,0.2",
+     "grasp": "contact",
+     "exit": 0,
+     "wall_s": 298.4,
+     "outcome": "completed",
+     "why": null,
+     "noticed": "world_drift",
+     "world_drift_events": [
+      "moved since the step was planned: part2 by 49 mm, 1 deg: replanning"
+     ],
+     "false_world_drift": 0,
+     "false_seen_away": [],
+     "screws_driven": 4,
+     "screws_expected": 4,
+     "steps": 12,
+     "task_replans": 0,
+     "retries": 0,
+     "facts": [],
+     "mission_s": 294.68
+    },
+    {
+     "seed": 7,
+     "pushed": "part1",
+     "push_mm": [
+      -12.7,
+      -34.7,
+      0.0
+     ],
+     "injected": "move",
+     "noise": "2,0.6,0.2",
+     "grasp": "contact",
+     "exit": 0,
+     "wall_s": 287.3,
+     "outcome": "completed",
+     "why": null,
+     "noticed": "world_drift",
+     "world_drift_events": [
+      "moved since the step was planned: part1 by 36 mm, 1 deg: replanning"
+     ],
+     "false_world_drift": 0,
+     "false_seen_away": [],
+     "screws_driven": 4,
+     "screws_expected": 4,
+     "steps": 12,
+     "task_replans": 0,
+     "retries": 0,
+     "facts": [],
+     "mission_s": 283.15
+    },
+    {
+     "seed": 8,
+     "pushed": "part2",
+     "push_mm": [
+      -0.6,
+      31.8,
+      0.0
+     ],
+     "injected": "move",
+     "noise": "2,0.6,0.2",
+     "grasp": "contact",
+     "exit": 0,
+     "wall_s": 308.1,
+     "outcome": "completed",
+     "why": null,
+     "noticed": "world_drift",
+     "world_drift_events": [
+      "moved since the step was planned: part2 by 30 mm, 1 deg: replanning"
+     ],
+     "false_world_drift": 0,
+     "false_seen_away": [],
+     "screws_driven": 4,
+     "screws_expected": 4,
+     "steps": 12,
+     "task_replans": 0,
+     "retries": 0,
+     "facts": [],
+     "mission_s": 303.82
+    },
+    {
+     "seed": 9,
+     "pushed": "part1",
+     "push_mm": [
+      -9.4,
+      -38.9,
+      0.0
+     ],
+     "injected": "move",
+     "noise": "2,0.6,0.2",
+     "grasp": "contact",
+     "exit": 0,
+     "wall_s": 371.8,
+     "outcome": "completed",
+     "why": null,
+     "noticed": "world_drift",
+     "world_drift_events": [
+      "moved since the step was planned: part1 by 39 mm, 1 deg: replanning"
+     ],
+     "false_world_drift": 0,
+     "false_seen_away": [],
+     "screws_driven": 4,
+     "screws_expected": 4,
+     "steps": 12,
+     "task_replans": 0,
+     "retries": 0,
+     "facts": [],
+     "mission_s": 365.48
+    },
+    {
+     "seed": 10,
+     "pushed": "part2",
+     "push_mm": [
+      -8.6,
+      42.1,
+      0.0
+     ],
+     "injected": "move",
+     "noise": "2,0.6,0.2",
+     "grasp": "contact",
+     "exit": 0,
+     "wall_s": 290.2,
+     "outcome": "completed",
+     "why": null,
+     "noticed": "world_drift",
+     "world_drift_events": [
+      "moved since the step was planned: part2 by 44 mm, 1 deg: replanning"
+     ],
+     "false_world_drift": 0,
+     "false_seen_away": [],
+     "screws_driven": 4,
+     "screws_expected": 4,
+     "steps": 12,
+     "task_replans": 0,
+     "retries": 0,
+     "facts": [],
+     "mission_s": 286.01
+    }
+   ]
+  }
+ }
+}
