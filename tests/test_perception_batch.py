@@ -86,3 +86,11 @@ def test_the_gate_wants_every_run_and_none_unclean():
     assert B.summarize([ok, stopped], 2)["gate"] == "PASS"
     assert B.summarize([ok], 2)["gate"] == "FAIL"
     assert B.summarize([ok, {"outcome": "unclean"}], 2)["gate"] == "FAIL"
+
+
+def test_a_miss_goes_away_from_the_other_part_and_needs_a_hand(monkeypatch):
+    assert B.miss_of(1) == ("part1", (0.0, -0.10, 0.0))
+    assert B.miss_of(2) == ("part2", (0.0, 0.10, 0.0))
+    monkeypatch.setattr(sys, "argv", ["perception_batch.py", "--miss"])
+    with pytest.raises(SystemExit):
+        B.main()

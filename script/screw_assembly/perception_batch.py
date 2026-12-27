@@ -14,6 +14,10 @@ Each run is classified:
 - **unclean**: anything else (a crash, a timeout, a stop without a cause, a
   push nobody noticed).
 
+With ``--miss`` the part is moved 10 cm just as its grasp starts instead, too
+late for the camera check: the hand closes on nothing, and the retry has to
+find the part through the camera (#263). It needs ``--grasp contact``.
+
 The gate passes when no run is unclean. The runs also measure false alarms:
 ``world_drift`` for an object nobody pushed, and ``seen_away`` for a held
 object (nobody takes one out of a gripper here, so each one is false).
@@ -56,19 +60,29 @@ def push_of(seed: int) -> tuple[str, tuple[float, float, float]]:
     return f"part{part}", (round(rng.uniform(-0.015, 0.0), 4), round(dy, 4), 0.0)
 
 
+def miss_of(seed: int) -> tuple[str, tuple[float, float, float]]:
+    """The part ``seed`` takes away from a closing hand, and by how much [m]:
+    sideways and clear of the open fingers, away from the other part."""
+    part = 1 if seed % 2 else 2
+    return f"part{part}", (0.0, -0.10 if part == 1 else 0.10, 0.0)
+
+
 def run_seed(seed: int, args: argparse.Namespace) -> dict[str, Any]:
     out = Path(args.out).resolve()
     run_dir = out / f"run{seed:03d}"
     summary = out / f"summary_{seed:03d}.json"
-    part, delta = push_of(seed)
+    part, delta = miss_of(seed) if args.miss else push_of(seed)
     if args.push:
         delta = tuple(float(v) for v in args.push.split(","))
-    move = f"{AFTER}:{part}:{','.join(str(v) for v in delta)}"
+    option, label = "--inject-move", AFTER
+    if args.miss:
+        option, label = "--inject-miss", f"{part} A0: grasp"
+    move = f"{label}:{part}:{','.join(str(v) for v in delta)}"
     cmd = [
         *(sys.executable, "-u", str(HERE / "task_screw_assembly.py")),
         *("--seed", str(seed), "--no-viewer", "--backend", "mujoco"),
         *("--planner", "up", "--replan", "3", "--supervise"),
-        *("--pose-noise", args.noise, "--inject-move", move),
+        *("--pose-noise", args.noise, option, move, "--grasp", args.grasp),
         *("--run-dir", str(run_dir), "--summary", str(summary)),
     ]
     summary.unlink(missing_ok=True)
@@ -93,7 +107,9 @@ def run_seed(seed: int, args: argparse.Namespace) -> dict[str, Any]:
         "seed": seed,
         "pushed": part,
         "push_mm": [round(1000 * v, 1) for v in delta],
+        "injected": "miss" if args.miss else "move",
         "noise": args.noise,
+        "grasp": args.grasp,
         "exit": code,
         "wall_s": round(time.monotonic() - t0, 1),
         **judge(result, read_events(run_dir / "events.jsonl"), part, run_dir),
@@ -203,11 +219,17 @@ def main() -> int:
     ap.add_argument("--par", type=int, default=1)
     ap.add_argument("--noise", default=NOISE, help="--pose-noise of every run")
     ap.add_argument("--push", metavar="DX,DY,DZ", help="this push [m] on every seed")
+    ap.add_argument("--grasp", choices=("weld", "contact"), default="weld")
+    ap.add_argument(
+        "--miss", action="store_true", help="make a grasp miss instead of a push"
+    )
     ap.add_argument("--timeout", type=float, default=1800, help="s, per run")
     ap.add_argument("--out", type=Path, default=Path("perception"))
     ap.add_argument("--collect", type=Path, help="gather this folder's records")
     ap.add_argument("--json", type=Path)
     args = ap.parse_args()
+    if args.miss and args.grasp != "contact":
+        ap.error("--miss needs --grasp contact: a weld has no hand to close")
     if args.collect:
         # seed_NNN.json anywhere below: one folder per CI artifact.
         found = args.collect.rglob("seed_*.json")
