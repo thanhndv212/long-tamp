@@ -586,6 +586,8 @@ class MissionRunner:
                 "facts": list(r.get("facts", [])),
             }
             raise RuntimeError(f"{label}: {r['message']}")
+        # Read the tracker again: a resume replaces the planner's.
+        tracker = self.planner.grasp_tracker
         grasps = {g: h for g, h in tracker.current_grasps.items() if h}
         run.step_end[label] = (list(run.q), grasps)
         touched = [p.get("handle") for p in run.last_phases]
@@ -1008,7 +1010,10 @@ class MissionRunner:
             return self._replan(run, [(c, p) for c, p, _ in steps])
         except Exception:
             # A group may have planned some of its steps: none of them ran.
-            MissionCheckpoint.restore_grasps(tracker, run.step_start[label])
+            # A resume replaces the planner's tracker, so don't reuse ours.
+            MissionCheckpoint.restore_grasps(
+                self.planner.grasp_tracker, run.step_start[label]
+            )
             run.q = list(observed.q)
             raise
 
