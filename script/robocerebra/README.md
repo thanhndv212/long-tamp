@@ -883,7 +883,36 @@ on. `--no-shift-replan` turns this off, for
 comparison. Each segment records its `shift`, the jumps `observed` and its `replans`;
 the summary's `shifted_segments` counts them by kind of object.
 
-With and without it on a small batch (row A, `Random_Disturbance` cases 1, 3, 6 and 9,
+**Results**: `results/2026-12-27-r7a-perturbed-hpp.json` (row A) and
+`…-r7a-perturbed-hpp-continuous.json` (row C), 10 cases × seeds 0–9 for each condition and
+row. Ideal is from R12 and R13.
+
+| | Row A, segments passed | Row C, segments passed | Row C, Eq. 1 | Row C, rollouts with every step done |
+| --- | --- | --- | --- | --- |
+| Ideal | 713 / 760 (93.8%) | 598 / 760 (78.7%) | 83.0% | 44 / 100 |
+| Random_Disturbance | 649 / 760 (85.4%) | 472 / 760 (62.1%) | 68.2% | 15 / 100 |
+| Observation_Mismatching | 617 / 660 (93.5%) | 497 / 659 (75.4%) | 81.5% | 44 / 100 |
+| Mix | 668 / 990 (67.5%) | 345 / 990 (34.8%) | 39.0% | 1 / 100 |
+
+Row C is the one to compare with published runs. Row A's Eq. 1 is not given: each
+`resume(k)` restores the demo's state, which completes the steps the policy failed.
+Mix has its own, longer cases (11 steps a task against 7.6), so it does not isolate the
+effect of the two perturbations. Three of its cases (7–9) have a step with no predicate
+(emptying the milk), whose 30 segments per row count as failed whatever the robot does.
+
+Segments with a shifted object, over Random_Disturbance and Mix:
+
+| Shifted object | Row A | Row C |
+| --- | --- | --- |
+| the step's own | 415 / 579 (71.7%) | 249 / 588 (42.3%) |
+| one no step uses | 627 / 777 (80.7%) | 387 / 778 (49.7%) |
+
+Sixteen Mix rollouts (14 of row A, 2 of row C; cases 2 and 5), whose planner was killed when
+the machine ran out of memory, ran again with fewer at a time, and the repeats are what is
+counted: 141 of their 184 segments passed, against 137 the first time. One row C rollout
+(Mix/case5, seed 6) reached the 3 h limit set on a rollout and finished on its second try.
+
+With and without replanning on a small batch (row A, `Random_Disturbance` cases 1, 3, 6 and 9,
 seeds 0 and 1; segments passed):
 
 | Shifted object | Replanning | `--no-shift-replan` |
@@ -907,6 +936,8 @@ finger still touching the last object, from where HPP does not plan.
 | Controller | `OSC_POSE`, the benchmark's |
 | Planning time | not counted; the simulator waits |
 | Budget | 150 steps a segment, including holding still and replans |
+| Between segments | row A: the benchmark's `resume(k)`; row C: nothing, a failure carries on |
+| HPP | 9.1.0, built from source in the container |
 
 **Differences from the benchmark**
 
@@ -976,22 +1007,44 @@ The scores are equal, the errors are not:
 
 The prompt was fixed before scoring and not tuned to these results.
 
-**Small batch** (cases 1 and 7 of each condition, seeds 0 and 1; segments passed, all with
-5 mm / 1° noise). Not the row's result: that is 100 rollouts per condition.
+**Results**: `results/2026-12-27-r7b-rowb-claude-opus-5-6.json` and
+`…-r7b-rowb-qwen3-vl-8b-instruct.json`, all six conditions, 10 cases × seeds 0–9, 600
+rollouts for each model that wrote the goals. Segments passed:
 
-| Condition | Benchmark's goals | `claude-opus-5-6`'s | `qwen3-vl:8b-instruct`'s |
+| Condition | Row A (exact poses, benchmark's goals) | Row B, `claude-opus-5-6`'s goals | Row B, `qwen3-vl:8b-instruct`'s goals |
 | --- | --- | --- | --- |
-| Ideal | 21 / 26 | 18 / 26 | 14 / 26 |
-| Random_Disturbance | 21 / 26 | 19 / 26 | 17 / 26 |
-| Observation_Mismatching | 16 / 22 | 14 / 22 | 14 / 22 |
-| Mix | 17 / 36 | 17 / 36 | 17 / 36 |
-| Memory_Exploration | 20 / 44 | 20 / 44 | 20 / 44 |
-| Memory_Execution | 30 / 40 | 30 / 40 | 26 / 40 |
-| All | 125 / 194 | 118 / 194 | 108 / 194 |
+| Ideal | 713 / 760 (93.8%) | 577 / 760 (75.9%) | 541 / 760 (71.2%) |
+| Random_Disturbance | 649 / 760 (85.4%) | 564 / 760 (74.2%) | 526 / 760 (69.2%) |
+| Observation_Mismatching | 617 / 660 (93.5%) | 518 / 660 (78.5%) | 483 / 660 (73.2%) |
+| Mix | 668 / 990 (67.5%) | 621 / 990 (62.7%) | 600 / 990 (60.6%) |
+| Memory_Exploration | not run | 796 / 1190 (66.9%) | 784 / 1190 (65.9%) |
+| Memory_Execution | not run | 659 / 1070 (61.6%) | 624 / 1070 (58.3%) |
+| All six | | 3735 / 5430 (68.8%) | 3558 / 5430 (65.5%) |
 
-In these cases both models got only the pours into bowls wrong. One wrong goal can cost more
-than its own step. Rollouts also vary by a segment or so between runs with the same goals and
-seed, so small differences mean little here.
+- These are resumed segments, like row A's, so they do not compare with the published
+  numbers, and Eq. 1 is inflated here too.
+- **The model matters little once the goal is right.** Steps with the right goal pass
+  71.4% of the time with Opus's goals (3399 / 4760) and 72.2% with the local model's
+  (3428 / 4750). Opus's wrong goals still pass half the time (336 / 670), often because
+  `on` a container leaves the food where the `pour` is checked; the local model's pass
+  130 of 680, and 259 of its failed segments had no accepted goal.
+- **Noise costs picks most.** On the 2690 segments of the first four conditions with a right goal
+  (Opus's), row A passes 81% and row B 75%: picks go from 79% to 67%, `in` from 82% to 78%, while
+  `pour`, `open`, `close` and `turnon` lose nothing. The two rows also ran on different HPP builds (below).
+- Six steps have no predicate (emptying the milk, in Memory_Execution 1–3 and Mix 7–9).
+  Their 60 segments per model count as failed.
+- On the 4940 segments where both models wrote the same goal, the two runs agree on 97%.
+- **The memory conditions do not test memory here.** The pose source knows where every
+  object is, noise aside, also inside a closed drawer, so nothing has to be searched for
+  or remembered.
+
+These rollouts ran on GitHub's `ubuntu-24.04-arm` runners (`.github/workflows/robocerebra.yml`,
+[run 52034696954](https://github.com/thanhndv212/long-tamp/actions/runs/52034696954)), with HPP
+9.0.2 from PyPI. On the same 24 rollouts, that setup and the container with HPP 9.1.0 each passed 116 of
+202 segments, with 2 lost and 2 gained. To run it again, push a branch named `ci/robocerebra…`; the workflow runs the
+commit in its `CODE_REF`, and `ci_setup.sh` installs HPP and the simulator. Then join the
+artifacts' files with `evaluate.py --merge … --compact`, which leaves out the lists of candidate
+handles.
 
 **Assumptions**: as in the table above, except
 
@@ -1000,6 +1053,7 @@ seed, so small differences mean little here.
 | Object poses | the simulator's plus Gaussian noise, 5 mm along and 1° about each axis, independent each step (20 Hz) |
 | Goals | written by the model from each step's text; steps are already split by the benchmark |
 | Object names | given: the scene's own list, without looking at an image |
+| HPP | 9.0.2 from PyPI, on GitHub's arm64 runners |
 
 ### Published results on RoboCerebra
 
@@ -1027,23 +1081,25 @@ task in one go, without resuming. Success, % (best Ideal in bold):
 not the page text. Check them against the PDF before citing.
 ‡ The columns are mapped by SparkVLA's HPE row, which repeats Table 3.
 
-Our Ideal numbers, from rows A and C and the demo replay:
+Ours, Eq. 1, 100 rollouts per condition, each run through without a resume:
 
-| | Ideal |
-| --- | --- |
-| **HPP policy, uninterrupted, Eq. 1 (row C)** | **61.4%** |
-| HPP mission, one per rollout, Eq. 1 (row D) | 64.3% |
-| HPP policy, uninterrupted, rollouts with every step done (row C) | 8 / 100 |
-| HPP policy, supported segments passed | 603 / 710 (84.9%) |
-| HPP policy, all segments passed (unsupported counted as failed) | 603 / 760 (79.3%) |
-| HPP policy, rollout success (mean over cases) | 69% |
-| Demo replay, subtasks completed | 56 / 76 (73.7%) |
+| | Ideal | Random_Disturbance | Observation_Mismatching | Mix |
+| --- | --- | --- | --- | --- |
+| **HPP policy (row C)** | **83.0%** | **68.2%** | **81.5%** | **39.0%** |
+| HPP mission, one per rollout (row D) | 81.2% | – | – | – |
+
+The nearest published rows are the ones given the ground-truth plan: 31.23 (OpenVLA) and
+26.58 (π0-fast) on Ideal, 19.26 and 26.55 on Mix. The best published Ideal is SparkVLA's
+46.38, and its Mix 48.52. Row A (resumed) and row B (resumed, noisy poses, written goals)
+count segments and have no published counterpart.
 
 These numbers don't compare like-for-like:
 
-- **Inputs.** The HPP policy reads each segment's goal predicates and the exact
+- **Inputs.** In row C the HPP policy reads each segment's goal predicates and the exact
   scene state, so it should be compared with the ground-truth-plan rows, not the
-  VLM-planner rows. The VLAs work from camera images.
+  VLM-planner rows. The VLAs work from camera images. We have no row that is both
+  uninterrupted and without exact state, so none that beats or loses to a VLA on equal
+  terms.
 - **Resuming.** Row A starts every segment from the official `resume(k)`
   state, so an early failure doesn't carry into later segments. Row C runs each
   task through without stopping, as the published rollouts do, and is the
@@ -1054,8 +1110,8 @@ These numbers don't compare like-for-like:
 - **Unit.** Row A's unit is a segment, and theirs is a key state transition. The
   two usually coincide, but not always. Row C's Eq. 1 counts the benchmark's goal
   predicates.
-- **Coverage.** We have only run Ideal; Mix and the Memory settings are still to
-  do.
+- **Coverage.** Rows A and C cover four conditions, row D Ideal, and row B all six. We have no
+  Eq. 1 figure for the memory conditions, so none for the paper's six-condition average.
 
 [RoboCerebra]: https://arxiv.org/abs/2506.06677
 [SparkVLA]: https://arxiv.org/abs/2608.16172
