@@ -69,6 +69,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A model client drops the JSON schema for later calls only when asking without it worked,
   not after any rejected request (#143).
+- Contact grasps hold again with MuJoCo 4.1 and later (#264): the fingers closed through the
+  object, because the backend changed the geoms' collision bits but not the per-body ones
+  that MuJoCo now skips pairs by.
 
 ## [0.9.1] - 2026-12-13
 
