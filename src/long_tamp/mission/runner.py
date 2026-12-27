@@ -63,6 +63,11 @@ from .domain import MissionDomain, MissionScene, Move
 #: someone is still working there.
 MAX_WORLD_REPLANS = 3
 
+#: How far from its believed pose [m, rad] the object a hand missed is taken
+#: where it is seen. Tighter than a drift tolerance: a small error may be why
+#: it was missed. Within it, the pose the plan's constraints gave it is kept.
+MISSED_BY = (0.005, 0.05)
+
 #: Seconds of path time between two samples of ``trajectory.json``.
 TRAJECTORY_DT = 0.05
 
@@ -383,6 +388,10 @@ class MissionRunner:
         compared again, and one that moved is reported. A held object is
         believed to be in its gripper: one seen further away than that is only
         reported, in the result's ``disagreements`` (ADR-0018).
+
+        A grasp that missed is retried with the objects where
+        ``object_source`` sees them; without one, where ``backend``'s
+        ``observed_config`` has them.
         """
         source = object_source if object_source is not None else backend
         away = None
@@ -472,7 +481,7 @@ class MissionRunner:
             and self.domain.retry(failure)
             and not retry_world_drift(failure)
         ):
-            self.recover_missed_grasp(run, backend, failure)
+            self.recover_missed_grasp(run, backend, failure, object_source, away)
         return {
             "success": result.success,
             "seconds": round(time.time() - t_mission, 2),
@@ -1004,12 +1013,20 @@ class MissionRunner:
             raise
 
     def recover_missed_grasp(
-        self, run: MissionRun, backend: Any, failure: dict[str, Any]
+        self,
+        run: MissionRun,
+        backend: Any,
+        failure: dict[str, Any],
+        source: Any = None,
+        away: Callable[[Sequence[float]], dict[str, Displacement]] | None = None,
     ) -> None:
         """After ``grasp_missed`` (#128): open the hand that missed, undo the
         step's grasps and the missed one in the grasp tracker, and take the
         robot and the objects where the backend observes them, so the retry
-        picks the object where it is."""
+        picks the object where it is.
+
+        With an object ``source``, only the robot comes from the backend: the
+        objects are where the source sees them (#263, ``_see_missed``)."""
         missed = [
             atom.args
             for atom in map(parse_atom, failure.get("facts", []))
@@ -1036,18 +1053,77 @@ class MissionRunner:
             if str(held.get(gripper, "")).startswith(f"{obj}/"):
                 del held[gripper]
         MissionCheckpoint.restore_grasps(tracker, held)
+        if source is not None:
+            # Belief to fall back on: the step's start. ``run.q`` is where its
+            # plan ends, with the missed object in the hand.
+            run.q = list(run.step_q.get(failure["step"], run.q))
         observe = getattr(backend, "observed_config", None)
-        # With the objects: the one the hand missed has moved.
-        observed = observe(run.q, True) if observe is not None else None
+        # With the objects: the one the hand missed has moved. A source of
+        # their poses goes first: a backend may know what no camera sees.
+        observed = observe(run.q, source is None) if observe is not None else None
         if observed is not None:
             run.q = self.domain.observed_start(self.scene, run.q, observed)
         if unopened:
             run.q = self.domain.opened_config(self.scene, run.q, unopened)
+        if source is not None:
+            self._see_missed(run, failure, {obj for _, obj in missed}, source, away)
         print(
             f"\n=== {failure['step']} === {', '.join(failure['facts'])}: hand opened, "
             f"world {'observed' if observed is not None else 'NOT observed'}",
             flush=True,
         )
+
+    def _see_missed(
+        self,
+        run: MissionRun,
+        failure: dict[str, Any],
+        missed: set[str],
+        source: Any,
+        away: Callable[[Sequence[float]], dict[str, Displacement]] | None,
+    ) -> None:
+        """Put the objects where ``source`` sees them for the retry of
+        ``failure``: the ``missed`` ones, even if a fixture is believed to hold
+        them (the hand may have knocked them out), and the free ones ``away``
+        finds. What can't be seen or planned from keeps its believed pose, and
+        ``run.disagreements`` says so; a refused pose also adds its facts to
+        the failure."""
+        label = failure["step"]
+        distance, angle = MISSED_BY
+        try:
+            poses = dict(source.object_poses())
+            seen = SimpleNamespace(object_poses=lambda: poses)
+            moved = {
+                name: by
+                for name, by in self._away(run.q, seen, distance, angle).items()
+                if name in missed
+            }
+            if away is not None:
+                grasps = self.planner.grasp_tracker.current_grasps
+                others = {n: d for n, d in away(run.q).items() if n not in missed}
+                moved.update(self._free_away(run, others, label, grasps))
+        except Exception as error:  # noqa: BLE001 - perception boundary
+            message = f"can't see the objects after the miss: {error}"
+            self._disagree(run, label, None, message)
+            return
+        least = self._observe_options.get("min_confidence", 0.5)
+        for name in sorted(missed):
+            if name not in poses or poses[name].confidence < least:
+                message = f"{name} was missed and is not seen: retrying where it was"
+                self._disagree(run, label, None, message)
+        if not moved:
+            return
+        observed = self._place_seen(run.q, moved)
+        if observed.ok:
+            run.q = list(observed.q)
+            return
+        failure["facts"] = [*failure["facts"], *observed.facts]
+        for rejection in observed.rejected:
+            message = (
+                f"after the miss, {rejection.object} {rejection.message}: "
+                "retrying where it was"
+            )
+            for fact in rejection.facts:
+                self._disagree(run, label, fact, message)
 
     # -- repair and supervision ----------------------------------------------
 

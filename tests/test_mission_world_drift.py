@@ -14,7 +14,7 @@ import pytest
 pytest.importorskip("pinocchio")
 pytest.importorskip("coal")
 
-from long_tamp.execution import MockBackend  # noqa: E402
+from long_tamp.execution import ExecutionStatus, Feedback, MockBackend  # noqa: E402
 from long_tamp.mission import MissionRunner, MissionScene  # noqa: E402
 from long_tamp.mission.runner import MAX_WORLD_REPLANS  # noqa: E402
 from long_tamp.tasks.refiner import Refinement  # noqa: E402
@@ -499,3 +499,119 @@ def test_displaced_refuses_to_compare_frames():
         displaced(
             {"a": at(0.0)}, {"a": at(0.0, frame="camera")}, distance=0.02, angle=0.2
         )
+
+
+# -- after a missed grasp (#263) -------------------------------------------
+
+
+class Misses(World):
+    """The hand closes on nothing at ``pick a``. ``observed_config`` knows
+    exactly where a is (``TRUTH``), which no camera does."""
+
+    TRUTH = at(0.0, 0.5)
+
+    def __init__(self, q):
+        super().__init__(q)
+        self.asked: list[bool] = []
+
+    def poll(self):
+        if self.command is not None and self.command.step_id == "pick a":
+            facts = (f"grasp_missed({GRIPPER}, a)",)
+            return ExecutionStatus.FAILURE, Feedback(message="missed", facts=facts)
+        return super().poll()
+
+    def observed_config(self, q, with_objects=False):
+        self.asked.append(with_objects)
+        q = list(q)
+        if with_objects:
+            q[0:3] = self.TRUTH.position
+        return q
+
+
+def miss(camera, **kwargs):
+    """Miss a, with ``camera`` as the object source."""
+    runner, world = mission()
+    world = Misses(runner.scene.q_init)
+    before = list(runner.scene.q_init)
+    result, _ = run(runner, world, object_source=camera, **kwargs)
+    assert not result["success"] and runner.domain.retry(result["failure"])
+    return runner, world, result, before
+
+
+class Camera:
+    """Sees ``after`` once the hand has missed, and the scene before that."""
+
+    def __init__(self, **after):
+        self.after, self.reads = after, 0
+
+    def object_poses(self):
+        self.reads += 1
+        if self.reads == 1:  # before "pick a"
+            return {}
+        if "error" in self.after:
+            raise RuntimeError(self.after["error"])
+        return dict(self.after)
+
+
+def test_a_retry_aims_where_the_source_saw_the_object():
+    runner, world, result, _ = miss(Camera(a=at(0.0, 0.3)))
+    # The joints come from the backend, a from the camera.
+    assert world.asked == [False]
+    for q in (result["final_config"], runner.scene.q_init):
+        assert xyz(q, "a")[:2] == pytest.approx([0.0, 0.3])
+    assert result["disagreements"] == []
+
+
+def test_without_a_source_the_backend_says_where_the_object_is():
+    _, world, result, _ = miss(None)
+    assert world.asked == [True]
+    assert xyz(result["final_config"], "a")[1] == pytest.approx(0.5)
+
+
+def test_a_missed_object_is_moved_by_less_than_a_drift():
+    # 1 cm is no drift at a 2 cm tolerance, but enough to miss the grasp; the
+    # same centimetre on b, which nobody missed, changes nothing.
+    _, _, result, before = miss(Camera(a=at(0.01), b=at(0.21)))
+    q = result["final_config"]
+    assert xyz(q, "a")[0] == pytest.approx(0.01)
+    assert xyz(q, "b") == pytest.approx(xyz(before, "b"))
+
+
+def test_another_object_seen_elsewhere_is_moved_too():
+    _, _, result, _ = miss(Camera(a=at(0.0, 0.3), b=at(0.0, -0.3)))
+    assert xyz(result["final_config"], "b")[:2] == pytest.approx([0.0, -0.3])
+
+
+@pytest.mark.parametrize(
+    "camera, said",
+    [
+        (Camera(b=at(0.2)), "a was missed and is not seen"),
+        (Camera(a=at(0.0, 0.3, confidence=0.1)), "a was missed and is not seen"),
+        (Camera(error="unplugged"), "can't see the objects after the miss: unplugged"),
+    ],
+)
+def test_a_missed_object_nobody_sees_is_retried_where_it_was(camera, said):
+    _, _, result, before = miss(camera)
+    assert xyz(result["final_config"], "a") == pytest.approx(xyz(before, "a"))
+    (seen,) = result["disagreements"]
+    assert seen["step"] == "pick a" and seen["facts"] == []
+    assert said in seen["message"]
+
+
+def test_a_refused_pose_keeps_the_belief_and_adds_its_cause():
+    runner, _, result, before = miss(Camera(a=at(0.39)))  # inside c
+    assert xyz(result["final_config"], "a") == pytest.approx(xyz(before, "a"))
+    assert runner.scene.q_init == before
+    facts = result["failure"]["facts"]
+    assert facts[0].startswith("grasp_missed(")
+    assert "penetrates(a, c)" in facts
+    assert "penetrates(a, c)" in [
+        f for d in result["disagreements"] for f in d["facts"]
+    ]
+
+
+def test_the_source_is_used_without_the_drift_check():
+    camera = Camera(a=at(0.0, 0.3))
+    camera.reads = 1  # nothing looks before the step
+    _, _, result, _ = miss(camera, max_object_drift=None)
+    assert xyz(result["final_config"], "a")[:2] == pytest.approx([0.0, 0.3])
