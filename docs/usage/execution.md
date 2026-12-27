@@ -226,6 +226,18 @@ again after that, up to three replans per step.
   which has no poses before its first command unless you call `reset(q)`.
 - **Tolerance:** keep it above the noise of the source.
 
+**After a missed grasp**, the retry takes the robot's joints from the backend and the objects from
+`object_source`, with or without `max_object_drift`:
+
+| The object the hand missed | The retry |
+|---|---|
+| is seen more than 5 mm (or 3°) from where it was believed | aims where it is seen |
+| is not seen, or the source fails | aims where it was believed; `disagreements` says so |
+| is seen where it can't be, inside another body for example | the same, and `penetrates(...)` joins the failure's facts |
+
+Without an `object_source`, the objects come from the backend's `observed_config`. In MuJoCo those
+are the exact poses, which no camera gives you.
+
 With your own `PlanExecutor`, pass `moved_objects(nodes)` (name -> `Displacement`, which
 `displaced(expected, seen, ...)` computes) and `on_world_drift(nodes, moved)`, which returns the
 new commands. Without the second, the step fails with reason `world_drift`. `before_commit(nodes)`

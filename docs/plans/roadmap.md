@@ -312,7 +312,7 @@ Object poses from sensors feed the predicates and the planning scene, and an obj
 Extended after the exit test, before 0.11.0:
 
 - [x] [#262](https://github.com/thanhndv212/long-tamp/issues/262) Check what a step released, and the world after the last step
-- [ ] [#263](https://github.com/thanhndv212/long-tamp/issues/263) Missed-grasp recovery from the object source, not the simulator's poses
+- [x] [#263](https://github.com/thanhndv212/long-tamp/issues/263) Missed-grasp recovery from the object source, not the simulator's poses
 - [ ] [#264](https://github.com/thanhndv212/long-tamp/issues/264) Exit test with contact grasps and more misses
 - [ ] [#265](https://github.com/thanhndv212/long-tamp/issues/265) Exit test on synthetic images
 

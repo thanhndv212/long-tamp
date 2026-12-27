@@ -34,6 +34,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   are recorded, so one dropped in the last step no longer ends in success. After the last step
   every free object is compared, and one that moved is in `disagreements`. `PlanExecutor` takes
   `before_commit`.
+- Missed grasps are retried from the object source (#263): with `run_mission(object_source=...)`
+  the robot's joints still come from the backend, but the objects from the source, not from
+  `observed_config(like, True)`. An object that is not seen, or seen where it can't be, keeps its
+  believed pose and is in `disagreements`. `perception_batch.py` takes `--miss` and `--grasp`.
 - The M9 exit test (#141): `script/screw_assembly/perception_batch.py` pushes a part mid-mission
   under a noisy simulated camera and checks that every seed completes or escalates cleanly
   (10/10 completed); the `m9_seeds` input of `pypi.yml` runs it on GitHub, one machine per

@@ -10,8 +10,8 @@ on:
           Run only the M9 exit test (#141) on these seeds, a JSON list such as
           [1,2,3]; empty runs the usual jobs
         default: ""
-      m9_push:
-        description: "With m9_seeds: push by DX,DY,DZ metres on every seed"
+      m9_args:
+        description: "With m9_seeds: more perception_batch.py options, e.g. --grasp contact"
         default: ""
   # The slow planning jobs below are a monthly check (1st of the month);
   # run them on demand with `gh workflow run pypi.yml --ref <branch>`.
@@ -142,10 +142,10 @@ jobs:
         working-directory: script/screw_assembly
         env:
           SEED: ${{ matrix.seed }}
-          PUSH: ${{ inputs.m9_push }}
+          ARGS: ${{ inputs.m9_args }}
         run: |
           python build_scene.py --parts 2
-          python perception_batch.py --first "$SEED" --seeds 1 ${PUSH:+"--push=$PUSH"} --out perception
+          python perception_batch.py --first "$SEED" --seeds 1 $ARGS --out perception
       - uses: actions/upload-artifact@v7
         if: always()
         with:
