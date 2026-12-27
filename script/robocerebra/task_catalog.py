@@ -28,9 +28,11 @@ CATALOG = RESULTS / "case-catalog.json"
 DOC = HERE.parents[1] / "docs" / "plans" / "robocerebra-tasks.md"
 BLOB = "https://github.com/thanhndv212/long-tamp/blob/main"
 
-# The rounds with per-step results, oldest first: (label, results file, row,
-# what changed). Rows: A per segment from the official resume(k), C straight
-# through without resets, D one mission over the whole goal.
+PERTURBED = "Random_Disturbance, Observation_Mismatching and Mix"
+# The rounds with per-step results: (label, results file, row, what changed).
+# Rows: A per segment from the official resume(k), B as A with noisy poses and
+# goals written from the step text, C straight through without resets, D one
+# mission over the whole goal.
 ROUNDS = [
     ("R4", "2026-10-25-r4-ideal-hpp.json", "A", "HPP segment policy, pick/in/on"),
     ("R5", "2026-10-29-r5-ideal-hpp-pour.json", "A", "adds pour"),
@@ -41,6 +43,20 @@ ROUNDS = [
     ("R12", "2026-11-03-r12-ideal-hpp-articulated.json", "A", "adds open/close/turnon"),
     ("R13", "2026-11-03-r13-ideal-hpp-continuous.json", "C", "adds open/close/turnon"),
     ("R14", "2026-11-03-r14-ideal-hpp-mission.json", "D", "adds open/close/turnon"),
+    ("R7a-A", "2026-12-27-r7a-perturbed-hpp.json", "A", PERTURBED),
+    ("R7a-C", "2026-12-27-r7a-perturbed-hpp-continuous.json", "C", PERTURBED),
+    (
+        "R7b-opus",
+        "2026-12-27-r7b-rowb-claude-opus-5-6.json",
+        "B",
+        "all six conditions, noisy poses, goals written by Claude Opus 5.6",
+    ),
+    (
+        "R7b-qwen",
+        "2026-12-27-r7b-rowb-qwen3-vl-8b-instruct.json",
+        "B",
+        "all six conditions, noisy poses, goals written by qwen3-vl:8b-instruct",
+    ),
 ]
 REPLAY = "2026-10-17-r1-replay-ideal-demo.json"
 EXPORT = "2026-10-18-r2-scene-export.json"
@@ -55,8 +71,10 @@ ISSUES = {
     "R4": 159,
     "R5": 160,
     "R6": 161,
-    "R7a": 247,
-    "R7b": 162,
+    "R7a-A": 247,
+    "R7a-C": 247,
+    "R7b-opus": 162,
+    "R7b-qwen": 162,
     "R8": 163,
     "R9": 186,
     "R10": 187,
@@ -65,21 +83,6 @@ ISSUES = {
     "R13": 161,
     "R14": 161,
 }
-# Rounds on the roadmap with no results yet: what they add, and what waits on them.
-NOT_RUN = [
-    (
-        "R7a",
-        "A, C",
-        "Random_Disturbance, Observation_Mismatching and Mix, with the simulator's object poses",
-        "planner results on the {shifted} cases of these conditions",
-    ),
-    (
-        "R7b",
-        "B",
-        "all six conditions, with camera poses (#151) and goals from the step text (#145)",
-        "planner results on the {memory} Memory cases, and row B everywhere",
-    ),
-]
 ISSUE_URL = "https://github.com/thanhndv212/long-tamp/issues"
 GALLERY = RESULTS / "rollout-gallery"
 GRASP_GALLERY = RESULTS / "r3-grasp-gallery"
@@ -143,8 +146,9 @@ def step_labels(entry: dict) -> list[list[str]]:
 
 def step_tally(record: dict, row: str, entry: dict) -> list:
     """Per step, the rollouts that got it done and the rollouts run, or
-    ``None`` where the round did not attempt it (unsupported). Row A: the
-    segment's own check, from ``resume(k)``. Row C: the benchmark's
+    ``None`` where the round did not attempt it (unsupported, or step 0 of a
+    lagging instruction). Rows A and B: the segment's own check, from
+    ``resume(k)``. Row C: the benchmark's
     ``Completed subtask`` messages, wherever in the rollout they came.
     Row D records no such messages: the mission's execution of the step
     succeeded (it may not have registered; the case total is the
@@ -168,6 +172,8 @@ def step_tally(record: dict, row: str, entry: dict) -> list:
             if index >= len(segments):
                 continue
             if segments[index].get("policy", {}).get("status") == "unsupported":
+                continue
+            if segments[index].get("lagged"):
                 continue
             tried += 1
             if row == "C":
@@ -302,9 +308,9 @@ def build(out: Path) -> None:
         "- **Rows:** A runs each step from the official `resume(k)` state, so a step's",
         "  result does not depend on the ones before it. C runs the steps straight through",
         "  with no resets (a dropped object stays dropped). D hands the whole goal to the",
-        "  mission runner, which orders and repairs the steps itself. B is A with the",
-        "  object poses from the simulated camera and the goals written from the step",
-        "  text, not from the simulator; no round has run it yet (R7b).",
+        "  mission runner, which orders and repairs the steps itself. B is A with noise",
+        "  (5 mm, 1\u00b0) on the simulator's object poses and the goals written by a model",
+        "  from the step text; the poses are not camera detections.",
         "- **Cells** are rollouts that got the step done over rollouts that tried it",
         f"  (✅ all, 🟡 some, ❌ none, {NONE} not attempted: the predicate is unsupported, e.g.",
         "  `open`/`turnon` before R12, #161). Row C counts a step done when",
@@ -377,6 +383,8 @@ def build(out: Path) -> None:
         summary = data.get("summary", {})
         if row == "A":
             headline = f"{summary.get('supported_segment_success_rate', 0):.0%} of supported steps done"
+        elif row == "B":
+            headline = f"{summary['supported_segment_success_rate']:.0%} of steps done"
         else:
             headline = (
                 f"{summary.get('completed_share', 0):.0%} of each rollout's goal done"
@@ -389,11 +397,6 @@ def build(out: Path) -> None:
         table.append(
             (label, row, change, f"[`{name}`]({path})", len(data["cases"]), headline)
         )
-    memory = sum(case.startswith("Memory_") for case in catalog)
-    shifted = sum(not case.startswith(("Ideal/", "Memory_")) for case in catalog)
-    for label, row, change, waits in NOT_RUN:
-        waits = waits.format(memory=memory, shifted=shifted)
-        table.append((label, row, change, "not run yet", NONE, f"waits on it: {waits}"))
     table.sort(key=lambda r: int(re.search(r"\d+", r[0])[0]))
     for label, row, change, results, cases, headline in table:
         issue = f"[#{ISSUES[label]}]({ISSUE_URL}/{ISSUES[label]})"
@@ -425,13 +428,15 @@ def build(out: Path) -> None:
             if record is None:
                 cells.append("")
                 continue
-            if row == "A":
+            if row in "AB":
                 tally = [t for t in step_tally(record, row, entry) if t is not None]
                 done = sum(d for d, _ in tally)
                 tried = sum(t for _, t in tally)
             else:
-                done = sum(r["total_completed"] for r in record["rollouts"])
-                tried = sum(r["total"] for r in record["rollouts"])
+                # A lagging instruction's step 0 is done at the start and not scored.
+                lagged = sum(r.get("excluded", 0) for r in record["rollouts"])
+                done = sum(r["total_completed"] for r in record["rollouts"]) - lagged
+                tried = sum(r["total"] for r in record["rollouts"]) - lagged
             cells.append(f"{done}/{tried}" if tried else NONE)
         demo = resume = ""
         if case in replay:
@@ -457,8 +462,8 @@ def build(out: Path) -> None:
         )
     lines += [
         "",
-        "Each cell sums the case's steps over its rollouts (10 seeds). Row A: steps done",
-        "over steps tried, leaving out unsupported ones. Rows C and D: the benchmark's",
+        "Each cell sums the case's steps over its rollouts (10 seeds). Rows A and B: steps",
+        "done over steps tried, leaving out unsupported ones. Rows C and D: the benchmark's",
         "own count, every predicate of the goal over every rollout (the paper's Eq. 1",
         "before averaging). R1 counts checked steps, one replay a case. R2: ✅ when the",
         "export matched MuJoCo (no missing shape or surface, no contact disagreeing, the",
@@ -517,16 +522,7 @@ def build(out: Path) -> None:
                 "",
                 f"Grasp handles (R3): {record['handles']} on its {record['objects']} objects.",
             ]
-        if not case.startswith("Ideal/"):
-            label = "R7b" if case.startswith("Memory_") else "R7a"
-            lines += [
-                "",
-                (
-                    f"Not run by a planner round yet: its condition waits on {label}"
-                    f" ([#{ISSUES[label]}]({ISSUE_URL}/{ISSUES[label]}))."
-                ),
-            ]
-        elif not ran:
+        if not ran:
             lines += ["", "Not run by a planner round yet."]
         lines.append("")
     lines += [

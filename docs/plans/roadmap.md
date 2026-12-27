@@ -174,10 +174,10 @@ and none is SO-101-specific; screw assembly stays the reference track (ADR-0003)
 M8 is the gate for the missions: M9 and M10 (except #147) can start alongside M7 and M8, and
 M12 gives a sim showcase before the real-arm one. The open benchmark (M11, #156–#163) grew
 ahead of the rest: its env server needs M7's remote backend (#125), its first runs need M8,
-and it brought one new library feature, articulated objects (#161). Its Ideal condition is
-in. Disturbance, mismatch and mix with privileged state (#247, rows A and C) need only M9's
-observed poses (#137); the simulated-camera runs of all six conditions (#162, row B) also
-wait on M9's camera (#151) and M10's goal writer (#145). None of it needs the SO-101 arm.
+and it brought one new library feature, articulated objects (#161). All six
+conditions are in: disturbance, mismatch and mix with privileged state (#247, rows A and C)
+needed M9's observed poses (#137), and the runs of all six with noisy poses (#162, row B) also
+M9's camera (#151) and M10's goal writer (#145). None of it needed the SO-101 arm.
 
 ```mermaid
 flowchart LR
@@ -189,15 +189,15 @@ flowchart LR
   SIM["#152 SO-101 stacking in sim (M12)"]
   R1["#156 env server ✓"]
   R2["#157 scene exporter ✓"]
-  R3["#158 grasps"]
+  R3["#158 grasps ✓"]
   R4["#159 Ideal subset ✓"]
   R5["#160 pour ✓"]
   R6["#161 articulated objects ✓"]
-  R7A["#247 disturbance, mismatch, mix<br/>(rows A and C)"]
-  R7["#162 six conditions,<br/>sim camera (row B)"]
-  R8["#163 continuous variant + tables<br/>(row C on Ideal)"]
-  R9["#186 mission per rollout<br/>(row D on Ideal)"]
-  X["#154 M11 exit"]
+  R7A["#247 disturbance, mismatch, mix ✓<br/>(rows A and C)"]
+  R7["#162 six conditions ✓<br/>noisy poses (row B)"]
+  R8["#163 continuous variant + tables ✓<br/>(row C)"]
+  R9["#186 mission per rollout ✓<br/>(row D on Ideal)"]
+  X["#154 M11 exit ✓"]
   X2["#214 M12 exit"]
   S1[S1 SO-101 backend]
   S2[S2 vision]
@@ -247,7 +247,7 @@ flowchart LR
   class R1,R2,R3,R4,R5,R6,R7A,R7,R8,R9,X bench
   classDef done fill:#c8e6c9,stroke:#1b5e20,stroke-width:3px,color:#000
   classDef partial fill:#f1f8e9,stroke:#1b5e20,stroke-width:2px,stroke-dasharray:5 3,color:#000
-  class M8,R1,R2,R3,R4,R5,R6,R8,R9 done
+  class M8,R1,R2,R3,R4,R5,R6,R7A,R7,R8,R9,X done
   class M7 partial
   linkStyle 16,17,18,22,23,25 stroke:#e65100,stroke-width:3px
   linkStyle 0,1,2,3,5,6,7,10,11,12,13,26,27,29,33,34 stroke:#0d47a1,stroke-width:3px
@@ -259,8 +259,7 @@ Blue: the simulated benchmark path (RoboCerebra, #156–#163 and #186, closing M
 Uncoloured nodes are the library milestones and the sim showcase (M12, closing with #214).
 Green: done. Pale green, dashed: partly done (M7 waits on its real-robot exit run;
 see each milestone for what is left).
-Rows C and D are in on Ideal only; the other conditions wait on #247 (rows A and C) and
-#162 (row B).
+Row D ran on Ideal only; rows A and C on the four conditions without memory, row B on all six.
 
 ## M7 — Hardware execution: remote backends and grippers (0.12.0)
 
@@ -351,8 +350,8 @@ Images in the gateway, local open models, VLM roles and learned-policy skills, p
 An adapter to an open simulated benchmark, so long_tamp is measured against published methods. Gated on M8 and #125. Until 2026-11-10 this milestone also held the SO-101 sim showcase; that is now M12.
 
 - [x] [#150](https://github.com/thanhndv212/long-tamp/issues/150) Choose the open simulated benchmark
-- [ ] [#153](https://github.com/thanhndv212/long-tamp/issues/153) Open benchmark adapter and baseline runs
-- [ ] [#154](https://github.com/thanhndv212/long-tamp/issues/154) M11 exit test, RoboCerebra results for all six conditions
+- [x] [#153](https://github.com/thanhndv212/long-tamp/issues/153) Open benchmark adapter and baseline runs
+- [x] [#154](https://github.com/thanhndv212/long-tamp/issues/154) M11 exit test, RoboCerebra results for all six conditions
 
 **Benchmark: RoboCerebra** (NeurIPS 2025 D&B, chosen in #150; comparison in [sim-benchmark-selection.md](sim-benchmark-selection.md)). It is long-horizon (about 9
 subtasks per task) and scores random disturbances and plan–observation mismatch, which is
@@ -369,10 +368,12 @@ planner-based entry has been published. #153 is split into:
 - [x] [#160](https://github.com/thanhndv212/long-tamp/issues/160) R5 Pour action
 - [x] [#161](https://github.com/thanhndv212/long-tamp/issues/161) R6 Articulated objects: drawers, doors, knobs
       (rows A, C and D on Ideal: R12–R14, every fixture step supported)
-- [ ] [#247](https://github.com/thanhndv212/long-tamp/issues/247) R7a Disturbance, mismatch and mix with privileged state (rows A and C; needs #137)
-- [ ] [#162](https://github.com/thanhndv212/long-tamp/issues/162) R7b All six conditions with the simulated camera (row B; needs #247, #151, #145)
+- [x] [#247](https://github.com/thanhndv212/long-tamp/issues/247) R7a Disturbance, mismatch and mix with privileged state (rows A and C; needs #137)
+      (row C by Eq. 1: Random_Disturbance 68.2%, Observation_Mismatching 81.5%, Mix 39.0%)
+- [x] [#162](https://github.com/thanhndv212/long-tamp/issues/162) R7b All six conditions with the simulated camera (row B; needs #247, #151, #145)
+      (noisy ground-truth poses, not detections: 68.8% of segments with Claude Opus 5.6's goals, 65.5% with qwen3-vl:8b-instruct's)
 - [x] [#163](https://github.com/thanhndv212/long-tamp/issues/163) R8 Continuous variant and results tables
-      (row C on Ideal in: 83.0% by Eq. 1; the other conditions wait on #247)
+      (row C on Ideal in: 83.0% by Eq. 1; the other conditions in #247)
 - [x] [#186](https://github.com/thanhndv212/long-tamp/issues/186) R9 Whole-task planning on `long_tamp.mission` (row D)
       (row D on Ideal in: 81.2% by Eq. 1; follow-ups #187 place on an object done, #188 flat-object grasp, #189 held start in collision, #190 tracker stall)
 
@@ -396,10 +397,14 @@ unsupported: row A passes 713 of 760 segments (93.8%), row C completes 83.0% and
 81.2%, with 44 and 46 of 100 rollouts with every step done
 (`script/robocerebra/results/2026-11-03-r12-ideal-hpp-articulated.json`,
 `…-r13-ideal-hpp-continuous.json`, `…-r14-ideal-hpp-mission.json`; these also take in
-#158, #188, #190, #194 and #195). The other five conditions (#247,
-then #162) are the critical path to the full table.
+#158, #188, #190, #194 and #195). The other five conditions came in on 2026-12-27 (#247 and
+#162; tables and assumptions in `script/robocerebra/README.md`).
 
-**Exit test:** RoboCerebra results for all six conditions committed with seeds (row B, simulated camera); rows A (privileged state) and C (continuous variant) cover the four without the memory conditions, which privileged state makes trivial. Each row comes with an assumptions table and is compared with the published numbers.
+**Exit test:** RoboCerebra results for all six conditions committed with seeds (row B, simulated camera: noisy ground-truth poses); rows A (privileged state) and C (continuous variant) cover the four without the memory conditions, which privileged state makes trivial. Each row comes with an assumptions table and is compared with the published numbers.
+
+**Release gates (2026-12-27, PyPI wheels on GitHub, 0.10.0 on the same machines):** V3 passed, 10/10 missions, 0/140 replanning blocks, 10/10 recoveries, median 512 s (0.10.0: 508 s); V4 passed, all scenarios and kill-and-resume runs. Results: `script/screw_assembly/results/2026-12-27-release-0.11.0-*.json` and `script/twin/results/2026-12-27-release-0.11.0-twin-scenarios.json`.
+
+**Released as 0.11.0 on 2026-12-27.**
 
 ## M12 — SO-101 simulation showcase (0.14.0)
 

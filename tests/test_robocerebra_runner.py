@@ -226,3 +226,30 @@ def test_merge_results_joins_seeds_and_counts_supported_segments():
     )
     with pytest.raises(ValueError, match="continuous runs mixed"):
         merge_results([parts[0], continuous])
+
+
+def test_compact_merge_leaves_out_the_candidate_handles(tmp_path):
+    import json
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    def policy(env, info, segment, limit):
+        actions = Statused(np.tile([1.0, 0, 0, 0, 0, 0, 1], (10, 1)), "planned")
+        actions.info.update(handles=["a", "b"], tried=["a"])
+        return actions
+
+    part = evaluate_cases(
+        FakeEnv(), ["Ideal/case2"], policy, seeds=[0], step_limit=20
+    )
+    (tmp_path / "part.json").write_text(json.dumps(part))
+    script = Path(__file__).parents[1] / "script/robocerebra/evaluate.py"
+    out = tmp_path / "out.json"
+    command = [sys.executable, script, "--merge", tmp_path / "part.json"]
+    subprocess.run(
+        [*command, "--compact", "--out", out], check=True, capture_output=True
+    )
+    merged = json.loads(out.read_text())
+    assert merged["summary"]["segments"] == part["summary"]["segments"]
+    for segment in merged["cases"]["Ideal/case2"]["rollouts"][0]["segments"]:
+        assert segment["policy"] == {"status": "planned", "tried": ["a"]}

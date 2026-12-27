@@ -42,6 +42,9 @@ joined afterwards::
 
     python script/robocerebra/evaluate.py Ideal/case1 --rollouts 1 --seed 3 ... --out parts/case1-s3.json
     python script/robocerebra/evaluate.py --merge parts/*.json --out results/<date>-ideal-hpp.json
+
+``--compact`` with ``--merge`` keeps the file small: no indentation, and no list
+of every candidate handle.
 """
 
 from __future__ import annotations
@@ -84,6 +87,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("cases", nargs="*", help="cases such as Ideal/case1")
     parser.add_argument("--policy", help="import path module:callable")
     parser.add_argument("--merge", nargs="+", metavar="JSON", help="join earlier results instead of running")
+    parser.add_argument(
+        "--compact", action="store_true", help="with --merge, leave out each segment's list of candidate handles"
+    )
     parser.add_argument("--rollouts", type=int, default=10)
     parser.add_argument("--seed", type=int, default=0, help="first rollout seed")
     parser.add_argument("--step-limit", type=int, default=150)
@@ -128,7 +134,7 @@ def main(argv: list[str] | None = None) -> int:
         result["policy"] = policies[0]
         result["seeds"] = sorted({seed for part in parts for seed in part.get("seeds", [])})
         result["protocol"] = parts[0].get("protocol")
-        return _write(result, Path(args.out))
+        return _write(_without_handles(result) if args.compact else result, Path(args.out), compact=args.compact)
     if args.mission and (args.policy or args.continuous):
         parser.error("--mission takes neither --policy nor --continuous")
     noise = PoseNoise(args.pose_noise / 1000, math.radians(args.angle_noise))
@@ -172,6 +178,14 @@ def main(argv: list[str] | None = None) -> int:
     return _write(result, Path(args.out))
 
 
+def _without_handles(value: Any) -> Any:
+    """``value`` without the policies' ``handles``: every candidate of every plan,
+    a third of a results file. The ones ``tried`` stay."""
+    if isinstance(value, dict):
+        return {key: _without_handles(item) for key, item in value.items() if key != "handles"}
+    return [_without_handles(item) for item in value] if isinstance(value, list) else value
+
+
 def _run_missions(
     env: RoboCerebraClient, cases: list[str], seeds: list[int], step_factor: int, lookahead: bool = True
 ) -> dict[str, Any]:
@@ -196,9 +210,10 @@ def _run_missions(
     }
 
 
-def _write(result: dict[str, Any], output: Path) -> int:
+def _write(result: dict[str, Any], output: Path, compact: bool = False) -> int:
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    text = json.dumps(result, separators=(",", ":")) if compact else json.dumps(result, indent=2)
+    output.write_text(text + "\n", encoding="utf-8")
     print(json.dumps(result["summary"], indent=2))
     print(f"wrote {output}")
     return 0
