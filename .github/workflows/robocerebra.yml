@@ -1,7 +1,7 @@
 name: RoboCerebra rollouts
 
-# RoboCerebra row B (#162) on GitHub's runners. Each job runs one condition's rollouts, one
-# process per (case, seed), and uploads one JSON a rollout. Not part of a PR's checks: it runs
+# RoboCerebra row B (#162) on GitHub's runners. Each job runs one case's rollouts, one process
+# a seed, and uploads one JSON a rollout. arm64, like the machine the other rows ran on. Not part of a PR's checks: it runs
 # only when `ci/robocerebra*` is pushed.
 on:
   push:
@@ -16,20 +16,19 @@ concurrency:
 env:
   # The code the rollouts run: the commit the local row B runs are frozen at.
   CODE_REF: ebd734c
-  GOALS: script/robocerebra/results/2026-12-26-goals-qwen3-vl-8b-instruct.json
-  CASES: "1 7"
-  SEEDS: "0 1"
-  JOBS: "3"
+  SEEDS: "0 1 2 3 4 5 6 7 8 9"
 
 jobs:
   rollouts:
     strategy:
       fail-fast: false
+      max-parallel: 16  # of the account's 20, so that PR checks still get runners
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm]
+        goals: [qwen3-vl-8b-instruct, claude-opus-5-6]
         condition: [Ideal, Random_Disturbance, Observation_Mismatching, Mix, Memory_Exploration, Memory_Execution]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 180
+        case: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 358
     steps:
       - uses: actions/checkout@v7
         with:
@@ -48,27 +47,32 @@ jobs:
           sudo apt-get install -y -q --no-install-recommends libegl1 libgl1 libgles2 libglib2.0-0t64 libgomp1
           script/robocerebra/ci_setup.sh "$RUNNER_TEMP/code" rc
       - name: Roll out
+        timeout-minutes: 335  # below the job's limit, so that what finished is still uploaded
         env:
           CONDITION: ${{ matrix.condition }}
+          CASE: ${{ matrix.case }}
+          GOALS: ${{ github.workspace }}/script/robocerebra/results/2026-12-26-goals-${{ matrix.goals }}.json
+          # Mix/case2 searches for butter in a drawer: 3 of its planners can fill 16 GB.
+          JOBS: ${{ matrix.condition == 'Mix' && matrix.case == 2 && 2 || 3 }}
         run: |
           export RC=$PWD/rc OUT=$PWD/out/$CONDITION-B; mkdir -p "$OUT"
           source rc/hpp.sh
           cd "$RUNNER_TEMP/code"; nproc; free -m
-          for c in $CASES; do for s in $SEEDS; do echo "$c $s"; done; done |
+          for s in $SEEDS; do echo "$CASE $s"; done |
           xargs -P "$JOBS" -L 1 bash -c '
             out=$OUT/case$0-s$1; t0=$SECONDS
-            timeout 90m python script/robocerebra/evaluate.py $CONDITION/case$0 --rollouts 1 --seed $1 \
+            timeout 3h python script/robocerebra/evaluate.py $CONDITION/case$0 --rollouts 1 --seed $1 \
               --pose-noise 5 --angle-noise 1 --goals "$GOALS" --env-sh "$RC/env.sh" \
               --policy long_tamp.eval.robocerebra_policy:hpp_policy_continuous --out $out.json > $out.log 2>&1
             code=$?; echo "$(date +%T) $CONDITION case$0 s$1 exit $code after $((SECONDS - t0)) s"
             [ $code = 0 ] || tail -25 $out.log'
           # A rollout that wrote no result, or whose planner was killed for memory, is not a result.
-          want=$(( $(echo $CASES | wc -w) * $(echo $SEEDS | wc -w) ))
+          want=$(echo $SEEDS | wc -w)
           have=$(find "$OUT" -name "*.json" -size +0 | wc -l); echo "$have/$want results"
           if grep -l "exit code -9" "$OUT"/*.log; then exit 1; fi
           [ "$have" = "$want" ]
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: ${{ matrix.condition }}-${{ matrix.os }}
+          name: ${{ matrix.goals }}.${{ matrix.condition }}.case${{ matrix.case }}
           path: out/
