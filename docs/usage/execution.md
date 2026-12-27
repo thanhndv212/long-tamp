@@ -248,7 +248,11 @@ The screw assembly checks with `--backend mujoco`: `--max-object-drift M` (defau
 `--pose-noise 2,0.6,0.05` watches the objects through a simulated camera: noise of 2 mm and
 0.6° per axis, and 5% of the objects missed; `--camera` finds them in
 [rendered images](simulation-mujoco.md#in-the-screw-cell) instead. `perception_batch.py` runs all of this over many
-seeds (the M9 exit test).
+seeds (the M9 exit test), and GitHub runs it with one machine per seed:
+
+```bash
+gh workflow run pypi.yml --ref <branch> -f m9_seeds='[1,2,3]' -f m9_args='--grasp contact'
+```
 
 ### When observation and belief disagree
 

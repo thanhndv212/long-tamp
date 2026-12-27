@@ -105,6 +105,19 @@ python kill_resume.py --seed 3 --kill-during b07-clamp_and_screw
 
 `tests/test_kill_resume.py` runs the same check in CI on a small mission without HPP.
 
+## Running both gates on GitHub
+
+V3 and V4 also run on GitHub's machines, with the PyPI wheels, against any tag or commit:
+
+```bash
+gh workflow run pypi.yml --ref <branch> -f gate_baseline=v0.9.1
+```
+
+Each V3 seed gets one machine, which runs the baseline and then the branch with the same
+wheels: the machines differ in speed, so never compare this batch with one recorded
+elsewhere. The `gate-v3` artifact holds both result files, and each `gate-v4-*` artifact one
+scenario set or kill-and-resume run. Commit them under `results/`, as for a local run.
+
 ## Baselines are per environment
 
 Timing depends heavily on the environment. The same mission ran with a median of
