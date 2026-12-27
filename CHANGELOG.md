@@ -67,6 +67,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Contact grasps no longer creep (#264): an object held by friction moved about 2 mm in the hand
+  with every arm motion, whatever the grip force, so a tool carried through a mission ended
+  too far off to drive a screw. The slip came from the time stepping; it now stays below 1 mm.
 - A model client drops the JSON schema for later calls only when asking without it worked,
   not after any rejected request (#143).
 - Contact grasps hold again with MuJoCo 4.1 and later (#264): the fingers closed through the
