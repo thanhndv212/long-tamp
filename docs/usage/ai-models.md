@@ -264,6 +264,8 @@ python3 task_screw_assembly.py --backend mujoco --ai-env FILE --goal-model API:M
 
 The roles turn the instruction into a goal and constraints. Each repair loop handles what
 the motion planner can explain. When repair gives up, the supervisor decides at goal level
-within its limits; when it can't decide, it stops with a report. `autonomy_batch.py` runs
+within its limits; when it can't decide, it stops with a report. With
+`--planner up --supervise` and no instruction there is no model: it stops with the report as
+soon as repair gives up. `autonomy_batch.py` runs
 this over many seeds with an injected failure and audits every decision (the M6 exit test).
 

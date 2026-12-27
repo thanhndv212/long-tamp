@@ -29,6 +29,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   objects the grasp tracker says are held, and `FreshPoses` those seen too long ago. A held
   object seen away from its gripper becomes the fact `seen_away(object, gripper)`, in
   `run_mission`'s `disagreements`, the supervisor's `Situation` and the escalation report.
+- The M9 exit test (#141): `script/screw_assembly/perception_batch.py` pushes a part mid-mission
+  under a noisy simulated camera and checks that every seed completes or escalates cleanly
+  (10/10 completed); the `m9_seeds` input of `pypi.yml` runs it on GitHub, one machine per
+  seed. The screw assembly takes `--pose-noise MM,DEG[,DROPOUT]`, and `--supervise` works
+  without `--instruction`: with no model it escalates as soon as repair gives up.
 - RoboCerebra's `Random_Disturbance`, `Observation_Mismatching` and `Mix` conditions (#247)
   in `evaluate_case` and `evaluate.py`: objects are shifted and the instruction lags as in
   the benchmark, seeded. An object seen to jump makes the policy plan again
