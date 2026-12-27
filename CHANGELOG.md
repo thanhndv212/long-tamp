@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-27
+
+Milestone M11: long_tamp measured on an open benchmark, RoboCerebra, on all six conditions with
+100 rollouts each. Run straight through as the published methods are, with exact poses and goals,
+it completes 83.0% of the Ideal condition's key state changes and 39.0% of Mix's. The published
+methods work from camera images, so the numbers are not like for like; the assumptions are in
+`script/robocerebra/README.md`.
+
+The library itself is unchanged since 0.10.0: this release adds results and benchmark tooling,
+which stay in the repository and are not part of the PyPI package.
+
 ### Added
 
 - RoboCerebra results for all six conditions (#247, #162, #154): rows A and C on
@@ -1477,7 +1488,8 @@ First public release, on PyPI as `long-tamp`.
   in ~18s as the *second* phase of a multi-grasp sequence but failed 6/6 draws when built as
   the *only* phase of a single-gripper session. Not root-caused.
 
-[Unreleased]: https://github.com/thanhndv212/long-tamp/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/thanhndv212/long-tamp/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/thanhndv212/long-tamp/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/thanhndv212/long-tamp/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/thanhndv212/long-tamp/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/thanhndv212/long-tamp/compare/v0.8.0...v0.9.0
