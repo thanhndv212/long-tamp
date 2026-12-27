@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-27
+
+Milestone M9: the world state comes from what a camera sees. A mission can start from
+observed object poses, notices an object that was moved, dropped or missed by the gripper,
+and replans from where it is. The exit test pushes a part mid-mission in MuJoCo: 10/10 seeds
+complete with noisy poses, with contact grasps and on rendered images.
+
+The checks are opt-in: pass `max_object_drift` (and `object_source`) to `run_mission`. Also in:
+images and vision roles for the model gateway (part of M10), and RoboCerebra's disturbance
+conditions and goal writers (part of M11, whose results come in 0.11.0).
+
 ### Added
 
 - Observed object poses (#137, ADR-0014): the `ObjectPoseSource` protocol, and
@@ -50,6 +61,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ProcessBackend` and `RemoteBackend`. The screw assembly and `perception_batch.py` take
   `--camera`, and `measure_camera.py` measures its error. 10/10 seeds completed, no
   false alarms.
+- The V3 and V4 validation gates run on GitHub on demand: the `gate_baseline` input of
+  `pypi.yml` compares a branch with any tag, both on the same machine for each seed.
 - RoboCerebra's `Random_Disturbance`, `Observation_Mismatching` and `Mix` conditions (#247)
   in `evaluate_case` and `evaluate.py`: objects are shifted and the instruction lags as in
   the benchmark, seeded. An object seen to jump makes the policy plan again
@@ -1454,7 +1467,8 @@ First public release, on PyPI as `long-tamp`.
   in ~18s as the *second* phase of a multi-grasp sequence but failed 6/6 draws when built as
   the *only* phase of a single-gripper session. Not root-caused.
 
-[Unreleased]: https://github.com/thanhndv212/long-tamp/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/thanhndv212/long-tamp/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/thanhndv212/long-tamp/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/thanhndv212/long-tamp/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/thanhndv212/long-tamp/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/thanhndv212/long-tamp/compare/v0.7.0...v0.8.0
