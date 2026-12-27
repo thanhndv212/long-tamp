@@ -86,12 +86,20 @@ class MissionRun:
     #: label -> the configuration the step was planned from: where its plan
     #: assumes the objects are.
     step_q: dict[str, list[float]] = field(default_factory=dict)
+    #: label -> where the step's plan ends: the configuration and the grasps.
+    step_end: dict[str, tuple[list[float], dict[str, str]]] = field(
+        default_factory=dict
+    )
+    #: label -> every object the step held at some point.
+    step_held: dict[str, set[str]] = field(default_factory=dict)
     #: label -> how often it was replanned because objects moved.
     world_replans: dict[str, int] = field(default_factory=dict)
     #: label -> (capability, binding), for failures execution reports later.
     steps: dict[str, tuple[str, dict[str, Any]]] = field(default_factory=dict)
-    #: Held objects seen away from their gripper (``seen_away``), in the shape
-    #: failures have. The run doesn't act on them.
+    #: What was seen against the belief, in the shape failures have: held
+    #: objects away from their gripper (``seen_away``), and free ones not where
+    #: they belong after the last step (``world_drift``). The run doesn't act
+    #: on them.
     disagreements: list[dict[str, Any]] = field(default_factory=list)
     block_index: int = 0
     failure: dict[str, Any] | None = None
@@ -368,12 +376,16 @@ class MissionRunner:
         before each step's motion with where its plan assumes them (ADR-0017).
         One further than that, or turned by more than ``max_object_turn``
         [rad], makes the step plan again from where ``object_source`` (an
-        ``ObjectPoseSource``; default: ``backend``) sees it. A held object is
+        ``ObjectPoseSource``; default: ``backend``) sees it. The objects a
+        step let go of are compared once its motion ran, too: one seen
+        elsewhere fails the step with ``world_drift(object)`` before its
+        effects are recorded. After the last step every free object is
+        compared again, and one that moved is reported. A held object is
         believed to be in its gripper: one seen further away than that is only
         reported, in the result's ``disagreements`` (ADR-0018).
         """
         source = object_source if object_source is not None else backend
-        moved_objects = None
+        away = None
         if max_object_drift is not None and backend is not None:
             # hasattr: a backend in its own process forwards its methods
             if not hasattr(source, "object_poses"):
@@ -381,8 +393,8 @@ class MissionRunner:
                     "max_object_drift needs an ObjectPoseSource: pass "
                     "object_source, or a backend with object_poses()"
                 )
-            moved_objects = partial(
-                self._moved_objects,
+            away = partial(
+                self._away,
                 source=source,
                 distance=max_object_drift,
                 angle=max_object_turn,
@@ -416,7 +428,10 @@ class MissionRunner:
             on_event=on_event,
             on_drift=lambda node, observe: self._on_drift(run, node, observe),
             moved_objects=(
-                partial(moved_objects, run) if moved_objects is not None else None
+                partial(self._moved_objects, run, away) if away is not None else None
+            ),
+            before_commit=(
+                partial(self._check_released, run, away) if away is not None else None
             ),
             on_world_drift=lambda nodes, moved: self._on_world_drift(run, nodes, moved),
             plan_ahead=plan_ahead,
@@ -437,6 +452,8 @@ class MissionRunner:
             on_event(plan_event(session.plan))  # the viewer draws this plan
         t_mission = time.time()
         result = executor.run()
+        if result.success and result.executions and away is not None:
+            self._check_end(run, away)
         if not result.success:
             print(f"\n=== {result.failed_step} stopped the mission: {result.message}")
         failure = None
@@ -560,6 +577,14 @@ class MissionRunner:
                 "facts": list(r.get("facts", [])),
             }
             raise RuntimeError(f"{label}: {r['message']}")
+        grasps = {g: h for g, h in tracker.current_grasps.items() if h}
+        run.step_end[label] = (list(run.q), grasps)
+        touched = [p.get("handle") for p in run.last_phases]
+        run.step_held[label] = {
+            handle.split("/")[0]
+            for handle in (*run.step_start[label].values(), *touched, *grasps.values())
+            if handle
+        }
         if run.executor is not None:
             for command in self.step_commands(label, run.last_phases):
                 run.executor.submit(command)
@@ -772,52 +797,155 @@ class MissionRunner:
         del executor._pending[submitted:]
         return commands
 
-    def _moved_objects(
-        self,
-        run: MissionRun,
-        nodes: list[dict[str, Any]],
-        source: Any,
-        distance: float,
-        angle: float,
+    def _away(
+        self, q: Sequence[float], source: Any, distance: float, angle: float
     ) -> dict[str, Displacement]:
-        """The free objects not where the plan of ``nodes`` assumes them. A
-        held object goes where its gripper or fixture does: one seen elsewhere
-        is a disagreement to report, not a move."""
+        """The objects ``source`` sees away from where ``q`` has them."""
         from long_tamp.planning.observed import object_poses_in
 
-        label = self._operation(nodes[0])[2]
-        holders = {h.split("/")[0]: g for g, h in run.step_start[label].items()}
         options = self._observe_options
         expected = object_poses_in(
             self.scene.task.robot.model(),
-            run.step_q[label],
+            q,
             self.scene.task.task_config.OBJECTS,
             options.get("frame", "world"),
         )
         for name, (placed, seen) in self._placed.items():
             if name in expected and _same_pose(expected[name], placed):
                 expected[name] = seen
-        away = displaced(
+        return displaced(
             expected,
             source.object_poses(),
             distance=distance,
             angle=angle,
             min_confidence=options.get("min_confidence", 0.5),
         )
-        for name in [n for n in away if n in holders]:
-            self._disagree(run, label, name, holders[name], away.pop(name))
-        return away
+
+    def _free_away(
+        self,
+        run: MissionRun,
+        away: Mapping[str, Displacement],
+        label: str,
+        grasps: Mapping[str, str | None],
+    ) -> dict[str, Displacement]:
+        """The objects of ``away`` nobody holds. A held object goes where its
+        gripper or fixture does: one seen elsewhere is a disagreement to
+        report, not a move."""
+        holders = {h.split("/")[0]: g for g, h in grasps.items() if h}
+        for name, by in away.items():
+            if name in holders:
+                holder = holders[name]
+                self._disagree(
+                    run,
+                    label,
+                    str(seen_away(name, holder)),
+                    f"{name} is held by {holder}, but seen {by} from there",
+                )
+        return {name: by for name, by in away.items() if name not in holders}
+
+    def _moved_objects(
+        self,
+        run: MissionRun,
+        away: Callable[[Sequence[float]], dict[str, Displacement]],
+        nodes: list[dict[str, Any]],
+    ) -> dict[str, Displacement]:
+        """The free objects not where the plan of ``nodes`` assumes them."""
+        label = self._operation(nodes[0])[2]
+        return self._free_away(
+            run, away(run.step_q[label]), label, run.step_start[label]
+        )
+
+    def _check_released(
+        self,
+        run: MissionRun,
+        away: Callable[[Sequence[float]], dict[str, Displacement]],
+        nodes: list[dict[str, Any]],
+    ) -> str | None:
+        """Why ``nodes``, whose motion ran, failed: an object they let go of
+        is not where they put it. The run then stands where they ended, with
+        that object where it was seen."""
+        steps = [self._operation(node) for node in nodes]
+        ran = [step for step in steps if step[2] in run.step_end]
+        if not ran:
+            return None
+        # Planned in this order, each from where the one before it ends.
+        q, grasps = run.step_end[ran[-1][2]]
+        held = {h.split("/")[0] for h in grasps.values()}
+        released = set().union(*(run.step_held[s[2]] for s in ran)) - held
+        if not released:
+            return None
+        dropped = {n: d for n, d in away(q).items() if n in released}
+        if not dropped:
+            return None
+        # The step that had it last, to blame and to retry.
+        capability, parameters, label = next(
+            s for s in reversed(ran) if run.step_held[s[2]] & set(dropped)
+        )
+        what = ", ".join(f"{name} by {d}" for name, d in dropped.items())
+        message = f"not where it was released: {what}"
+        print(f"\n=== {label} === {message}", flush=True)
+        # With plan-ahead the next step is planned already: forget it.
+        MissionCheckpoint.restore_grasps(self.planner.grasp_tracker, grasps)
+        observed = self._place_seen(q, dropped)
+        run.q = list(observed.q if observed.ok else q)
+        run.failure = {
+            "step": label,
+            "capability": capability,
+            "parameters": {k: v for k, v in parameters.items() if k != "block"},
+            "facts": [*(f"world_drift({n})" for n in dropped), *observed.facts],
+            "message": message,
+        }
+        return message
+
+    def _check_end(
+        self,
+        run: MissionRun,
+        away: Callable[[Sequence[float]], dict[str, Displacement]],
+    ) -> None:
+        """Report what is not where the finished mission leaves it. No step
+        depends on it any more, so nothing is replanned."""
+        label = list(run.steps)[-1]
+        try:
+            moved = self._free_away(
+                run, away(run.q), label, self.planner.grasp_tracker.current_grasps
+            )
+        except Exception as error:  # noqa: BLE001 - perception boundary
+            message = f"can't check the objects after the last step: {error}"
+            self._disagree(run, label, None, message)
+            return
+        for name, by in moved.items():
+            message = f"{name} is seen {by} from where the mission left it"
+            self._disagree(run, label, f"world_drift({name})", message)
+
+    def _place_seen(self, q: Sequence[float], moved: Mapping[str, Displacement]) -> Any:
+        """``q`` with the ``moved`` objects where they were seen, by the rules
+        of ``observe_start``. Accepted, the scene has them there from now on."""
+        from long_tamp.planning.observed import place_observed
+
+        seen = {name: d.pose for name, d in moved.items()}
+        robot = self.scene.task.robot
+        observed = place_observed(
+            robot.model(),
+            robot.geomModel(),
+            q,
+            SimpleNamespace(object_poses=lambda: seen),
+            list(moved),
+            **self._observe_options,
+        )
+        print(observed.report(), flush=True)
+        if observed.ok:
+            self._put_objects(observed.q, seen)
+        return observed
 
     def _disagree(
-        self, run: MissionRun, label: str, name: str, holder: str, by: Displacement
+        self, run: MissionRun, label: str, fact: str | None, message: str
     ) -> None:
-        """Report, once per step, that ``holder``'s object is seen elsewhere."""
-        fact = str(seen_away(name, holder))
+        """Report, once per step, what was seen against the belief."""
         if any(d["step"] == label and fact in d["facts"] for d in run.disagreements):
             return
-        message = f"{name} is held by {holder}, but seen {by} from there"
         print(f"\n=== {label} === {message}", flush=True)
-        run.disagreements.append({"step": label, "facts": [fact], "message": message})
+        facts = [fact] if fact else []
+        run.disagreements.append({"step": label, "facts": facts, "message": message})
 
     def _on_world_drift(
         self,
@@ -828,7 +956,7 @@ class MissionRunner:
         """Objects moved before the motion of ``nodes``: plan those steps
         again with them where they were seen. A failure leaves the run where
         the first step started."""
-        from long_tamp.planning.observed import ObservationRejected, place_observed
+        from long_tamp.planning.observed import ObservationRejected
 
         steps = [self._operation(node) for node in nodes]
         capability, parameters, label = steps[0]
@@ -853,21 +981,10 @@ class MissionRunner:
             raise give_up(
                 f"objects still moving after {MAX_WORLD_REPLANS} replans of the step"
             )
-        seen = {name: d.pose for name, d in moved.items()}
-        robot = self.scene.task.robot
-        observed = place_observed(
-            robot.model(),
-            robot.geomModel(),
-            run.q,
-            SimpleNamespace(object_poses=lambda: seen),
-            list(moved),
-            **self._observe_options,
-        )
-        print(observed.report(), flush=True)
+        observed = self._place_seen(run.q, moved)
         if not observed.ok:
             raise give_up(str(ObservationRejected(observed)), observed.facts)
         run.q = list(observed.q)
-        self._put_objects(observed.q, seen)
         # The step may no longer be the one to take: its object is elsewhere.
         state = parse_state(self.world()())
         descriptor = self.domain.descriptors()[capability]
