@@ -54,6 +54,17 @@ def test_a_push_the_camera_missed_may_be_noticed_by_the_grasp(run_dir):
     assert B.judge(result, [], "part2", run_dir)["outcome"] == "unclean"
 
 
+def test_seeing_a_missed_part_away_from_the_hand_is_no_false_alarm(run_dir):
+    away = {"facts": ["seen_away(part1, ur10_left/gripper)"]}
+    result = {"success": True, "failures": [], "disagreements": [away]}
+    drifted = B.judge(result, [drift("part1")], "part1", run_dir)
+    assert drifted["false_seen_away"] == away["facts"]
+    result["failures"] = [{"facts": ["grasp_missed(ur10_left/gripper, part1)"]}]
+    assert B.judge(result, [], "part1", run_dir)["false_seen_away"] == []
+    result["disagreements"] = [{"facts": ["seen_away(driver, ur10_right/gripper)"]}]
+    assert len(B.judge(result, [], "part1", run_dir)["false_seen_away"]) == 1
+
+
 def test_an_escalation_needs_a_cause_and_a_report(run_dir):
     failure = {"step": "part1 A0: grasp", "facts": ["world_drift(part1)"]}
     result = {

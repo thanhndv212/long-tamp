@@ -22,8 +22,8 @@ With ``--camera`` the poses come from ArUco markers in rendered images instead
 (``screw_camera.py``, #265): real occlusion and real detection errors.
 
 The gate passes when no run is unclean. The runs also measure false alarms:
-``world_drift`` for an object nobody pushed, and ``seen_away`` for a held
-object (nobody takes one out of a gripper here, so each one is false).
+``world_drift`` for an object nobody pushed, and ``seen_away`` for an object
+that is in its gripper (true only for the pushed part, when its grasp missed).
 
     python3 build_scene.py --parts 2                  # in a scratch copy
     python3 perception_batch.py --seeds 10 --par 2 --out perception
@@ -164,6 +164,8 @@ def judge(
         noticed = "world_drift"
     elif any(f.startswith("grasp_missed(") and pushed in f for f in facts):
         noticed = "grasp_missed"
+        # The hand closed on nothing: seeing the part elsewhere is right.
+        held = [f for f in held if pushed not in f]
     # The recorded facts, not the last plan's count: a repaired mission ran
     # several plans.
     screws = facts_named(run_dir / "facts.json", "screwed")

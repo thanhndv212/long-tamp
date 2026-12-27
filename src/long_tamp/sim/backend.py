@@ -264,6 +264,12 @@ class MuJoCoBackend:
         self._unit_rows[np.arange(len(self._dofs)), self._dofs] = 1.0
         self.data = mujoco.MjData(self.model)
         self._scratch = mujoco.MjData(self.model)
+        # Only the fingers of contact grasps have a priority (_grip_contacts).
+        self._grips = (
+            self.model.geom_priority > 0
+            if self.grasp == "contact"
+            else np.zeros(self.model.ngeom, dtype=bool)
+        )
         self._robot_bodies = self._bodies_outside(self._objects.values())
         self._initialized = False
         self._path: Any = None
@@ -1136,6 +1142,63 @@ class MuJoCoBackend:
         )
         return qvel
 
+    def _step_gripping(self) -> None:
+        """One physics step in which the fingers don't creep over what they
+        hold.
+
+        Friction only opposes velocity, so a velocity error that repeats every
+        step moves the object for good: 2 mm per arm motion with a plain
+        ``mj_step``, whatever the grip force. Two errors are taken out:
+
+        - The implicit integrator applies the joints' damping after the
+          contacts are solved, so the arm accelerates less than they assumed.
+          The same damping as armature (``dt * damping``) and applied force is
+          part of what they solve.
+        - A free object moves along a straight line during a step, the finger
+          along an arc. The contact asks for the finger's velocity halfway
+          through the step (half of ``Jdot * v``, which MuJoCo leaves out), not
+          at its start.
+        """
+        mujoco, model, data = self.mujoco, self.model, self.data
+        damping, armature = model.dof_damping.copy(), model.dof_armature.copy()
+        applied = data.qfrc_applied.copy()
+        model.dof_armature[:] = armature + model.opt.timestep * damping
+        model.dof_damping[:] = 0.0
+        data.qfrc_applied[:] = applied - damping * data.qvel
+        try:
+            mujoco.mj_step1(model, data)
+            self._aim_grips_mid_step()
+            mujoco.mj_step2(model, data)
+        finally:
+            model.dof_armature[:] = armature
+            model.dof_damping[:] = damping
+            data.qfrc_applied[:] = applied
+        # The gains are read from the inertia matrix: leave the real one.
+        mujoco.mj_makeM(model, data)
+        mujoco.mj_factorM(model, data)
+
+    def _aim_grips_mid_step(self) -> None:
+        mujoco, model, data = self.mujoco, self.model, self.data
+        jac = np.zeros((2, 2, 3, model.nv))  # body, linear/angular
+        for contact in data.contact:
+            row = contact.efc_address
+            if row < 0 or not self._grips[contact.geom].any():
+                continue
+            for k, geom in enumerate(contact.geom):
+                mujoco.mj_jacDot(
+                    model,
+                    data,
+                    jac[k, 0],
+                    jac[k, 1],
+                    contact.pos,
+                    model.geom_bodyid[geom],
+                )
+            frame = contact.frame.reshape(3, 3)
+            linear, angular = (jac[1] - jac[0]) @ data.qvel
+            data.efc_aref[row : row + 3] -= 0.5 * frame @ linear
+            if contact.dim > 3:
+                data.efc_aref[row + 3] -= 0.5 * float(frame[0] @ angular)
+
     def control_step(
         self, qpos_ref: np.ndarray, qvel_ref: np.ndarray, ahead: np.ndarray
     ) -> str:
@@ -1145,7 +1208,10 @@ class MuJoCoBackend:
         for name, carrier in self._carried.items():
             if carrier is None:
                 self._drive(name, ahead, qvel_ref)
-        self.mujoco.mj_step(self.model, data)
+        if self._grips.any():
+            self._step_gripping()
+        else:
+            self.mujoco.mj_step(self.model, data)
         self._t += self.model.opt.timestep
         self._clock_sim += self.model.opt.timestep
         if self.record is not None and self._clock_sim >= self._next_frame:
