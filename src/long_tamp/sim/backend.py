@@ -427,6 +427,14 @@ class MuJoCoBackend:
                 model.geom_contype[g], model.geom_conaffinity[g] = 0, 2
             else:
                 model.geom_contype[g], model.geom_conaffinity[g] = 0, 0
+        # The compiler keeps each body's OR of its geoms' bits, and MuJoCo 4.1+
+        # skips body pairs by it: stale, the fingers close through the object.
+        model.body_contype[:] = 0
+        model.body_conaffinity[:] = 0
+        np.bitwise_or.at(model.body_contype, model.geom_bodyid, model.geom_contype)
+        np.bitwise_or.at(
+            model.body_conaffinity, model.geom_bodyid, model.geom_conaffinity
+        )
 
     @staticmethod
     def _subtrees(model: Any, roots) -> set[int]:
