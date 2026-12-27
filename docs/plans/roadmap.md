@@ -402,6 +402,10 @@ unsupported: row A passes 713 of 760 segments (93.8%), row C completes 83.0% and
 
 **Exit test:** RoboCerebra results for all six conditions committed with seeds (row B, simulated camera: noisy ground-truth poses); rows A (privileged state) and C (continuous variant) cover the four without the memory conditions, which privileged state makes trivial. Each row comes with an assumptions table and is compared with the published numbers.
 
+**Release gates (2026-12-27, PyPI wheels on GitHub, 0.10.0 on the same machines):** V3 passed, 10/10 missions, 0/140 replanning blocks, 10/10 recoveries, median 512 s (0.10.0: 508 s); V4 passed, all scenarios and kill-and-resume runs. Results: `script/screw_assembly/results/2026-12-27-release-0.11.0-*.json` and `script/twin/results/2026-12-27-release-0.11.0-twin-scenarios.json`.
+
+**Released as 0.11.0 on 2026-12-27.**
+
 ## M12 — SO-101 simulation showcase (0.14.0)
 
 [Milestone 12](https://github.com/thanhndv212/long-tamp/milestone/12)
