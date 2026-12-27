@@ -1,0 +1,325 @@
+{
+  "date": "2026-12-27",
+  "validation": "#265 exit test on synthetic images: perception_batch.py --camera, a part pushed mid-mission, seen through markers in rendered frames",
+  "environment": "GitHub Actions ubuntu-latest, Python 3.11, PyPI HPP wheels, OSMesa rendering, one machine per seed; https://github.com/thanhndv212/long-tamp/actions/runs/52091087629",
+  "command": "gh workflow run pypi.yml --ref feature/265-synthetic-images -f m9_seeds='[1,2,3,4,5,6,7,8,9,10]' -f m9_args='--camera'",
+  "scene": "two-part screw assembly, weld grasps, --max-object-drift 0.02",
+  "notes": "Poses come from ArUco markers in rendered frames, no noise added. How well the camera sees the cell: 2026-12-27-m9-camera-error.json. The pushes are those of the noisy-pose test (2026-12-27-m9-exit-test.json).",
+  "summary": {
+    "runs": 10,
+    "expected": 10,
+    "completed": 10,
+    "escalated": 0,
+    "unclean": 0,
+    "noticed": {
+      "world_drift": 10,
+      "grasp_missed": 0
+    },
+    "steps": 120,
+    "false_world_drift": 0,
+    "false_seen_away": 0,
+    "gate": "PASS"
+  },
+  "runs": [
+    {
+      "seed": 1,
+      "pushed": "part1",
+      "push_mm": [
+        -2.3,
+        -29.0,
+        0.0
+      ],
+      "injected": "move",
+      "source": "camera",
+      "noise": null,
+      "grasp": "weld",
+      "exit": 0,
+      "wall_s": 454.0,
+      "outcome": "completed",
+      "why": null,
+      "noticed": "world_drift",
+      "world_drift_events": [
+        "moved since the step was planned: part1 by 29 mm, 0 deg: replanning"
+      ],
+      "false_world_drift": 0,
+      "false_seen_away": [],
+      "screws_driven": 4,
+      "screws_expected": 4,
+      "steps": 12,
+      "task_replans": 0,
+      "retries": 0,
+      "facts": [],
+      "mission_s": 446.79
+    },
+    {
+      "seed": 2,
+      "pushed": "part2",
+      "push_mm": [
+        -0.8,
+        53.7,
+        0.0
+      ],
+      "injected": "move",
+      "source": "camera",
+      "noise": null,
+      "grasp": "weld",
+      "exit": 0,
+      "wall_s": 269.4,
+      "outcome": "completed",
+      "why": null,
+      "noticed": "world_drift",
+      "world_drift_events": [
+        "moved since the step was planned: part2 by 54 mm, 0 deg: replanning"
+      ],
+      "false_world_drift": 0,
+      "false_seen_away": [],
+      "screws_driven": 4,
+      "screws_expected": 4,
+      "steps": 12,
+      "task_replans": 0,
+      "retries": 0,
+      "facts": [],
+      "mission_s": 263.91
+    },
+    {
+      "seed": 3,
+      "pushed": "part1",
+      "push_mm": [
+        -6.8,
+        -32.1,
+        0.0
+      ],
+      "injected": "move",
+      "source": "camera",
+      "noise": null,
+      "grasp": "weld",
+      "exit": 0,
+      "wall_s": 322.9,
+      "outcome": "completed",
+      "why": null,
+      "noticed": "world_drift",
+      "world_drift_events": [
+        "moved since the step was planned: part1 by 32 mm, 0 deg: replanning"
+      ],
+      "false_world_drift": 0,
+      "false_seen_away": [],
+      "screws_driven": 4,
+      "screws_expected": 4,
+      "steps": 12,
+      "task_replans": 0,
+      "retries": 0,
+      "facts": [],
+      "mission_s": 317.03
+    },
+    {
+      "seed": 4,
+      "pushed": "part2",
+      "push_mm": [
+        -13.5,
+        32.1,
+        0.0
+      ],
+      "injected": "move",
+      "source": "camera",
+      "noise": null,
+      "grasp": "weld",
+      "exit": 0,
+      "wall_s": 363.3,
+      "outcome": "completed",
+      "why": null,
+      "noticed": "world_drift",
+      "world_drift_events": [
+        "moved since the step was planned: part2 by 35 mm, 0 deg: replanning"
+      ],
+      "false_world_drift": 0,
+      "false_seen_away": [],
+      "screws_driven": 4,
+      "screws_expected": 4,
+      "steps": 12,
+      "task_replans": 0,
+      "retries": 0,
+      "facts": [],
+      "mission_s": 356.1
+    },
+    {
+      "seed": 5,
+      "pushed": "part1",
+      "push_mm": [
+        -3.9,
+        -43.7,
+        0.0
+      ],
+      "injected": "move",
+      "source": "camera",
+      "noise": null,
+      "grasp": "weld",
+      "exit": 0,
+      "wall_s": 305.9,
+      "outcome": "completed",
+      "why": null,
+      "noticed": "world_drift",
+      "world_drift_events": [
+        "moved since the step was planned: part1 by 44 mm, 0 deg: replanning"
+      ],
+      "false_world_drift": 0,
+      "false_seen_away": [],
+      "screws_driven": 4,
+      "screws_expected": 4,
+      "steps": 12,
+      "task_replans": 0,
+      "retries": 0,
+      "facts": [],
+      "mission_s": 300.67
+    },
+    {
+      "seed": 6,
+      "pushed": "part2",
+      "push_mm": [
+        -2.7,
+        48.8,
+        0.0
+      ],
+      "injected": "move",
+      "source": "camera",
+      "noise": null,
+      "grasp": "weld",
+      "exit": 0,
+      "wall_s": 241.0,
+      "outcome": "completed",
+      "why": null,
+      "noticed": "world_drift",
+      "world_drift_events": [
+        "moved since the step was planned: part2 by 49 mm, 1 deg: replanning"
+      ],
+      "false_world_drift": 0,
+      "false_seen_away": [],
+      "screws_driven": 4,
+      "screws_expected": 4,
+      "steps": 12,
+      "task_replans": 0,
+      "retries": 0,
+      "facts": [],
+      "mission_s": 236.59
+    },
+    {
+      "seed": 7,
+      "pushed": "part1",
+      "push_mm": [
+        -12.7,
+        -34.7,
+        0.0
+      ],
+      "injected": "move",
+      "source": "camera",
+      "noise": null,
+      "grasp": "weld",
+      "exit": 0,
+      "wall_s": 250.1,
+      "outcome": "completed",
+      "why": null,
+      "noticed": "world_drift",
+      "world_drift_events": [
+        "moved since the step was planned: part1 by 37 mm, 0 deg: replanning"
+      ],
+      "false_world_drift": 0,
+      "false_seen_away": [],
+      "screws_driven": 4,
+      "screws_expected": 4,
+      "steps": 12,
+      "task_replans": 0,
+      "retries": 0,
+      "facts": [],
+      "mission_s": 243.41
+    },
+    {
+      "seed": 8,
+      "pushed": "part2",
+      "push_mm": [
+        -0.6,
+        31.8,
+        0.0
+      ],
+      "injected": "move",
+      "source": "camera",
+      "noise": null,
+      "grasp": "weld",
+      "exit": 0,
+      "wall_s": 430.8,
+      "outcome": "completed",
+      "why": null,
+      "noticed": "world_drift",
+      "world_drift_events": [
+        "moved since the step was planned: part2 by 32 mm, 0 deg: replanning"
+      ],
+      "false_world_drift": 0,
+      "false_seen_away": [],
+      "screws_driven": 4,
+      "screws_expected": 4,
+      "steps": 12,
+      "task_replans": 0,
+      "retries": 0,
+      "facts": [],
+      "mission_s": 425.14
+    },
+    {
+      "seed": 9,
+      "pushed": "part1",
+      "push_mm": [
+        -9.4,
+        -38.9,
+        0.0
+      ],
+      "injected": "move",
+      "source": "camera",
+      "noise": null,
+      "grasp": "weld",
+      "exit": 0,
+      "wall_s": 236.0,
+      "outcome": "completed",
+      "why": null,
+      "noticed": "world_drift",
+      "world_drift_events": [
+        "moved since the step was planned: part1 by 40 mm, 0 deg: replanning"
+      ],
+      "false_world_drift": 0,
+      "false_seen_away": [],
+      "screws_driven": 4,
+      "screws_expected": 4,
+      "steps": 12,
+      "task_replans": 0,
+      "retries": 0,
+      "facts": [],
+      "mission_s": 230.15
+    },
+    {
+      "seed": 10,
+      "pushed": "part2",
+      "push_mm": [
+        -8.6,
+        42.1,
+        0.0
+      ],
+      "injected": "move",
+      "source": "camera",
+      "noise": null,
+      "grasp": "weld",
+      "exit": 0,
+      "wall_s": 314.8,
+      "outcome": "completed",
+      "why": null,
+      "noticed": "world_drift",
+      "world_drift_events": [
+        "moved since the step was planned: part2 by 43 mm, 1 deg: replanning"
+      ],
+      "false_world_drift": 0,
+      "false_seen_away": [],
+      "screws_driven": 4,
+      "screws_expected": 4,
+      "steps": 12,
+      "task_replans": 0,
+      "retries": 0,
+      "facts": [],
+      "mission_s": 305.86
+    }
+  ]
+}

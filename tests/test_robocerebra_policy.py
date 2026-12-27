@@ -1090,3 +1090,79 @@ def test_an_untracked_grasp_says_where_and_which_joint():
     planner.kin.ik = lambda *args, **kwargs: None
     assert planner._tracked([0.0] * 7, np.stack([np.eye(4)] * 4)) is None
     assert planner.untracked == "pose 0 of 4 not reached"
+
+
+def test_spread_adds_the_best_grasp_of_each_lean_left_out():
+    from types import SimpleNamespace
+
+    from long_tamp.eval.robocerebra_grasps import _spread
+
+    lean = lambda y, score: SimpleNamespace(
+        approach=np.array([-0.0, y, -0.8]), score=score
+    )
+    left = [lean(-0.6, 1.5), lean(-0.6, 1.4)]
+    more_left, right, better_right = lean(-0.6, 1.3), lean(0.6, 1.0), lean(0.6, 1.2)
+    up = lean(0.1, 1.1)
+    leaning = [*left, more_left, right, better_right, up]
+    assert _spread(leaning, 2, 4) == [better_right, up]
+    assert _spread(leaning, 2, 1) == [better_right]
+    assert _spread(left, 2, 4) == []
+
+
+def direct_planner(blocked):
+    """A planner whose arm is its TCP's position, two handles, and a problem
+    where ``blocked(position)`` configurations collide."""
+    from contextlib import contextmanager
+    from types import SimpleNamespace
+
+    def tcp(arm):
+        T = np.eye(4)
+        T[:3, 3] = arm
+        return T
+
+    planner = object.__new__(SegmentPlanner)
+    planner.target, planner.held = "pot_1", False
+    planner.handles = ["grasp_0", "grasp_1"]
+    rows = [
+        {"name": "grasp_0", "handle_xyzquat": [0.0, 0.0, 0.0, 0, 0, 0, 1]},
+        {"name": "grasp_1", "handle_xyzquat": [0.2, 0.0, 0.0, 0, 0, 0, 1]},
+    ]
+    planner.scene = SimpleNamespace(
+        manifest={"grasp_handles": {"pot_1": {"handles": rows}}}
+    )
+    planner._arm_index, planner._object_index = [0, 1, 2], list(range(3, 10))
+    planner.kin = SimpleNamespace(
+        lower=np.full(3, -5.0),
+        upper=np.full(3, 5.0),
+        tcp=tcp,
+        ik=lambda arm, T: T[:3, 3],
+    )
+
+    class Problem:
+        def isConfigValid(self, q):
+            hit = blocked(np.asarray(q)[:3])
+            return not hit, "Collision between object panda/a and pot_1/b"
+
+    @contextmanager
+    def validations():
+        yield Problem()
+
+    planner._validations = validations
+    return planner, [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0, 0, 0, 1]
+
+
+def test_direct_moves_the_hand_straight_to_the_first_handle_it_reaches():
+    planner, q = direct_planner(lambda p: False)
+    handle, grasp = planner._direct(q)
+    transit, insert = grasp["tcp"]
+    assert handle == "grasp_0"
+    np.testing.assert_allclose(transit[-1][:3, 3], [1.0, 0.0, -0.05])
+    np.testing.assert_allclose(insert[0], transit[-1])
+    np.testing.assert_allclose(insert[-1][:3, 3], [1.0, 0.0, 0.0], atol=1e-12)
+    np.testing.assert_allclose(grasp["final_config"][:3], insert[-1][:3, 3])
+
+    # The first handle's approach collides: the second is taken.
+    planner, q = direct_planner(lambda p: abs(p[0] - 1.0) < 1e-6 and p[2] > -0.02)
+    assert planner._direct(q)[0] == "grasp_1"
+    planner, q = direct_planner(lambda p: p[0] > 0.5)
+    assert planner._direct(q) is None

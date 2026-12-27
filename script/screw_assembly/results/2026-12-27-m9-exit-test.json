@@ -1,0 +1,333 @@
+{
+  "date": "2026-12-27",
+  "validation": "#141 M9 exit test: perception_batch.py, a noisy simulated camera and a part pushed mid-mission in MuJoCo",
+  "environment": "GitHub Actions ubuntu-latest, Python 3.11, PyPI HPP wheels, one machine per seed; https://github.com/thanhndv212/long-tamp/actions/runs/52028282844",
+  "command": "gh workflow run pypi.yml --ref feature/141-m9-exit-test -f m9_seeds='[1,2,3,4,5,6,7,8,9,10]'",
+  "scene": "two-part screw assembly, weld grasps, --max-object-drift 0.02",
+  "notes": "Camera: MuJoCo's poses with Gaussian noise of 2 mm and 0.6 deg per axis and 5% misses, not rendered images. escalation_check is a separate run whose push puts part 2 inside part 1, to see a stop. A first trial of seed 1 pushed the part into the jig, 10 mm away, and escalated the same way (run 52028086903); the pushes were then limited to where the part fits.",
+  "summary": {
+    "runs": 10,
+    "expected": 10,
+    "completed": 10,
+    "escalated": 0,
+    "unclean": 0,
+    "noticed": {
+      "world_drift": 10,
+      "grasp_missed": 0
+    },
+    "steps": 120,
+    "false_world_drift": 0,
+    "false_seen_away": 0,
+    "gate": "PASS"
+  },
+  "runs": [
+    {
+      "seed": 1,
+      "pushed": "part1",
+      "push_mm": [
+        -2.3,
+        -29.0,
+        0.0
+      ],
+      "noise": "2,0.6,0.05",
+      "exit": 0,
+      "wall_s": 228.2,
+      "outcome": "completed",
+      "why": null,
+      "noticed": "world_drift",
+      "world_drift_events": [
+        "moved since the step was planned: part1 by 30 mm, 0 deg: replanning"
+      ],
+      "false_world_drift": 0,
+      "false_seen_away": [],
+      "screws_driven": 4,
+      "screws_expected": 4,
+      "steps": 12,
+      "task_replans": 0,
+      "retries": 0,
+      "facts": [],
+      "mission_s": 223.46
+    },
+    {
+      "seed": 2,
+      "pushed": "part2",
+      "push_mm": [
+        -0.8,
+        53.7,
+        0.0
+      ],
+      "noise": "2,0.6,0.05",
+      "exit": 0,
+      "wall_s": 192.9,
+      "outcome": "completed",
+      "why": null,
+      "noticed": "world_drift",
+      "world_drift_events": [
+        "moved since the step was planned: part2 by 58 mm, 1 deg: replanning"
+      ],
+      "false_world_drift": 0,
+      "false_seen_away": [],
+      "screws_driven": 4,
+      "screws_expected": 4,
+      "steps": 12,
+      "task_replans": 0,
+      "retries": 0,
+      "facts": [],
+      "mission_s": 188.18
+    },
+    {
+      "seed": 3,
+      "pushed": "part1",
+      "push_mm": [
+        -6.8,
+        -32.1,
+        0.0
+      ],
+      "noise": "2,0.6,0.05",
+      "exit": 0,
+      "wall_s": 325.7,
+      "outcome": "completed",
+      "why": null,
+      "noticed": "world_drift",
+      "world_drift_events": [
+        "moved since the step was planned: part1 by 33 mm, 1 deg: replanning"
+      ],
+      "false_world_drift": 0,
+      "false_seen_away": [],
+      "screws_driven": 4,
+      "screws_expected": 4,
+      "steps": 12,
+      "task_replans": 0,
+      "retries": 0,
+      "facts": [],
+      "mission_s": 320.31
+    },
+    {
+      "seed": 4,
+      "pushed": "part2",
+      "push_mm": [
+        -13.5,
+        32.1,
+        0.0
+      ],
+      "noise": "2,0.6,0.05",
+      "exit": 0,
+      "wall_s": 360.9,
+      "outcome": "completed",
+      "why": null,
+      "noticed": "world_drift",
+      "world_drift_events": [
+        "moved since the step was planned: part2 by 33 mm, 1 deg: replanning"
+      ],
+      "false_world_drift": 0,
+      "false_seen_away": [],
+      "screws_driven": 4,
+      "screws_expected": 4,
+      "steps": 12,
+      "task_replans": 0,
+      "retries": 0,
+      "facts": [],
+      "mission_s": 355.81
+    },
+    {
+      "seed": 5,
+      "pushed": "part1",
+      "push_mm": [
+        -3.9,
+        -43.7,
+        0.0
+      ],
+      "noise": "2,0.6,0.05",
+      "exit": 0,
+      "wall_s": 210.6,
+      "outcome": "completed",
+      "why": null,
+      "noticed": "world_drift",
+      "world_drift_events": [
+        "moved since the step was planned: part1 by 44 mm, 1 deg: replanning"
+      ],
+      "false_world_drift": 0,
+      "false_seen_away": [],
+      "screws_driven": 4,
+      "screws_expected": 4,
+      "steps": 12,
+      "task_replans": 0,
+      "retries": 0,
+      "facts": [],
+      "mission_s": 206.3
+    },
+    {
+      "seed": 6,
+      "pushed": "part2",
+      "push_mm": [
+        -2.7,
+        48.8,
+        0.0
+      ],
+      "noise": "2,0.6,0.05",
+      "exit": 0,
+      "wall_s": 224.1,
+      "outcome": "completed",
+      "why": null,
+      "noticed": "world_drift",
+      "world_drift_events": [
+        "moved since the step was planned: part2 by 49 mm, 1 deg: replanning"
+      ],
+      "false_world_drift": 0,
+      "false_seen_away": [],
+      "screws_driven": 4,
+      "screws_expected": 4,
+      "steps": 12,
+      "task_replans": 0,
+      "retries": 0,
+      "facts": [],
+      "mission_s": 220.28
+    },
+    {
+      "seed": 7,
+      "pushed": "part1",
+      "push_mm": [
+        -12.7,
+        -34.7,
+        0.0
+      ],
+      "noise": "2,0.6,0.05",
+      "exit": 0,
+      "wall_s": 307.8,
+      "outcome": "completed",
+      "why": null,
+      "noticed": "world_drift",
+      "world_drift_events": [
+        "moved since the step was planned: part1 by 36 mm, 1 deg: replanning"
+      ],
+      "false_world_drift": 0,
+      "false_seen_away": [],
+      "screws_driven": 4,
+      "screws_expected": 4,
+      "steps": 12,
+      "task_replans": 0,
+      "retries": 0,
+      "facts": [],
+      "mission_s": 303.39
+    },
+    {
+      "seed": 8,
+      "pushed": "part2",
+      "push_mm": [
+        -0.6,
+        31.8,
+        0.0
+      ],
+      "noise": "2,0.6,0.05",
+      "exit": 0,
+      "wall_s": 415.0,
+      "outcome": "completed",
+      "why": null,
+      "noticed": "world_drift",
+      "world_drift_events": [
+        "moved since the step was planned: part2 by 35 mm, 0 deg: replanning"
+      ],
+      "false_world_drift": 0,
+      "false_seen_away": [],
+      "screws_driven": 4,
+      "screws_expected": 4,
+      "steps": 12,
+      "task_replans": 0,
+      "retries": 0,
+      "facts": [],
+      "mission_s": 409.48
+    },
+    {
+      "seed": 9,
+      "pushed": "part1",
+      "push_mm": [
+        -9.4,
+        -38.9,
+        0.0
+      ],
+      "noise": "2,0.6,0.05",
+      "exit": 0,
+      "wall_s": 227.2,
+      "outcome": "completed",
+      "why": null,
+      "noticed": "world_drift",
+      "world_drift_events": [
+        "moved since the step was planned: part1 by 39 mm, 1 deg: replanning"
+      ],
+      "false_world_drift": 0,
+      "false_seen_away": [],
+      "screws_driven": 4,
+      "screws_expected": 4,
+      "steps": 12,
+      "task_replans": 0,
+      "retries": 0,
+      "facts": [],
+      "mission_s": 222.29
+    },
+    {
+      "seed": 10,
+      "pushed": "part2",
+      "push_mm": [
+        -8.6,
+        42.1,
+        0.0
+      ],
+      "noise": "2,0.6,0.05",
+      "exit": 0,
+      "wall_s": 179.7,
+      "outcome": "completed",
+      "why": null,
+      "noticed": "world_drift",
+      "world_drift_events": [
+        "moved since the step was planned: part2 by 44 mm, 1 deg: replanning"
+      ],
+      "false_world_drift": 0,
+      "false_seen_away": [],
+      "screws_driven": 4,
+      "screws_expected": 4,
+      "steps": 12,
+      "task_replans": 0,
+      "retries": 0,
+      "facts": [],
+      "mission_s": 175.66
+    }
+  ],
+  "escalation_check": {
+    "seed": 2,
+    "pushed": "part2",
+    "push_mm": [
+      0.0,
+      -100.0,
+      0.0
+    ],
+    "noise": "2,0.6,0.05",
+    "exit": 1,
+    "wall_s": 29.9,
+    "outcome": "escalated",
+    "why": "part2 A0: grasp: world_drift(part2), penetrates(part2, part1), world_drift(part2), penetrates(part2, part1), world_drift(part2), penetrates(part2, part1), world_drift(part2), penetrates(part2, part1)",
+    "noticed": "world_drift",
+    "world_drift_events": [
+      "moved since the step was planned: part2 by 96 mm, 1 deg: replanning",
+      "moved since the step was planned: part2 by 96 mm, 1 deg: replanning",
+      "moved since the step was planned: part2 by 96 mm, 1 deg: replanning"
+    ],
+    "false_world_drift": 0,
+    "false_seen_away": [],
+    "screws_driven": 0,
+    "screws_expected": 4,
+    "steps": 4,
+    "task_replans": 2,
+    "retries": 3,
+    "facts": [
+      "world_drift(part2)",
+      "penetrates(part2, part1)",
+      "world_drift(part2)",
+      "penetrates(part2, part1)",
+      "world_drift(part2)",
+      "penetrates(part2, part1)",
+      "world_drift(part2)",
+      "penetrates(part2, part1)"
+    ],
+    "mission_s": 25.63
+  }
+}

@@ -175,6 +175,11 @@ class RoboCerebraClient:
         """The benchmark's mid-episode resume to the start of ``step``."""
         return self._call("resume", step)
 
+    def shift_object(self, obj: str, y: float) -> dict[str, Any]:
+        """Put ``obj`` at ``y`` in the world, the rest of its state kept, as
+        the benchmark's disturbance does."""
+        return self._call("shift_object", obj, float(y))
+
     def step(self, actions: Any) -> dict[str, Any]:
         """Apply one action (7,) or a chunk (N, 7) of ``OSC_POSE`` actions."""
         return self._call("step", np.asarray(actions, dtype=float))

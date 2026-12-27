@@ -139,7 +139,8 @@ in order.
 7. **Execute.** The path goes to the execution backend (MuJoCo, playback, or a robot) under
    `run_command`: retries while busy, heartbeats, a deadline scaled to the path's duration
    ([ADR-0004](adr/0004-execution-contract.md)). Before it runs, a drift check compares the
-   robot with the path's start and replans if they differ. With `plan_ahead`, the next step
+   robot with the path's start, and optionally the objects with where the plan assumes them
+   ([ADR-0017](adr/0017-object-drift.md)), and replans if they differ. With `plan_ahead`, the next step
    plans while this one moves.
 8. **Record.** Effects that no sensor can see later (a screw driven) are recorded only after
    the motion ran. Every status change goes to `events.jsonl`.
@@ -210,7 +211,9 @@ that.
 
 | Role | Proposes | Checked by |
 |---|---|---|
-| Grounder | which scene objects an instruction means | known objects |
+| Grounder | which scene objects an instruction means (from names, or images too) | known objects |
+| Outcome verifier | whether a step did what it declares, from before and after images | only declared effects; can fail a step, never pass one |
+| Failure diagnoser | the cause of a failure, from an image | a closed list of facts |
 | Goal writer | goal literals | syntax, vocabulary, the task planner finding a plan |
 | Plan reviewer | constraints, blocked bindings (never steps) | the planner validating them |
 | Execution supervisor | retry / relax goal / abort / escalate | allowed actions; a relaxed goal must be a strict subset |
@@ -280,9 +283,9 @@ commit.
 
 | What | Where it lives | What porting it takes |
 |---|---|---|
-| The headless mission command: `--replan`, `--resume`, `--inject-failure/-drift/-miss`, `--instruction … --supervise`, `--summary`, `--check`, `--plan-ahead`, `--concurrent`, `--remote`, `--grasp contact`, `--sim-record` | `task_screw_assembly.main()`, about 450 lines | a `python -m long_tamp.mission run --domain …` next to `ui` and `serve` (which only run the chat-driven mission) |
+| The headless mission command: `--replan`, `--resume`, `--inject-failure/-drift/-miss/-move`, `--instruction … --supervise`, `--summary`, `--check`, `--plan-ahead`, `--concurrent`, `--remote`, `--grasp contact`, `--sim-record` | `task_screw_assembly.main()`, about 450 lines | a `python -m long_tamp.mission run --domain …` next to `ui` and `serve` (which only run the chat-driven mission) |
 | Seeding HPP's shooter (libc `srand`), pinocchio, NumPy and `random` | `seed_everything` | a library helper; every HPP mission needs it to be reproducible |
-| Fault injection around a backend: bump a joint, move an object, just before a step | `DriftInjector`, `MissInjector` | `execution/` wrappers; they use only `disturb` / `displace`, which `MuJoCoBackend` has |
+| Fault injection around a backend: bump a joint, move an object, just before or after a step | `DriftInjector`, `MissInjector`, `MoveInjector` | `execution/` wrappers; they use only `disturb` / `displace`, which `MuJoCoBackend` has |
 | MuJoCo grasp wiring: the grip table, weld or contact grasps, finger pads | `grip_table`, `weld_grasps`, `contact_grasps`, `robotiq_pads` | a `sim/` helper from a `FingerClosureTable` and the gripper models (the pad size is already on `GripperModel`) |
 | Replanning from the observed world, keeping carried objects as planned; opening hands | `observed_start`, `screw_mission.opened_config` | `BaseMissionDomain` defaults; today they find hands by the Robotiq joint names |
 | Moving one arm to a named pose with what it holds | `run_home_move`, `home_target` | a `Move` refinement in `tasks/` with named poses from the task YAML (they are `build_scene` constants now) |
@@ -315,12 +318,12 @@ its own:
 | Package | Its job | Main types | Docs |
 |---|---|---|---|
 | `backends/` | the one HPP binding | `BackendBase`, `PyHPPBackend`, `create_planner` | [Install](INSTALL.md) |
-| `planning/` | scenes, constraints, graphs, configs, path recording | `SceneBuilder`, `ConstraintBuilder`, `GraphBuilder`, `SequentialConstraintGraphFactory`, `GraspStateTracker`, `ConfigGenerator`, `PathRecorder` | [Standalone usage](usage/standalone-usage.md) |
+| `planning/` | scenes, constraints, graphs, configs, path recording | `SceneBuilder`, `ConstraintBuilder`, `GraphBuilder`, `SequentialConstraintGraphFactory`, `GraspStateTracker`, `ConfigGenerator`, `PathRecorder`, `place_observed` | [Standalone usage](usage/standalone-usage.md) |
 | `tasks/` | multi-phase grasp sequences, recovery, the refiner | `GraspSequencePlanner`, `run_block_with_recovery`, `Refiner`, `GraspSequenceRefiner`, `MissionCheckpoint`, `ManipulationTask` | [Refiner](usage/refiner.md) |
 | `mission/` | mission domains and the generic loop around them, operator chat, mission UI | `MissionDomain`, `BaseMissionDomain`, `MissionRunner`, `MissionChat`, `check_domain`, `TemplateDomain` | [Write your own mission](usage/write-your-own-mission.md), [ADR-0011](adr/0011-mission-domain.md), [ADR-0012](adr/0012-mission-runner.md) |
-| `tasks/task_planning/` | plan format, validation, task planners, repair, BT compiler, events, model roles | `TaskPlan`, `CapabilityRegistry`, `TaskPlanningSession`, `run_plan`, `to_pddl`, `FastDownwardPlanner`, `plan_execute_repair`, `compile_behavior_tree`, `SkillSpec` | [Task planning](usage/task-planning-pddl.md), [Events](usage/events.md), [Skills](usage/skills.md) |
+| `tasks/task_planning/` | plan format, validation, task planners, repair, BT compiler, events, model roles | `TaskPlan`, `CapabilityRegistry`, `TaskPlanningSession`, `run_plan`, `to_pddl`, `FastDownwardPlanner`, `plan_execute_repair`, `compile_behavior_tree`, `SkillSpec`, `ObjectPoseSource`, `GeometricState`, `NoisyPoses`, `FreePoses`, `FreshPoses` | [Task planning](usage/task-planning-pddl.md), [Events](usage/events.md), [Skills](usage/skills.md) |
 | `execution/` | run plans and motion on a backend | `PlanExecutor`, `ExecutionBackend` contract, `run_command`, `ExecutionControl`, `ProcessBackend`, `RemoteBackend`, `GripperActuation`, `ExpectedGrasp`, `StepWatchdog` | [Execution](usage/execution.md) |
-| `sim/` | MuJoCo scene export and backend | `export_mjcf`, `MuJoCoBackend` | [Simulation](usage/simulation-mujoco.md) |
+| `sim/` | MuJoCo scene export and backend, simulated camera | `export_mjcf`, `MuJoCoBackend`, `CameraView`, `MarkerPoses` | [Simulation](usage/simulation-mujoco.md) |
 | `eval/` | benchmark adapters: the RoboCerebra env client and its scene export | `RoboCerebraClient`, `write_export`, `load_export` | |
 | `ai/` | model gateway, roles, operator chat | `make_client`, `refine`, `ModelRole`, `ChatSession` | [AI models](usage/ai-models.md) |
 | `viewer/` | web mission viewer, live or replay | `ViewerServer`, `write_replay`, `ChatBridge`, `ViewerConfig` | [Mission viewer](usage/viewer.md) |

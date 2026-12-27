@@ -231,3 +231,18 @@ def test_limits_stop_the_supervisor(tmp_path):
 def test_success_needs_no_decision():
     out = supervise(lambda g: {"success": True}, situation_of, "x", GOAL, None)
     assert out.success and out.decisions == []
+
+
+def test_the_prompt_shows_what_was_seen_against_the_state():
+    request = situation()
+    assert "seen against" not in SUPERVISE_ROLE.render(request, [])
+    request.disagreements = [
+        {
+            "step": "p2 A",
+            "facts": ["seen_away(p2, c1)"],
+            "message": "p2 is held by c1, but seen 90 mm, 0 deg from there",
+        }
+    ]
+    prompt = SUPERVISE_ROLE.render(request, [])
+    assert "seen against that state" in prompt
+    assert "before p2 A: seen_away(p2, c1): p2 is held by c1" in prompt

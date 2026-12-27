@@ -67,6 +67,7 @@ from long_tamp.execution import (  # noqa: E402
     ProcessBackend,
     RemoteBackend,
 )
+
 # Also re-exported: chat_tools, scenarios and screw_bt_session reach the
 # domain's functions through this module.
 from screw_domain import (  # noqa: E402, F401
@@ -411,9 +412,11 @@ def make_backend(
     speed: float = math.inf,
     drift: list[tuple[str, str, float]] | None = None,
     miss: list[tuple[str, str, tuple[float, float, float]]] | None = None,
+    move: list[tuple[str, str, tuple[float, float, float]]] | None = None,
     grasp: str = "weld",
     record: bool = False,
     remote: bool = False,
+    camera: bool = False,
 ):
     """The execution backend for ``--backend``; with ``remote``, the
     simulation is served over TCP (``--remote``, ADR-0007) instead of a pipe."""
@@ -436,6 +439,12 @@ def make_backend(
         # what was planned.
         scene = getattr(live_viewer, "scene", None)
         display = scene.client if scene is not None else None
+        eye = {}
+        if camera:
+            from screw_camera import CAMERA, part_markers
+
+            parts = [o for o in task.task_config.OBJECTS if o.startswith("part")]
+            eye = {"markers": part_markers(len(parts)), "camera": CAMERA}
         serve = RemoteBackend.spawn if remote else ProcessBackend
         backend = serve(  # closed at exit (see main)
             MuJoCoBackend,
@@ -447,11 +456,13 @@ def make_backend(
             grasp=grasp,
             record=(run_dir or HERE / "runs") / "sim" if record else None,
             display=display,
+            **eye,
             **grasps,
         )
         backend.display = display  # the planned paths need not be played
         backend = DriftInjector(backend, drift) if drift else backend
-        return MissInjector(backend, miss) if miss else backend
+        backend = MissInjector(backend, miss) if miss else backend
+        return MoveInjector(backend, move) if move else backend
     return None
 
 
@@ -552,12 +563,58 @@ class MissInjector:
         return getattr(self._backend, name)
 
 
+def parse_pose_noise(spec: str) -> dict[str, float]:
+    """``--pose-noise "MM,DEG[,DROPOUT]"`` as ``NoisyPoses`` options."""
+    values = [float(v) for v in spec.split(",")]
+    if len(values) not in (2, 3):
+        raise ValueError(f"{spec!r}: expected MM,DEG or MM,DEG,DROPOUT")
+    return {
+        "position": values[0] / 1000.0,
+        "angle": math.radians(values[1]),
+        "dropout": values[2] if len(values) == 3 else 0.0,
+    }
+
+
+class MoveInjector:
+    """``--inject-move``: move an object once a step's motion has run, as if
+    someone moved it before the next step. The object drift check
+    (``object_poses``, #139) then sees it, and the next step is replanned."""
+
+    def __init__(self, backend, move: list[tuple[str, str, tuple]]):
+        self._backend = backend
+        self._pending = list(move)
+        self._last = None  # the step whose motion ran last
+
+    def start(self, command):
+        self._last = command.step_id
+        return self._backend.start(command)
+
+    def object_poses(self):
+        self._move()
+        return self._backend.object_poses()
+
+    def seen_poses(self):
+        self._move()
+        return self._backend.seen_poses()
+
+    def _move(self):
+        for item in list(self._pending):
+            label, obj, delta = item
+            if label == self._last:
+                self._backend.displace(obj, delta)
+                self._pending.remove(item)
+                print(f"\n=== after {label} === INJECTED MOVE: {obj} by {delta} m")
+
+    def __getattr__(self, name):
+        return getattr(self._backend, name)
+
+
 def parse_miss(spec: str) -> tuple[str, str, tuple[float, float, float]]:
-    """``--inject-miss "LABEL:OBJECT:DX,DY,DZ"``."""
+    """``--inject-miss`` and ``--inject-move "LABEL:OBJECT:DX,DY,DZ"``."""
     label, obj, delta = spec.rsplit(":", 2)
     values = tuple(float(v) for v in delta.split(","))
     if len(values) != 3:
-        raise ValueError(f"--inject-miss {spec!r}: DX,DY,DZ in metres")
+        raise ValueError(f"{spec!r}: expected DX,DY,DZ in metres")
     return label, obj, values
 
 
@@ -646,6 +703,29 @@ def main() -> int:
         "further than this (rad) from where its plan starts (default 0.05)",
     )
     ap.add_argument(
+        "--max-object-drift",
+        type=float,
+        default=0.02,
+        help="with --backend mujoco: replan a step when an object nobody holds is "
+        "further than this (m) from where its plan assumes it (default 0.02, #139)",
+    )
+    ap.add_argument(
+        "--pose-noise",
+        metavar="MM,DEG[,DROPOUT]",
+        help="with --backend mujoco: watch the objects through a simulated camera "
+        "instead of reading the simulator's exact poses: Gaussian noise of MM and "
+        "DEG per axis, and the probability that an object is not seen, e.g. "
+        "2,0.6,0.05; seeded by --seed (#141)",
+    )
+    ap.add_argument(
+        "--camera",
+        action="store_true",
+        help="with --backend mujoco: watch the parts through rendered images "
+        "instead of reading the simulator's exact poses: ArUco markers on the "
+        "parts, seen by one camera (screw_camera.py, #265); needs the vision "
+        "extra and OpenGL (MUJOCO_GL=osmesa or egl without a display)",
+    )
+    ap.add_argument(
         "--sim-speed",
         type=float,
         default=math.inf,
@@ -659,6 +739,15 @@ def main() -> int:
         metavar="LABEL:JOINT:RAD",
         help="with --backend mujoco: bump JOINT by RAD just before step LABEL's "
         "motion (repeatable), e.g. 'part1 B: release:ur10_left/elbow_joint:0.2'",
+    )
+    ap.add_argument(
+        "--inject-move",
+        action="append",
+        default=[],
+        metavar="LABEL:OBJECT:DX,DY,DZ",
+        help="with --backend mujoco: move OBJECT by (DX, DY, DZ) m after step "
+        "LABEL's motion, before the next step's (repeatable), e.g. "
+        "'bootstrap: pick driver:part1:0,-0.03,0'; the next step is replanned (#139)",
     )
     ap.add_argument(
         "--inject-miss",
@@ -722,9 +811,10 @@ def main() -> int:
     ap.add_argument(
         "--supervise",
         action="store_true",
-        help="with --instruction: when the repair loop gives up, a model decides "
+        help="with --planner up: when the repair loop gives up, a model decides "
         "(retry, relax the goal, abort, escalate) within limits; stops write an "
-        "escalation report to the run folder (#88)",
+        "escalation report to the run folder (#88). Without --instruction there "
+        "is no model, and it escalates at once",
     )
     ap.add_argument(
         "--ai-env",
@@ -780,8 +870,14 @@ def main() -> int:
         args.planner = "up"  # the instruction is a goal: a task planner plans it
     if args.chat and (args.instruction or args.supervise or args.replan):
         ap.error("--chat runs on its own (no --instruction, --supervise or --replan)")
-    if args.supervise and not args.instruction:
-        ap.error("--supervise needs --instruction")
+    if args.supervise and args.planner != "up":
+        ap.error("--supervise needs --instruction or --planner up")
+    if args.pose_noise and args.backend != "mujoco":
+        ap.error("--pose-noise needs --backend mujoco")
+    if args.camera and args.backend != "mujoco":
+        ap.error("--camera needs --backend mujoco")
+    if args.camera and args.pose_noise:
+        ap.error("--camera and --pose-noise are two ways to watch the objects")
     if args.resume and args.run_dir is None:
         ap.error("--resume needs --run-dir")
     if args.replan and args.planner != "up":
@@ -890,16 +986,31 @@ def main() -> int:
                 grasp=args.grasp,
                 record=args.sim_record,
                 remote=args.remote,
+                camera=args.camera,
                 drift=[parse_drift(spec) for spec in args.inject_drift],
                 miss=[parse_miss(spec) for spec in args.inject_miss],
+                move=[parse_miss(spec) for spec in args.inject_move],
             ),
             plan_ahead=args.plan_ahead,
             concurrent=args.concurrent,
             max_drift=args.max_drift,
+            max_object_drift=(
+                args.max_object_drift if args.backend == "mujoco" else None
+            ),
             on_event=events,
             inject=inject,
             control=control,
         )
+        if args.pose_noise:
+            from long_tamp.tasks.task_planning import NoisyPoses
+
+            mission["object_source"] = NoisyPoses(
+                mission["backend"], seed=args.seed, **parse_pose_noise(args.pose_noise)
+            )
+        if args.camera:
+            from screw_camera import CameraPoses
+
+            mission["object_source"] = CameraPoses(mission["backend"])
         goal, constraints = None, []
         client = None
         if args.instruction or args.chat:
@@ -950,9 +1061,7 @@ def main() -> int:
 
             mission["on_event"] = watched
         if args.chat:
-            result = run_chat(
-                runner, q_start, mission, client, events, web, watchdog
-            )
+            result = run_chat(runner, q_start, mission, client, events, web, watchdog)
         elif args.instruction:
             goal, constraints = runner.understand_instruction(
                 args.instruction, client=client
@@ -964,8 +1073,8 @@ def main() -> int:
                 q_start,
                 args.replan or 3,
                 split_options(mission)[1],
-                args.instruction,
-                goal,
+                args.instruction or "the mission's own goal",
+                goal or runner.domain.default_goal(),
                 constraints,
                 client,
                 run_dir,

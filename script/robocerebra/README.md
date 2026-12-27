@@ -20,7 +20,8 @@ long_tamp's side (issue #156).
 `cases()`, `load(case, model="bddl")` (builds the env: Panda, `OSC_POSE`, 20 Hz,
 as the benchmark's `task_runner.py`), `reset(step=0, settle=None, restore_demo=False)`,
 `resume(step)`, `step(actions)` ((7,) or (N, 7)), `check()`, `get_state()`,
-`set_state(sim_state, controller=None)`, `render(cameras=None, size=256)`, `demo()`,
+`set_state(sim_state, controller=None)`, `shift_object(obj, y)` (the benchmark's
+disturbance), `render(cameras=None, size=256)`, `demo()`,
 `export_scene()`, `set_goal(goal)` (replaces the loaded case's goal, for example
 `{"butter_1": [["pick", "butter_1"]]}` as a one-step task: the pick checker judges
 only objects in the goal).
@@ -323,14 +324,17 @@ with [`gallery/`](gallery/README.md)). The 7 failures, and what changed since:
 | --- | --- | --- |
 | no handle plans in the scene | black_book, plate, rack | plate: edge pinch (#188), picked in 630 steps; black_book: tilted grasp, picked in 70; rack: picked in 107 at Memory_Execution/case1 (below) |
 | every grasp needs a joint at its limit under OSC | glazed_rim_porcelain_ramekin, macaroni_and_cheese | tilted grasp: the ramekin picked in 49 steps, the macaroni box held (lifted 10 cm, `rotation` 0.025) |
-| grasped, lift does not plan | moka_pot (also unregistrable) | no handle plans now (below) |
+| grasped, lift does not plan | moka_pot (also unregistrable) | straight reach on a spread tilted grasp: held, lifted 10 cm (below) |
 | fingers close on air short of the rim; the bowl never moves (in case4 it lifted but tilted 0.25) | white_bowl | sunk rim pinch, close until the fingers stop: picked in 66 (below) |
 
-Rerun on all 25 classes with every change in
-(`results/2026-11-01-r3-thin-rims.json`, the run the gallery and the task catalog now
-record): **18 of 25 are picked and 5 held**, 23 of 25 grasped and lifted without failing
-the rotation test. Two fail: the plate, whose edge pinch runs past the 150 steps, and
-moka_pot (below). No class picked before fails; the close's wait adds 0 to 8 steps.
+Rerun on all 25 classes with every change in, seed 0
+(`results/2026-12-26-r3-direct-reach.json`, the run the gallery and the task catalog now
+record): **19 of 25 are picked and 6 held**, so every class is grasped and lifted. Two
+things to know when reading that number: the six held classes cannot register with the
+checker (above), and the plate has 800 steps, not 150 (each row's `step_limit`); its edge
+pinch picks in 630 and still fails at 150. The run before
+(`results/2026-11-01-r3-thin-rims.json`) had 18 picked and 5 held, with the plate at 150
+steps and moka_pot without a plan. No class picked or held before fails.
 
 **Tilted grasps.** black_book, the ramekin, the macaroni box and moka_pot all start
 21 cm in front of the robot's base (x ≈ −0.30 m, the base at −0.51). From the start
@@ -343,8 +347,22 @@ contacts, the ones leaning toward the robot first. They come after the top-down
 handles, so a class whose top-down grasp plans and tracks picks as before (none of the
 18 used the at-limit fallback). Rerun on the four classes
 (`results/2026-11-01-r3-tilted-grasps.json`): black_book and the ramekin pick on their
-first tilted handle, the macaroni box on its second; moka_pot's tilted handles do not
+first tilted handle, the macaroni box on its second; moka_pot's tilted handles did not
 plan either.
+
+**Straight reach.** moka_pot failed for two reasons. HPP draws each pregrasp from random
+arm configurations, and this close to the base most of them fold the forearm into the
+shoulder, so it gave up on handles the arm reaches from where it stands. And the four
+tilted handles all leaned the same way, one the start posture cannot track. So
+`add_grasp_handles` appends up to `max_spread` (4) more handles, the best of each lean
+the first four leave out (`direct` in their rows), and when HPP plans no handle OSC can
+track, the pick moves the hand straight to a handle's pregrasp and then along its
+approach, by IK pose by pose from the start posture. HPP checks each of those
+configurations, 1 cm apart, for collisions; it does not plan the path. moka_pot is held
+in both scenes tried, Memory_Execution/case9 and Ideal/case2, lifted 10 cm with
+`rotation` at most 0.042. The macaroni box takes this way too, on the handle it had
+before. The reach comes last, after every HPP handle has failed, so it is slow to get to:
+planning took 180 to 496 s for moka_pot with other runs going on the same machine.
 
 OSC moves the arm toward each hand pose by the shortest joint motion, so it
 does not follow HPP's joint path: from the start posture it stays on another
@@ -378,7 +396,7 @@ The rack is only ever a place target in the benchmark ("on X rack_1"). At Ideal/
 0.85 m from the base, none of its handles plans; at Memory_Execution/case1 (and case2,
 case3, Mix/case7–9), 0.75 m out, it picks in 107 steps, the run's example (`--at`).
 moka_pot is never a pick goal either: every instance stands 21 cm in front of the base,
-where its top-down grasps need joint 4 at its stop and its tilted ones do not plan.
+where its top-down grasps need joint 4 at its stop; the straight reach (above) holds it.
 
 The plate picks since #188 by an edge pinch instead
 (`long_tamp.eval.robocerebra_push`). When no handle of a flat object (at
@@ -835,6 +853,153 @@ case9 opens the microwave on every seed, but nothing orders one object's
 chain against another's: the bowl can go into the microwave before the
 pudding and cookies are poured into it. case3 drops (0.60 → 0.35), a step
 outside the fixtures.
+
+### Disturbance, mismatch and mix (R7a, #247)
+
+`evaluate_case` perturbs the cases of these three conditions as the benchmark's
+`episode.py` does (`long_tamp.eval.robocerebra_conditions`):
+
+| Condition | Cases | What happens |
+| --- | --- | --- |
+| `Random_Disturbance` | Ideal's | 10 steps after each `resume(k)`, one object jumps to its y at build time ± 0.15 m, the sign alternating. With probability 1/2 it is the step's own object, even out of the hand; otherwise one no step uses |
+| `Observation_Mismatching` | Ideal's | the scene starts at step 1's state with step 0's instruction, and the 15 settling steps open the gripper. Step 1 follows without a resume; resumes start at step 2. Step 0's subtasks are not scored |
+| `Mix` | its own | both |
+
+```bash
+python script/robocerebra/evaluate.py Random_Disturbance/case1 --rollouts 10 \
+    --policy long_tamp.eval.robocerebra_policy:hpp_policy_continuous \
+    --out results/disturbance-hpp.json
+```
+
+Add `--continuous` for row C. Both rows need `hpp_policy_continuous`: it picks up an
+object that is no longer in the hand. Row D (`--mission`) refuses these cases.
+
+**Replanning.** The runner does not tell the policy about a shift. It reads the
+objects' poses each step through `ObjectPoseSource` (#137), and an object that moves
+more than 5 cm across in one step, both in the world and relative to the hand, was
+not moved by the robot. The hand then holds still until the object rests, and the
+policy plans again within the same 150 steps. If no new plan is found, the old one goes
+on. `--no-shift-replan` turns this off, for
+comparison. Each segment records its `shift`, the jumps `observed` and its `replans`;
+the summary's `shifted_segments` counts them by kind of object.
+
+With and without it on a small batch (row A, `Random_Disturbance` cases 1, 3, 6 and 9,
+seeds 0 and 1; segments passed):
+
+| Shifted object | Replanning | `--no-shift-replan` |
+| --- | --- | --- |
+| the step's own | 20 / 24 | 10 / 24 |
+| one no step uses | 28 / 34 | 30 / 34 |
+| none (segment 0) | 6 / 8 | 6 / 8 |
+
+What still fails in these and a few other rollouts: a place whose object is pulled out of
+the hand needs a pick and a place in the 140 steps left, and a replan may start with a
+finger still touching the last object, from where HPP does not plan.
+
+**Assumptions**
+
+| | |
+| --- | --- |
+| Object poses | exact, from the simulator, every step (20 Hz) |
+| Goals | each step's predicates from `goal.json`, not its instruction |
+| Grasps | authored or generated per object class (R3) |
+| Collision geometry | exported from the case's `MjModel` |
+| Controller | `OSC_POSE`, the benchmark's |
+| Planning time | not counted; the simulator waits |
+| Budget | 150 steps a segment, including holding still and replans |
+
+**Differences from the benchmark**
+
+- Its shifts are unseeded. Ours are drawn from the rollout's seed.
+- It shifts only with resume. Row C shifts at the same steps of the same segments.
+- It always runs a segment's 150 steps. We stop one when its predicates register, so a
+  segment done within 10 steps is not shifted.
+- As there, a shift may move nothing: in row C an unrelated object can already be at the y
+  drawn.
+- The policy reads goals, not instructions, so a lagging instruction means planning step
+  0's goal again from step 1's state.
+
+### Row B: noisy poses and written goals (#162)
+
+Row B takes away the two things rows A and C read from the simulator exactly: where the
+objects are, and what each step means. The rest is row A's.
+
+```bash
+# Once: write every step's goal from its text (no simulator; asks once per distinct step).
+python script/robocerebra/write_goals.py write --scenes results/goal-scenes.json \
+    --model openai:qwen3-vl:8b-instruct --jobs 1 --out GOALS.json
+# Then the rollouts, which need no model.
+python script/robocerebra/evaluate.py Ideal/case1 --rollouts 10 \
+    --policy long_tamp.eval.robocerebra_policy:hpp_policy_continuous \
+    --pose-noise 5 --angle-noise 1 --goals GOALS.json --out results/row-b.json
+```
+
+`write_goals.py scenes --out results/goal-scenes.json` lists the names in every case's scene (needs the
+benchmark).
+
+**Poses** (`long_tamp.eval.robocerebra_perception.NoisyClient`). These are **noisy ground
+truth, not marker detections**: the benchmark's objects carry no markers. Every object pose the policy
+gets, in the observations and in the exported scene, has Gaussian noise, drawn anew each
+control step from the rollout's seed. An object's own regions move with it. The robot's state, the finger
+contacts, the fixtures and the benchmark's success checks stay exact.
+
+Segments passed by noise level (standard deviation per position axis / rotation about each axis), with
+the benchmark's own goals, on Ideal cases 1, 4, 6 and 10, seeds 0 and 1:
+
+| Noise | Passed |
+| --- | --- |
+| none | 56 / 62 |
+| 2 mm, 0.5° | 54 / 62 |
+| **5 mm, 1°** (row B) | 49 / 62 |
+| 10 mm, 2° | 43 / 62 |
+
+**Goals** (`long_tamp.eval.robocerebra_goals`). The model gets one step's text and the names
+in the scene, no image and no `goal.json`. Its answer is checked (one literal, known names of
+the right kind) and goes back with the reason up to twice. A step without an accepted goal is
+not attempted. Against `goal.json`, over the 60 cases' 557 scored steps (218 distinct):
+
+| Model | Steps right | No accepted goal | Cases all right | Tokens in / out | Median call |
+| --- | --- | --- | --- | --- | --- |
+| `qwen3-vl:8b-instruct`, Ollama, M3 Pro | 489 / 557 (88%) | 26 | 25 / 60 | 187 k / 7 k | 2.1 s |
+| `claude-opus-5-6`, through a gateway | 490 / 557 (88%) | 0 | 25 / 60 | 592 k / 10 k | 1.1 s |
+
+The scores are equal, the errors are not:
+
+- **Food put into a bowl or pan, or on a plate** is `pour` in the benchmark. Opus writes `on`
+  the same container: 48 of its 67 errors. The local model writes `on`, a wrong place, or
+  nothing.
+- **The text doesn't say which**: "the butter" with two in the scene, "dining set group" for
+  the coffee table. These are Opus's other 19 errors, and both models make them. They need the
+  image or the earlier steps.
+- A few of the local model's count as wrong but ask for the same place (`on` a table region
+  instead of `in`).
+
+The prompt was fixed before scoring and not tuned to these results.
+
+**Small batch** (cases 1 and 7 of each condition, seeds 0 and 1; segments passed, all with
+5 mm / 1° noise). Not the row's result: that is 100 rollouts per condition.
+
+| Condition | Benchmark's goals | `claude-opus-5-6`'s | `qwen3-vl:8b-instruct`'s |
+| --- | --- | --- | --- |
+| Ideal | 21 / 26 | 18 / 26 | 14 / 26 |
+| Random_Disturbance | 21 / 26 | 19 / 26 | 17 / 26 |
+| Observation_Mismatching | 16 / 22 | 14 / 22 | 14 / 22 |
+| Mix | 17 / 36 | 17 / 36 | 17 / 36 |
+| Memory_Exploration | 20 / 44 | 20 / 44 | 20 / 44 |
+| Memory_Execution | 30 / 40 | 30 / 40 | 26 / 40 |
+| All | 125 / 194 | 118 / 194 | 108 / 194 |
+
+In these cases both models got only the pours into bowls wrong. One wrong goal can cost more
+than its own step. Rollouts also vary by a segment or so between runs with the same goals and
+seed, so small differences mean little here.
+
+**Assumptions**: as in the table above, except
+
+| | |
+| --- | --- |
+| Object poses | the simulator's plus Gaussian noise, 5 mm along and 1° about each axis, independent each step (20 Hz) |
+| Goals | written by the model from each step's text; steps are already split by the benchmark |
+| Object names | given: the scene's own list, without looking at an image |
 
 ### Published results on RoboCerebra
 

@@ -195,6 +195,98 @@ clamped part would break the grasp in the real world, so the planner can't start
 configuration either. `--inject-drift
 "LABEL:JOINT:RAD"` bumps a joint just before step LABEL's motion, to exercise this.
 
+## Objects that moved
+
+The check above covers the robot's joints. With an `ObjectPoseSource` (ADR-0014), a mission also
+checks the objects (ADR-0017):
+
+```python
+runner.run_mission(
+    backend=backend,
+    max_object_drift=0.02,        # m; None (default): no check
+    max_object_turn=0.2,          # rad
+    object_source=camera_poses,   # default: the backend, if it has object_poses()
+)
+```
+
+Before a step's motion runs, each object nobody holds is compared with where the step's plan
+assumes it. Beyond the tolerance, the step emits a `world_drift` event and is planned again with
+the object where it was seen, following the rules of `observe_start`. The objects are checked
+again after that, up to three replans per step.
+
+- **It can't be replanned:** the step fails with facts such as `world_drift(part1)` and
+  `penetrates(part1, workbench)`. `run_with_repair` retries it like a missed grasp.
+- **Released objects** are also compared after the motion (ADR-0019), with where the plan puts
+  them. One seen elsewhere, dropped on the way for example, fails the step with
+  `world_drift(object)` before its effects are recorded, and `run_with_repair` plans again.
+- **After the last step** every free object is compared once more. One that moved is reported in
+  the result's `disagreements`; the mission still succeeds.
+- **Held objects** are believed to be in their gripper. One seen elsewhere is only reported (below).
+- **Not checked:** objects the source doesn't see, and the first step in MuJoCo,
+  which has no poses before its first command unless you call `reset(q)`.
+- **Tolerance:** keep it above the noise of the source.
+
+**After a missed grasp**, the retry takes the robot's joints from the backend and the objects from
+`object_source`, with or without `max_object_drift`:
+
+| The object the hand missed | The retry |
+|---|---|
+| is seen more than 5 mm (or 3°) from where it was believed | aims where it is seen |
+| is not seen, or the source fails | aims where it was believed; `disagreements` says so |
+| is seen where it can't be, inside another body for example | the same, and `penetrates(...)` joins the failure's facts |
+
+Without an `object_source`, the objects come from the backend's `observed_config`. In MuJoCo those
+are the exact poses, which no camera gives you.
+
+With your own `PlanExecutor`, pass `moved_objects(nodes)` (name -> `Displacement`, which
+`displaced(expected, seen, ...)` computes) and `on_world_drift(nodes, moved)`, which returns the
+new commands. Without the second, the step fails with reason `world_drift`. `before_commit(nodes)`
+runs after the motion, and returns why the step failed after all, or None.
+
+The screw assembly checks with `--backend mujoco`: `--max-object-drift M` (default 0.02), and
+`--inject-move "bootstrap: pick driver:part1:0,-0.03,0"` moves an object after a step's motion.
+`--pose-noise 2,0.6,0.05` watches the objects through a simulated camera: noise of 2 mm and
+0.6° per axis, and 5% of the objects missed; `--camera` finds them in
+[rendered images](simulation-mujoco.md#in-the-screw-cell) instead. `perception_batch.py` runs all of this over many
+seeds (the M9 exit test), and GitHub runs it with one machine per seed:
+
+```bash
+gh workflow run pypi.yml --ref <branch> -f m9_seeds='[1,2,3]' -f m9_args='--grasp contact'
+```
+
+### When observation and belief disagree
+
+Three rules decide what to believe (ADR-0018):
+
+| Case | Rule |
+|---|---|
+| The object is held | It is where the grasp tracker says, whatever is seen |
+| The observation is older than `max_age` | It expires: the object counts as not observed, and planning keeps its last believed pose |
+| A held object is clearly seen elsewhere | The mission goes on, and the fact `seen_away(object, gripper)` is reported |
+
+The first two are wrappers around any pose source:
+
+```python
+from long_tamp.tasks.task_planning import (
+    FreePoses, FreshPoses, GeometricState, GraspTrackerState,
+)
+
+fresh = FreshPoses(camera_poses, max_age=2.0, clock=camera_clock)
+runner.observe_start(fresh)
+runner.run_mission(backend=backend, object_source=fresh, max_object_drift=0.02)
+
+# at / on / clear atoms, without the objects in a hand
+free = FreePoses(fresh, GraspTrackerState(runner.planner))
+geometry = GeometricState(free, spots=spots, shapes=shapes)
+```
+
+`clock` returns the current time on the clock the source stamps with. Without it, ages are
+measured from the newest stamp in each reading, so a source that stops altogether never expires.
+`observe_start` and the drift check already apply the first rule themselves.
+
+`seen_away` needs `max_object_drift`, whose tolerances it uses. It is in the result's
+`disagreements`, and the supervisor sees it in its prompt and in `escalation.md`.
+
 ## Grippers and grasp verification
 
 A backend that drives a hand implements `GripperActuation` (ADR-0009):
@@ -247,6 +339,7 @@ planning thread first. A motion that fails stops the plan at the next step bound
 | `idle_between_motions` | seconds the robot waited between two motions, which is what planning ahead removes |
 | `waited_for_motion` | seconds planning waited for motion (plan-ahead only) |
 | `drift_replans` | steps replanned because of drift |
+| `world_drift_replans` | replans because objects moved |
 
 The screw assembly takes `--plan-ahead`, `--max-drift RAD` and, with `--backend mujoco`,
 `--sim-speed 1` (real time: without it motion takes no wall time, so there is nothing to

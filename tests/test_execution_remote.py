@@ -23,12 +23,14 @@ from long_tamp.execution import (
     Feedback,
     MockBackend,
     PathPlaybackBackend,
+    ProcessBackend,
     RemoteBackend,
     SampledPath,
     remote,
     run_command,
     serve_backend,
 )
+from long_tamp.tasks.task_planning import ObservedPose
 from long_tamp.tasks.task_planning.skills import SkillCommand, SkillPose, SkillSpec
 
 
@@ -236,6 +238,26 @@ def test_optional_methods_are_forwarded_only_when_served():
         assert not hasattr(client, "disturb")
     with served(MockBackend()) as port, RemoteBackend(port=port) as client:
         assert not hasattr(client, "observed_config")
+
+
+CUBE = ObservedPose((0.1, 0.2, 0.3), (0.0, 0.0, 0.6, 0.8), 1.5, "world", 0.9)
+
+
+class SeesCube(MockBackend):
+    """A backend that is also an ``ObjectPoseSource`` (#138)."""
+
+    def object_poses(self):
+        return {"cube": CUBE}
+
+
+def test_object_poses_cross_the_wire_and_the_pipe():
+    with served(SeesCube()) as port, RemoteBackend(port=port) as client:
+        assert client.object_poses() == {"cube": CUBE}
+    backend = ProcessBackend(SeesCube)
+    try:
+        assert backend.object_poses() == {"cube": CUBE}
+    finally:
+        backend.close()
 
 
 # ------------------------------------------------------------- processes

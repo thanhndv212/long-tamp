@@ -18,7 +18,7 @@ and the causes behind the numbers.
   with no resets (a dropped object stays dropped). D hands the whole goal to the
   mission runner, which orders and repairs the steps itself. B is A with the
   object poses from the simulated camera and the goals written from the step
-  text, not from the simulator; no round has run it yet (R7).
+  text, not from the simulator; no round has run it yet (R7b).
 - **Cells** are rollouts that got the step done over rollouts that tried it
   (✅ all, 🟡 some, ❌ none, – not attempted: the predicate is unsupported, e.g.
   `open`/`turnon` before R12, #161). Row C counts a step done when
@@ -39,10 +39,11 @@ and the causes behind the numbers.
 | R1 | [#156](https://github.com/thanhndv212/long-tamp/issues/156) | demo | env server: the recorded demo replayed | [`2026-10-17-r1-replay-ideal-demo.json`](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/2026-10-17-r1-replay-ideal-demo.json) | 10 | demo: 56/76 steps straight through, 59/76 from resume(k) |
 | R2 | [#157](https://github.com/thanhndv212/long-tamp/issues/157) | – | scene export to HPP | [`2026-10-18-r2-scene-export.json`](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/2026-10-18-r2-scene-export.json) | 60 | 60 cases, 13 layouts, 0 load errors; test plans 13/13 |
 | R3 | [#158](https://github.com/thanhndv212/long-tamp/issues/158) | – | grasp handles per object class | [`2026-10-25-r3-grasp-handles.json`](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/2026-10-25-r3-grasp-handles.json) | 8 | 25 classes over 46 objects, 0 without handles |
-| R3 | [#158](https://github.com/thanhndv212/long-tamp/issues/158) | – | one pick and lift per class (AC2) | [`2026-11-01-r3-thin-rims.json`](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/2026-11-01-r3-thin-rims.json) | 9 | 18/25 classes lifted |
+| R3 | [#158](https://github.com/thanhndv212/long-tamp/issues/158) | – | one pick and lift per class (AC2) | [`2026-12-26-r3-direct-reach.json`](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/2026-12-26-r3-direct-reach.json) | 9 | 19/25 classes lifted |
 | R4 | [#159](https://github.com/thanhndv212/long-tamp/issues/159) | A | HPP segment policy, pick/in/on | [`2026-10-25-r4-ideal-hpp.json`](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/2026-10-25-r4-ideal-hpp.json) | 10 | 76% of supported steps done |
 | R5 | [#160](https://github.com/thanhndv212/long-tamp/issues/160) | A | adds pour | [`2026-10-29-r5-ideal-hpp-pour.json`](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/2026-10-29-r5-ideal-hpp-pour.json) | 10 | 85% of supported steps done |
-| R7 | [#162](https://github.com/thanhndv212/long-tamp/issues/162) | A, B | Random_Disturbance, Observation_Mismatching and Mix; row B (camera poses #151, goals from the step text #145) for the Memory conditions | not run yet | – | waits on it: planner results on the 50 cases outside Ideal |
+| R7a | [#247](https://github.com/thanhndv212/long-tamp/issues/247) | A, C | Random_Disturbance, Observation_Mismatching and Mix, with the simulator's object poses | not run yet | – | waits on it: planner results on the 30 cases of these conditions |
+| R7b | [#162](https://github.com/thanhndv212/long-tamp/issues/162) | B | all six conditions, with camera poses (#151) and goals from the step text (#145) | not run yet | – | waits on it: planner results on the 20 Memory cases, and row B everywhere |
 | R8 | [#163](https://github.com/thanhndv212/long-tamp/issues/163) | C | continuous | [`2026-10-29-r8-ideal-hpp-continuous.json`](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/2026-10-29-r8-ideal-hpp-continuous.json) | 10 | 61% of each rollout's goal done |
 | R9 | [#186](https://github.com/thanhndv212/long-tamp/issues/186) | D | one mission a rollout | [`2026-10-30-r9-ideal-hpp-mission.json`](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/2026-10-30-r9-ideal-hpp-mission.json) | 10 | 64% of each rollout's goal done |
 | R10 | [#187](https://github.com/thanhndv212/long-tamp/issues/187) | C | R8 rerun: place onto an object | [`2026-10-31-r10-ideal-hpp-continuous.json`](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/2026-10-31-r10-ideal-hpp-continuous.json) | 10 | 68% of each rollout's goal done |
@@ -335,7 +336,7 @@ Rollout videos (seed 0): [row C](https://github.com/thanhndv212/long-tamp/blob/m
 
 Scene export (R2): 78 collision shapes (worst 6e-10 m off), 10 contact surfaces, 11 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm, a test plan for its layout found in 0.02 s. Regions not exported: `bowl_drainer_1_left_region`, `bowl_drainer_1_right_region`.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7b ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
 
 ### Memory_Execution/case2
 
@@ -354,7 +355,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 79 collision shapes (worst 6e-10 m off), 11 contact surfaces, 12 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm. Regions not exported: `bowl_drainer_1_left_region`, `bowl_drainer_1_right_region`.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7b ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
 
 ### Memory_Execution/case3
 
@@ -375,7 +376,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 79 collision shapes (worst 7e-10 m off), 11 contact surfaces, 12 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm. Regions not exported: `bowl_drainer_1_left_region`, `bowl_drainer_1_right_region`.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7b ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
 
 ### Memory_Execution/case4
 
@@ -394,7 +395,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 70 collision shapes (worst 9e-10 m off), 13 contact surfaces, 18 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.9 cm, a test plan for its layout found in 0.01 s.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7b ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
 
 ### Memory_Execution/case5
 
@@ -412,7 +413,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 82 collision shapes (worst 5e-10 m off), 9 contact surfaces, 12 resting contacts as MuJoCo has them (0 disagree), robot clear by 7.9 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7b ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
 
 ### Memory_Execution/case6
 
@@ -435,7 +436,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 93 collision shapes (worst 6e-10 m off), 11 contact surfaces, 4 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7b ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
 
 ### Memory_Execution/case7
 
@@ -458,7 +459,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 94 collision shapes (worst 8e-10 m off), 12 contact surfaces, 5 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7b ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
 
 ### Memory_Execution/case8
 
@@ -483,7 +484,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 174 collision shapes (worst 6e-10 m off), 13 contact surfaces, 24 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7b ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
 
 ### Memory_Execution/case9
 
@@ -510,7 +511,7 @@ Scene export (R2): 175 collision shapes (worst 7e-10 m off), 14 contact surfaces
 
 Grasp handles (R3): 42 on its 7 objects.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7b ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
 
 ### Memory_Execution/case10
 
@@ -535,7 +536,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 175 collision shapes (worst 9e-10 m off), 14 contact surfaces, 33 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm, a test plan for its layout found in 0.04 s.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7b ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
 
 ## Memory Exploration
 
@@ -562,7 +563,7 @@ Rollout videos (seed 0): [row A](https://github.com/thanhndv212/long-tamp/blob/m
 
 Scene export (R2): 70 collision shapes (worst 8e-10 m off), 13 contact surfaces, 18 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.9 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7b ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
 
 ### Memory_Exploration/case2
 
@@ -583,7 +584,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 70 collision shapes (worst 7e-10 m off), 13 contact surfaces, 18 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.9 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7b ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
 
 ### Memory_Exploration/case3
 
@@ -608,7 +609,7 @@ Scene export (R2): 146 collision shapes (worst 6e-10 m off), 10 contact surfaces
 
 Grasp handles (R3): 30 on its 5 objects.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7b ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
 
 ### Memory_Exploration/case4
 
@@ -629,7 +630,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 146 collision shapes (worst 5e-10 m off), 10 contact surfaces, 16 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.6 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7b ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
 
 ### Memory_Exploration/case5
 
@@ -654,7 +655,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 146 collision shapes (worst 5e-10 m off), 10 contact surfaces, 16 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7b ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
 
 ### Memory_Exploration/case6
 
@@ -679,7 +680,7 @@ Scene export (R2): 83 collision shapes (worst 5e-10 m off), 11 contact surfaces,
 
 Grasp handles (R3): 36 on its 6 objects.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7b ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
 
 ### Memory_Exploration/case7
 
@@ -700,7 +701,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 83 collision shapes (worst 4e-10 m off), 11 contact surfaces, 12 resting contacts as MuJoCo has them (0 disagree), robot clear by 7.9 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7b ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
 
 ### Memory_Exploration/case8
 
@@ -726,7 +727,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 93 collision shapes (worst 8e-10 m off), 11 contact surfaces, 4 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7b ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
 
 ### Memory_Exploration/case9
 
@@ -750,7 +751,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 93 collision shapes (worst 8e-10 m off), 11 contact surfaces, 4 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7b ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
 
 ### Memory_Exploration/case10
 
@@ -772,7 +773,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 93 collision shapes (worst 8e-10 m off), 11 contact surfaces, 4 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7b ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
 
 ## Mix
 
@@ -797,7 +798,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 70 collision shapes (worst 9e-10 m off), 13 contact surfaces, 18 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.9 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Mix/case2
 
@@ -818,7 +819,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 146 collision shapes (worst 4e-10 m off), 10 contact surfaces, 16 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Mix/case3
 
@@ -841,7 +842,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 83 collision shapes (worst 2e-10 m off), 11 contact surfaces, 12 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.0 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Mix/case4
 
@@ -864,7 +865,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 93 collision shapes (worst 5e-10 m off), 11 contact surfaces, 4 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Mix/case5
 
@@ -889,7 +890,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 175 collision shapes (worst 8e-10 m off), 14 contact surfaces, 33 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Mix/case6
 
@@ -910,7 +911,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 70 collision shapes (worst 6e-10 m off), 13 contact surfaces, 18 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.9 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Mix/case7
 
@@ -929,7 +930,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 78 collision shapes (worst 7e-10 m off), 10 contact surfaces, 11 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm. Regions not exported: `bowl_drainer_1_left_region`, `bowl_drainer_1_right_region`.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Mix/case8
 
@@ -948,7 +949,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 79 collision shapes (worst 8e-10 m off), 11 contact surfaces, 12 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm. Regions not exported: `bowl_drainer_1_left_region`, `bowl_drainer_1_right_region`.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Mix/case9
 
@@ -969,7 +970,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 79 collision shapes (worst 9e-10 m off), 11 contact surfaces, 12 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm. Regions not exported: `bowl_drainer_1_left_region`, `bowl_drainer_1_right_region`.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Mix/case10
 
@@ -993,7 +994,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 93 collision shapes (worst 8e-10 m off), 11 contact surfaces, 4 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ## Observation Mismatching
 
@@ -1012,7 +1013,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 10 collision shapes (worst 4e-10 m off), 7 contact surfaces, 4 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.6 cm. Regions not exported: `white_storage_box_1_right_side`, `white_storage_box_1_left_side`.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Observation_Mismatching/case2
 
@@ -1027,7 +1028,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 92 collision shapes (worst 7e-10 m off), 8 contact surfaces, 11 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm. Regions not exported: `white_storage_box_1_right_side`, `white_storage_box_1_left_side`, `wine_rack_1_top_region`.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Observation_Mismatching/case3
 
@@ -1048,7 +1049,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 55 collision shapes (worst 8e-11 m off), 6 contact surfaces, 19 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Observation_Mismatching/case4
 
@@ -1065,7 +1066,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 116 collision shapes (worst 4e-10 m off), 10 contact surfaces, 11 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Observation_Mismatching/case5
 
@@ -1082,7 +1083,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 82 collision shapes (worst 6e-10 m off), 9 contact surfaces, 12 resting contacts as MuJoCo has them (0 disagree), robot clear by 7.6 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Observation_Mismatching/case6
 
@@ -1099,7 +1100,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 74 collision shapes (worst 9e-10 m off), 8 contact surfaces, 16 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Observation_Mismatching/case7
 
@@ -1117,7 +1118,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 127 collision shapes (worst 5e-10 m off), 7 contact surfaces, 10 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Observation_Mismatching/case8
 
@@ -1135,7 +1136,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 141 collision shapes (worst 6e-10 m off), 10 contact surfaces, 21 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.6 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Observation_Mismatching/case9
 
@@ -1157,7 +1158,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 93 collision shapes (worst 5e-10 m off), 11 contact surfaces, 4 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Observation_Mismatching/case10
 
@@ -1181,7 +1182,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 171 collision shapes (worst 2e-16 m off), 11 contact surfaces, 48 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm. Regions not exported: `basket_1_contain_region`.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ## Random Disturbance
 
@@ -1200,7 +1201,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 10 collision shapes (worst 5e-10 m off), 7 contact surfaces, 4 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.6 cm. Regions not exported: `white_storage_box_1_right_side`, `white_storage_box_1_left_side`.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Random_Disturbance/case2
 
@@ -1215,7 +1216,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 92 collision shapes (worst 4e-10 m off), 8 contact surfaces, 11 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm. Regions not exported: `white_storage_box_1_right_side`, `white_storage_box_1_left_side`, `wine_rack_1_top_region`.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Random_Disturbance/case3
 
@@ -1236,7 +1237,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 55 collision shapes (worst 7e-11 m off), 6 contact surfaces, 19 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Random_Disturbance/case4
 
@@ -1253,7 +1254,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 116 collision shapes (worst 1e-10 m off), 10 contact surfaces, 11 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Random_Disturbance/case5
 
@@ -1270,7 +1271,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 82 collision shapes (worst 5e-10 m off), 9 contact surfaces, 12 resting contacts as MuJoCo has them (0 disagree), robot clear by 6.8 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Random_Disturbance/case6
 
@@ -1287,7 +1288,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 74 collision shapes (worst 8e-10 m off), 8 contact surfaces, 16 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Random_Disturbance/case7
 
@@ -1305,7 +1306,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 127 collision shapes (worst 4e-10 m off), 7 contact surfaces, 10 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Random_Disturbance/case8
 
@@ -1323,7 +1324,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 141 collision shapes (worst 5e-10 m off), 10 contact surfaces, 21 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.6 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Random_Disturbance/case9
 
@@ -1345,7 +1346,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 93 collision shapes (worst 6e-10 m off), 11 contact surfaces, 4 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ### Random_Disturbance/case10
 
@@ -1369,7 +1370,7 @@ Not run by a planner round yet: its condition waits on R7 ([#162](https://github
 
 Scene export (R2): 171 collision shapes (worst 2e-16 m off), 11 contact surfaces, 48 resting contacts as MuJoCo has them (0 disagree), robot clear by 8.8 cm. Regions not exported: `basket_1_contain_region`.
 
-Not run by a planner round yet: its condition waits on R7 ([#162](https://github.com/thanhndv212/long-tamp/issues/162)).
+Not run by a planner round yet: its condition waits on R7a ([#247](https://github.com/thanhndv212/long-tamp/issues/247)).
 
 ## R1 demo replay
 
@@ -1424,11 +1425,11 @@ it starts in a scene with it, lifted (`pick <instance>`). Not a task step: it
 tests the grasps alone. Videos on the
 [grasp gallery](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/index.html).
 
-| Class | Instances | Handles (feasible) | Grasp-lift scene | Result | Why it failed | Video |
+| Class | Instances | Handles (feasible) | Grasp-lift scene | Result | Notes | Video |
 |---|---|---|---|---|---|---|
 | akita_black_bowl | 1 | 6 (6) | Ideal/case7 | ✅ lifted |  | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/akita_black_bowl.mp4) |
 | alphabet_soup | 1 | 6 (6) | Memory_Execution/case9 | ✅ lifted |  | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/alphabet_soup.mp4) |
-| basket | 1 | 6 (6) | Ideal/case10 | ❌ | Carries its own contain region | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/basket.mp4) |
+| basket | 1 | 6 (6) | Ideal/case10 | ✅ held (the checker cannot register it) | Carries its own contain region | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/basket.mp4) |
 | bbq_sauce | 2 | 6 (6) | Ideal/case10 | ✅ lifted |  | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/bbq_sauce.mp4) |
 | black_book | 2 | 6 (6) | Ideal/case1 | ✅ lifted |  | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/black_book.mp4) |
 | butter | 4 | 6 (6) | Ideal/case7 | ✅ lifted |  | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/butter.mp4) |
@@ -1437,12 +1438,12 @@ tests the grasps alone. Videos on the
 | cookies | 1 | 6 (6) | Ideal/case10 | ✅ lifted |  | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/cookies.mp4) |
 | cream_cheese | 3 | 1 (1) | Ideal/case1 | ✅ lifted |  | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/cream_cheese.mp4) |
 | glazed_rim_porcelain_ramekin | 1 | 6 (6) | Ideal/case10 | ✅ lifted |  | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/glazed_rim_porcelain_ramekin.mp4) |
-| ketchup | 1 | 6 (6) | Ideal/case5 | ❌ | Starts in no region (origin above the table band) | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/ketchup.mp4) |
-| macaroni_and_cheese | 1 | 6 (6) | Memory_Exploration/case3 | ❌ | Every grasp needs a joint at its limit under OSC_POSE (20 cm in front of the base); knocked over. Since #158 a tilted grasp, leaning toward the robot, holds it (it starts in no region) | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/macaroni_and_cheese.mp4) |
-| milk | 1 | 6 (6) | Memory_Execution/case9 | ❌ | Starts in no region (origin above the table band) | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/milk.mp4) |
-| moka_pot | 3 | 6 (6) | Memory_Execution/case9 | ❌ | No handle plans: 21 cm in front of the base, its top-down grasps need joint 4 at its stop and its tilted ones do not plan either. Never a pick goal in the benchmark; also unregistrable | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/moka_pot.mp4) |
-| orange_juice | 1 | 6 (6) | Memory_Exploration/case6 | ❌ | Starts in no region (origin above the table band) | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/orange_juice.mp4) |
-| plate | 1 | 6 (6) | Ideal/case5 | ❌ | No handle plans in the scene (near-flat rim; a top pinch puts the hand in the table). Since #188 it is pushed to the table's edge and pinched there, past 150 steps (the rerun's limit is 800) | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/plate.mp4) |
+| ketchup | 1 | 6 (6) | Ideal/case5 | ✅ held (the checker cannot register it) | Starts in no region (origin above the table band) | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/ketchup.mp4) |
+| macaroni_and_cheese | 1 | 6 (6) | Memory_Exploration/case3 | ✅ held (the checker cannot register it) | Every grasp needs a joint at its limit under OSC_POSE (20 cm in front of the base); knocked over. Since #158 a tilted grasp, leaning toward the robot, holds it (it starts in no region) | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/macaroni_and_cheese.mp4) |
+| milk | 1 | 6 (6) | Memory_Execution/case9 | ✅ held (the checker cannot register it) | Starts in no region (origin above the table band) | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/milk.mp4) |
+| moka_pot | 3 | 6 (6) | Memory_Execution/case9 | ✅ held (the checker cannot register it) | No handle plans in HPP: 21 cm in front of the base, its pregrasps fold the forearm into the shoulder. Since #158 a straight hand motion from the start posture reaches a tilted grasp and holds it (it starts in no region). Never a pick goal in the benchmark | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/moka_pot.mp4) |
+| orange_juice | 1 | 6 (6) | Memory_Exploration/case6 | ✅ held (the checker cannot register it) | Starts in no region (origin above the table band) | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/orange_juice.mp4) |
+| plate | 1 | 6 (6) | Ideal/case5 | ✅ lifted |  | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/plate.mp4) |
 | popcorn | 3 | 6 (6) | Memory_Execution/case9 | ✅ lifted |  | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/popcorn.mp4) |
 | rack | 1 | 6 (6) | Memory_Execution/case1 | ✅ lifted |  | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/rack.mp4) |
 | red_coffee_mug | 2 | 6 (6) | Ideal/case10 | ✅ lifted |  | [video](https://github.com/thanhndv212/long-tamp/blob/main/script/robocerebra/results/r3-grasp-gallery/video/red_coffee_mug.mp4) |

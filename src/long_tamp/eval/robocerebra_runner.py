@@ -10,6 +10,10 @@ seeding, the 150-step budget, benchmark resume semantics, and result records.
 With ``resume=False`` (row C, the continuous variant) the rollout runs
 through: each segment starts where the previous one left the scene, so an
 early failure carries into later segments, as in the published rollouts.
+
+The cases of ``Random_Disturbance``, ``Observation_Mismatching`` and ``Mix``
+are perturbed as the benchmark does (:mod:`.robocerebra_conditions`): their
+objects are shifted under the policy, their instructions lag the scene.
 """
 
 from __future__ import annotations
@@ -21,9 +25,19 @@ from typing import Any
 import numpy as np
 
 from .robocerebra import RoboCerebraClient
+from .robocerebra_conditions import (
+    SHIFT_STEP,
+    Condition,
+    ObservedObjects,
+    Settling,
+    ShiftDetector,
+    Shifter,
+)
 
 Policy = Callable[[RoboCerebraClient, dict[str, Any], int, int], Any]
 Controller = Callable[[dict[str, Any]], Any]
+
+DUMMY = np.array([0.0] * 6 + [-1.0])  # LIBERO's dummy action: the gripper opens
 
 
 def evaluate_case(
@@ -35,6 +49,7 @@ def evaluate_case(
     step_limit: int = 150,
     resume: bool = True,
     max_attempts: int = 3,
+    replan_on_shift: bool | None = None,
 ) -> dict[str, Any]:
     """Evaluate one case over ``seeds``; each policy call is one segment.
 
@@ -50,6 +65,17 @@ def evaluate_case(
     done without the segment registering is replaced by a new policy call, up to
     ``max_attempts`` calls a segment (recorded as ``replans``).
     ``success_step`` is the step the segment's predicates registered at.
+
+    ``replan_on_shift`` (default: in the conditions that shift objects)
+    watches the objects' observed poses: when one jumps before the segment
+    registers, the hand holds still until it rests, then the policy is
+    called again. The calls after it have ``max_attempts`` of their own, with
+    ``resume`` too: a place whose object left the hand is a pick, then a
+    place. The segment records the ``shift`` made and the jumps ``observed``.
+
+    Where the instruction lags, segment 0 is ``lagged``: its subtasks are
+    done and ``excluded`` from the score, and its policy runs until done.
+    Segment 1 then starts, in both variants, from the state it leaves.
     """
     if step_limit <= 0:
         raise ValueError("step_limit must be positive")
@@ -57,9 +83,16 @@ def evaluate_case(
     spans = info["spans"]
     if not spans:
         raise ValueError(f"{case} has no annotated task segments")
+    condition = Condition.of(case)
+    watch = condition.shifts if replan_on_shift is None else replan_on_shift
     rollouts: list[dict[str, Any]] = []
     for seed in seeds:
-        obs = env.reset(step=0, seed=int(seed)).get("obs")
+        obs, excluded = _start(env, info, condition, int(seed))
+        shifter = Shifter(info.get("movable"), int(seed))
+        source = ObservedObjects(info.get("objects", ()))
+        # A noisy pose source (row B) moves objects at rest a little.
+        noise = getattr(env, "position_noise", 0.0)
+        detector = ShiftDetector(jump=max(0.05, 10 * noise))
         segments = []
         for index, span in enumerate(spans):
             started = time.time()
@@ -69,21 +102,73 @@ def evaluate_case(
                 plan if callable(plan) else _actions(plan, case, index, step_limit)
             )
             used, monitor, replans = 0, [], []
-            moving = _moving(actions)
+            lagged = condition.lags and index == 0
+            chain = not resume or (condition.lags and index == 1)
+            attempts, gripper = 1, 1.0
+            shift: dict[str, Any] | None = None
+            observed: list[dict[str, Any]] = []
+            settling: Settling | None = None
+            detector.reset()
+            source.update(obs)
+            if watch:
+                _jumps(detector, source)
+            moving, offset = _moving(actions), 0
             result = env.check()
             success_step = 0 if _segment_done(info, result, index) else None
             while used < step_limit and not result["all_done"]:
                 done = getattr(actions, "done", True)
-                if success_step is not None and (resume or done):
+                if lagged:
+                    if getattr(actions, "done", False):
+                        break
+                elif success_step is not None and (resume or done):
                     break
                 if (
-                    not resume
+                    condition.shifts
+                    and shifter.enabled
+                    and shift is None
+                    and used == SHIFT_STEP
+                    and condition.resumes(index)
+                ):
+                    shift = {**shifter.draw(index), "step": used}
+                    obs = env.shift_object(shift["object"], shift["y"]).get("obs", obs)
+                    source.update(obs)
+                if watch and success_step is None:
+                    moved = _jumps(detector, source)
+                    if moved:
+                        observed.append({"step": used, "objects": moved})
+                        before = settling.objects if settling else []
+                        settling = Settling(
+                            sorted({*before, *moved}), gripper, still=0.002 + 4 * noise
+                        )
+                if settling is not None and settling.settled(source.object_poses()):
+                    # Plan again from the scene as it now is.
+                    started = time.time()
+                    plan = policy(env, info, index, step_limit - used)
+                    policy_seconds += time.time() - started
+                    replans.append(
+                        {**getattr(plan, "info", {}), "after": settling.objects}
+                    )
+                    new = (
+                        plan
+                        if callable(plan)
+                        else _actions(plan, case, index, step_limit - used)
+                    )
+                    settling, attempts, chain = None, 1, True
+                    # Without a new plan the old one goes on: holding still
+                    # would not do better.
+                    if _moving(new) or not _moving(actions):
+                        actions, offset, moving = new, used, _moving(new)
+                    continue
+                if (
+                    settling is None
+                    and chain
+                    and not lagged
                     and success_step is None
                     and moving
                     and done
-                    and len(replans) + 1 < max_attempts
+                    and attempts < max_attempts
                 ):
-                    # Continuous: the controller ran out with the segment
+                    # The controller ran out with the segment
                     # not done; plan again from the scene as it now is.
                     started = time.time()
                     plan = policy(env, info, index, step_limit - used)
@@ -94,16 +179,21 @@ def evaluate_case(
                         if callable(plan)
                         else _actions(plan, case, index, step_limit - used)
                     )
-                    moving = _moving(actions)
+                    moving, offset = _moving(actions), used
+                    attempts += 1
                     continue
-                if callable(actions):
+                if settling is not None:
+                    action = settling.action()
+                elif callable(actions):
                     action = np.asarray(actions(obs), dtype=float)
-                elif used < len(actions):
-                    action = actions[used]
+                elif used - offset < len(actions):
+                    action = actions[used - offset]
                 else:
                     break
                 result = env.step(action)
                 obs = result.get("obs", obs)
+                source.update(obs)
+                gripper = float(action[6])
                 monitor.extend(result.get("monitor", []))
                 used += 1
                 if success_step is None and _segment_done(info, result, index):
@@ -125,13 +215,16 @@ def evaluate_case(
                     "monitor": monitor,
                     **({"policy": first.info} if hasattr(first, "info") else {}),
                     **({"replans": replans} if replans else {}),
+                    **({"lagged": True} if lagged else {}),
+                    **({"shift": shift} if shift else {}),
+                    **({"observed": observed} if observed else {}),
                 }
             )
             if result["all_done"]:
                 break
-            if resume and index + 1 < len(spans):
+            if resume and index + 1 < len(spans) and condition.resumes(index + 1):
                 obs = env.resume(index + 1).get("obs", obs)
-        final = env.check()
+        final = {**env.check(), "excluded": excluded}
         rollouts.append(
             {
                 "seed": int(seed),
@@ -139,6 +232,7 @@ def evaluate_case(
                 "total_completed": final["total_completed"],
                 "total": final["total"],
                 "completed_share": _share(final),
+                **({"excluded": excluded} if excluded else {}),
                 "segments": segments,
             }
         )
@@ -147,11 +241,37 @@ def evaluate_case(
         "model": info.get("model", "bddl"),
         "step_limit": step_limit,
         "resume": resume,
+        **({"replan_on_shift": watch} if condition.shifts or watch else {}),
         "rollouts": rollouts,
         "success_rate": (
             sum(row["success"] for row in rollouts) / len(rollouts) if rollouts else 0.0
         ),
     }
+
+
+def _start(
+    env: RoboCerebraClient, info: dict[str, Any], condition: Condition, seed: int
+) -> tuple[dict[str, Any], int]:
+    """Start a rollout: the observation, and how many subtasks do not count.
+
+    Where the instruction lags, the scene jumps to step 1's state, whose
+    earlier subtasks are marked done, and only then settles (``eval_openvla.py``
+    does when the first step's span starts at 0), the gripper opening.
+    """
+    if not condition.lags:
+        return env.reset(step=0, seed=seed).get("obs"), 0
+    env.reset(step=0, seed=seed, settle=0)
+    start = env.resume(1)
+    obs = start.get("obs")
+    if info["spans"][0][0] == 0:
+        for _ in range(info.get("num_steps_wait", 15)):
+            obs = env.step(DUMMY).get("obs", obs)
+    return obs, len(start.get("resumed", ()))
+
+
+def _jumps(detector: ShiftDetector, source: ObservedObjects) -> list[str]:
+    hand = source.obs.get("robot0_eef_pos")
+    return [] if hand is None else detector(source.object_poses(), hand)
 
 
 def _moving(actions: Any) -> bool:
@@ -162,11 +282,9 @@ def _moving(actions: Any) -> bool:
 
 def _share(result: dict[str, Any]) -> float:
     """The share of the case's key transitions that hold (the paper's Eq. 1)."""
-    return (
-        round(result["total_completed"] / result["total"], 4)
-        if result["total"]
-        else 0.0
-    )
+    excluded = result.get("excluded", 0)
+    total = result["total"] - excluded
+    return round((result["total_completed"] - excluded) / total, 4) if total else 0.0
 
 
 def _actions(raw: Any, case: str, index: int, step_limit: int) -> np.ndarray:
@@ -209,11 +327,18 @@ def evaluate_cases(
     seeds: Sequence[int],
     step_limit: int = 150,
     resume: bool = True,
+    replan_on_shift: bool | None = None,
 ) -> dict[str, Any]:
     """Evaluate multiple cases and report seed records and per-case SR."""
     rows = {
         case: evaluate_case(
-            env, case, policy, seeds=seeds, step_limit=step_limit, resume=resume
+            env,
+            case,
+            policy,
+            seeds=seeds,
+            step_limit=step_limit,
+            resume=resume,
+            replan_on_shift=replan_on_shift,
         )
         for case in cases
     }
@@ -237,6 +362,7 @@ def summarize(rows: dict[str, dict[str, Any]]) -> dict[str, Any]:
         for row in rows.values()
         for rollout in row["rollouts"]
         for segment in rollout["segments"]
+        if not segment.get("lagged")
     ]
     unsupported = [
         s for s in segments if s.get("policy", {}).get("status") == "unsupported"
@@ -252,6 +378,7 @@ def summarize(rows: dict[str, dict[str, Any]]) -> dict[str, Any]:
             for rollout in row["rollouts"]
             for segment in rollout["segments"]
             if segment.get("policy", {}).get("status") != "unsupported"
+            and not segment.get("lagged")
         ]
         case_passed = sum(segment["segment_success"] for segment in case_supported)
         by_case[case] = f"{case_passed}/{len(case_supported)}"
@@ -282,6 +409,7 @@ def summarize(rows: dict[str, dict[str, Any]]) -> dict[str, Any]:
             else None
         ),
     }
+    summary.update(_shift_summary(segments))
     mission = _mission_summary(rows)
     if mission and not segments:
         summary = {
@@ -290,6 +418,35 @@ def summarize(rows: dict[str, dict[str, Any]]) -> dict[str, Any]:
             if "segment" not in k and k != "mean_steps_used_on_success"
         }
     return {**summary, **mission}
+
+
+def _shift_summary(segments: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """Of the shifted segments, per kind of object (the step's own, or one no
+    step uses): how many passed, had the shift observed, and replanned."""
+    shifted = [s for s in segments if "shift" in s]
+    if not shifted:
+        return {}
+    kinds = {
+        name: [s for s in shifted if s["shift"]["related"] is related]
+        for name, related in (("related", True), ("unrelated", False))
+    }
+    return {
+        "shifted_segments": {
+            name: {
+                "segments": len(kind),
+                "passed": sum(s["segment_success"] for s in kind),
+                "observed": sum(
+                    any(s["shift"]["object"] in o["objects"] for o in s["observed"])
+                    for s in kind
+                    if "observed" in s
+                ),
+                "replanned": sum(
+                    any("after" in r for r in s.get("replans", ())) for s in kind
+                ),
+            }
+            for name, kind in kinds.items()
+        }
+    }
 
 
 def _mission_summary(rows: dict[str, dict[str, Any]]) -> dict[str, Any]:
@@ -331,6 +488,8 @@ def merge_results(parts: Sequence[dict[str, Any]]) -> dict[str, Any]:
                 raise ValueError(f"{case}: step limits differ")
             if merged.get("resume", True) != row.get("resume", True):
                 raise ValueError(f"{case}: resumed and continuous runs mixed")
+            if merged.get("replan_on_shift") != row.get("replan_on_shift"):
+                raise ValueError(f"{case}: runs with and without replanning mixed")
             if merged.get("protocol") != row.get("protocol"):
                 raise ValueError(f"{case}: per-segment and mission runs mixed")
             merged["rollouts"].extend(row["rollouts"])

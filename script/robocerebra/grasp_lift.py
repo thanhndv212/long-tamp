@@ -118,6 +118,7 @@ def grasp_lift(
         "rotation": round(turned, 4),
         "held": unregistrable and lifted >= HELD_RISE and turned <= QUAT_THRESHOLD,
         "steps_used": used,
+        "step_limit": step_limit,
         "suppressed": [line for line in monitor if "suppressed" in line],
         "plan_seconds": round(plan_seconds, 3),
         "monitor": monitor,

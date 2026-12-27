@@ -14,7 +14,9 @@ closes.
 passes is the next minor release, in the order the gates pass; when milestones finish out
 of order, the next one released takes the next minor and the targets after it shift
 (re-planned on 2026-11-10: M8 finished before M7, so M8 is 0.9.0 and M7 0.10.0, and M11
-was split into the benchmark, M11, and the SO-101 sim showcase, M12).
+was split into the benchmark, M11, and the SO-101 sim showcase, M12; and on 2026-12-27: M9's
+gate passed first, so M9 is 0.10.0 and M11 0.11.0, and M7, which waits on its real-robot run,
+moves to 0.12.0 and M10 to 0.13.0).
 
 ## Direction
 
@@ -173,8 +175,9 @@ M8 is the gate for the missions: M9 and M10 (except #147) can start alongside M7
 M12 gives a sim showcase before the real-arm one. The open benchmark (M11, #156–#163) grew
 ahead of the rest: its env server needs M7's remote backend (#125), its first runs need M8,
 and it brought one new library feature, articulated objects (#161). Its Ideal condition is
-in; the other five conditions wait on M9's simulated camera (#151) and M10's goal writer
-(#145).
+in. Disturbance, mismatch and mix with privileged state (#247, rows A and C) need only M9's
+observed poses (#137); the simulated-camera runs of all six conditions (#162, row B) also
+wait on M9's camera (#151) and M10's goal writer (#145). None of it needs the SO-101 arm.
 
 ```mermaid
 flowchart LR
@@ -186,11 +189,12 @@ flowchart LR
   SIM["#152 SO-101 stacking in sim (M12)"]
   R1["#156 env server ✓"]
   R2["#157 scene exporter ✓"]
-  R3["#158 grasps (18/25)"]
+  R3["#158 grasps"]
   R4["#159 Ideal subset ✓"]
   R5["#160 pour ✓"]
   R6["#161 articulated objects ✓"]
-  R7["#162 disturbance, mismatch, mix"]
+  R7A["#247 disturbance, mismatch, mix<br/>(rows A and C)"]
+  R7["#162 six conditions,<br/>sim camera (row B)"]
   R8["#163 continuous variant + tables<br/>(row C on Ideal)"]
   R9["#186 mission per rollout<br/>(row D on Ideal)"]
   X["#154 M11 exit"]
@@ -208,10 +212,10 @@ flowchart LR
   M8 --> R4
   R4 --> R5
   R4 --> R6
-  R4 --> R7
+  R4 --> R7A
   CAM --> R7
   M10 --> R7
-  R7 --> R8
+  R7 --> X
   R5 --> X
   R6 --> X
   R8 --> X
@@ -234,16 +238,19 @@ flowchart LR
   CAM --> X2
   X2 --> S6
   M9 --> CAM
+  R7A --> R7
+  R7A --> R8
+  M9 -->|"#137"| R7A
   classDef hw fill:#ffe0b2,stroke:#e65100,stroke-width:2px,color:#000
   classDef bench fill:#bbdefb,stroke:#0d47a1,stroke-width:2px,color:#000
   class S1,S2,S3,S4,S5,S6 hw
-  class R1,R2,R3,R4,R5,R6,R7,R8,R9,X bench
+  class R1,R2,R3,R4,R5,R6,R7A,R7,R8,R9,X bench
   classDef done fill:#c8e6c9,stroke:#1b5e20,stroke-width:3px,color:#000
   classDef partial fill:#f1f8e9,stroke:#1b5e20,stroke-width:2px,stroke-dasharray:5 3,color:#000
-  class M8,R1,R2,R4,R5,R6,R8,R9 done
-  class M7,R3 partial
+  class M8,R1,R2,R3,R4,R5,R6,R8,R9 done
+  class M7 partial
   linkStyle 16,17,18,22,23,25 stroke:#e65100,stroke-width:3px
-  linkStyle 0,1,2,3,5,6,7,10,11,12,13,26,27,29 stroke:#0d47a1,stroke-width:3px
+  linkStyle 0,1,2,3,5,6,7,10,11,12,13,26,27,29,33,34 stroke:#0d47a1,stroke-width:3px
 ```
 
 Orange: the real-hardware path on the SO-101 (soarm_tamp S1–S6, see its
@@ -251,10 +258,11 @@ Orange: the real-hardware path on the SO-101 (soarm_tamp S1–S6, see its
 Blue: the simulated benchmark path (RoboCerebra, #156–#163 and #186, closing M11 with #154).
 Uncoloured nodes are the library milestones and the sim showcase (M12, closing with #214).
 Green: done. Pale green, dashed: partly done (M7 waits on its real-robot exit run;
-#158 has handles for every class, but the pick checker passes for 18 of 25, with 5 more held).
-Rows C and D are in on Ideal only; the other conditions wait on #162.
+see each milestone for what is left).
+Rows C and D are in on Ideal only; the other conditions wait on #247 (rows A and C) and
+#162 (row B).
 
-## M7 — Hardware execution: remote backends and grippers (0.10.0)
+## M7 — Hardware execution: remote backends and grippers (0.12.0)
 
 [Milestone 7](https://github.com/thanhndv212/long-tamp/milestone/7)
 
@@ -290,38 +298,53 @@ The mission runtime that uses every layer (task planner, refiner, executor, repa
 
 **Passed 2026-10-18 (#136):** V3 gate 10/10, 0/140 replanning blocks, 12/12 recoveries, median 1058 s (dev 1181 s); autonomy batch 0 unclean, 0 unchecked decisions (3 completed, 7 escalated); the template domain planned, ran and was repaired from the mission UI chat. Results: `script/screw_assembly/results/2026-10-18-m8-exit-*.json`.
 
-## M9 — Perception-backed world state (0.11.0)
+## M9 — Perception-backed world state (0.10.0)
 
 [Milestone 9](https://github.com/thanhndv212/long-tamp/milestone/9)
 
 Object poses from sensors feed the predicates and the planning scene, and an object moved mid-mission is caught before the step that depends on it.
 
-- [ ] [#137](https://github.com/thanhndv212/long-tamp/issues/137) Observed object poses and geometric predicates
-- [ ] [#138](https://github.com/thanhndv212/long-tamp/issues/138) Planning scene from observed poses
-- [ ] [#139](https://github.com/thanhndv212/long-tamp/issues/139) Object drift check and replan
-- [ ] [#140](https://github.com/thanhndv212/long-tamp/issues/140) Reconcile observation with belief
-- [ ] [#151](https://github.com/thanhndv212/long-tamp/issues/151) Simulated camera, rendered views and marker poses (moved from M11: the exit test below needs it)
-- [ ] [#141](https://github.com/thanhndv212/long-tamp/issues/141) M9 exit test, object moved mid-mission in MuJoCo
+- [x] [#137](https://github.com/thanhndv212/long-tamp/issues/137) Observed object poses and geometric predicates
+- [x] [#138](https://github.com/thanhndv212/long-tamp/issues/138) Planning scene from observed poses
+- [x] [#139](https://github.com/thanhndv212/long-tamp/issues/139) Object drift check and replan
+- [x] [#140](https://github.com/thanhndv212/long-tamp/issues/140) Reconcile observation with belief
+- [x] [#151](https://github.com/thanhndv212/long-tamp/issues/151) Simulated camera, rendered views and marker poses (moved from M11: the exit test below needs it)
+- [x] [#141](https://github.com/thanhndv212/long-tamp/issues/141) M9 exit test, object moved mid-mission in MuJoCo
+
+Extended after the exit test, before the release:
+
+- [x] [#262](https://github.com/thanhndv212/long-tamp/issues/262) Check what a step released, and the world after the last step
+- [x] [#263](https://github.com/thanhndv212/long-tamp/issues/263) Missed-grasp recovery from the object source, not the simulator's poses
+- [x] [#264](https://github.com/thanhndv212/long-tamp/issues/264) Exit test with contact grasps and more misses
+- [x] [#265](https://github.com/thanhndv212/long-tamp/issues/265) Exit test on synthetic images
 
 **Exit test:** with a simulated camera in MuJoCo, an object moved mid-mission triggers a replan; 10/10 seeds complete or escalate cleanly.
 
-## M10 — Open VLM/VLA models in the loop (0.12.0)
+**Passed 2026-12-27 (#141):** 10/10 seeds of the two-part screw assembly completed, each after one replan for a part pushed 29–54 mm; no false `world_drift` or `seen_away` in 120 steps. A push into the other part escalated with `penetrates(part2, part1)`. The camera was MuJoCo's poses plus noise (2 mm, 0.6° per axis, 5% misses), not rendered images, and grasps were welds. Results: `script/screw_assembly/results/2026-12-27-m9-exit-test.json`.
+
+**With contact grasps (#264, 2026-12-27):** 10/10 seeds completed with 5% missed observations and 10/10 with 20%, with no false `world_drift` or `seen_away` in 120 steps each, so the 20 mm tolerance stays. The first runs completed only 1/10 and 3/10: a held part crept about 2 mm per arm motion in MuJoCo until the screwdriver missed the hole, which the backend now prevents. Results: `script/screw_assembly/results/2026-12-27-m9-contact-exit-test.json`.
+
+**On synthetic images (#265):** the same ten pushes, seen through markers in rendered frames: 10/10 completed, no false `world_drift` or `seen_away` in 120 steps. Grasps were welds. Results: `script/screw_assembly/results/2026-12-27-m9-camera-exit-test.json`; the camera's own error is in `2026-12-27-m9-camera-error.json`.
+
+**Release gates (2026-12-27, PyPI wheels on GitHub, 0.9.1 on the same machines):** V3 passed, 10/10 missions, 0/140 replanning blocks, 15/15 recoveries, median 527 s (0.9.1: 510 s); V4 passed, all scenarios and kill-and-resume runs. Results: `script/screw_assembly/results/2026-12-27-release-0.10.0-*.json` and `script/twin/results/2026-12-27-release-0.10.0-twin-scenarios.json`.
+
+## M10 — Open VLM/VLA models in the loop (0.13.0)
 
 [Milestone 10](https://github.com/thanhndv212/long-tamp/milestone/10)
 
 Images in the gateway, local open models, VLM roles and learned-policy skills, plus a benchmark that decides where a model replaces a rule (ADR-0006 still holds: a model writes problems and facts, never plans). Runs in parallel with M7–M9: #142–#146 have no dependency on them, and #146 is tested in MuJoCo with a scripted policy; #147 waits for M8's template domain (#135).
 
 - [ ] [#142](https://github.com/thanhndv212/long-tamp/issues/142) Open models in the loop, adopted by measurement
-- [ ] [#143](https://github.com/thanhndv212/long-tamp/issues/143) Image inputs in the model gateway
-- [ ] [#144](https://github.com/thanhndv212/long-tamp/issues/144) Local open-model serving profile
-- [ ] [#145](https://github.com/thanhndv212/long-tamp/issues/145) VLM roles, visual grounder, outcome verifier, failure diagnoser
+- [x] [#143](https://github.com/thanhndv212/long-tamp/issues/143) Image inputs in the model gateway
+- [x] [#144](https://github.com/thanhndv212/long-tamp/issues/144) Local open-model serving profile
+- [x] [#145](https://github.com/thanhndv212/long-tamp/issues/145) VLM roles, visual grounder, outcome verifier, failure diagnoser
 - [ ] [#146](https://github.com/thanhndv212/long-tamp/issues/146) Learned-policy (VLA) skills
 - [ ] [#147](https://github.com/thanhndv212/long-tamp/issues/147) Component benchmark harness
 - [ ] [#148](https://github.com/thanhndv212/long-tamp/issues/148) M10 exit test, benchmark report with adoption decisions
 
 **Exit test:** a benchmark report in MuJoCo with an adoption decision per role (keeping the baseline is a valid outcome).
 
-## M11 — Open benchmark: RoboCerebra (0.13.0)
+## M11 — Open benchmark: RoboCerebra (0.11.0)
 
 [Milestone 11](https://github.com/thanhndv212/long-tamp/milestone/11)
 
@@ -340,15 +363,16 @@ planner-based entry has been published. #153 is split into:
 
 - [x] [#156](https://github.com/thanhndv212/long-tamp/issues/156) R1 Env server behind the remote backend protocol (needs #125)
 - [x] [#157](https://github.com/thanhndv212/long-tamp/issues/157) R2 MuJoCo model → URDF/SRDF scene exporter
-- [ ] [#158](https://github.com/thanhndv212/long-tamp/issues/158) R3 Grasp handle library for the benchmark's object classes
-      (handles for all 25 classes; 18 of 25 picked and 5 more held; the plate's edge pinch is past 150 steps and moka_pot has no handle that plans)
+- [x] [#158](https://github.com/thanhndv212/long-tamp/issues/158) R3 Grasp handle library for the benchmark's object classes
+      (all 25 classes grasped and lifted: 19 picked, 6 held that the checker cannot register; the plate's edge pinch takes 630 steps)
 - [x] [#159](https://github.com/thanhndv212/long-tamp/issues/159) R4 Goal translator, in-hand start state, OSC_POSE tracker; Ideal subset (needs M8)
 - [x] [#160](https://github.com/thanhndv212/long-tamp/issues/160) R5 Pour action
 - [x] [#161](https://github.com/thanhndv212/long-tamp/issues/161) R6 Articulated objects: drawers, doors, knobs
       (rows A, C and D on Ideal: R12–R14, every fixture step supported)
-- [ ] [#162](https://github.com/thanhndv212/long-tamp/issues/162) R7 Disturbance, mismatch and mix conditions (needs #151, #145)
+- [ ] [#247](https://github.com/thanhndv212/long-tamp/issues/247) R7a Disturbance, mismatch and mix with privileged state (rows A and C; needs #137)
+- [ ] [#162](https://github.com/thanhndv212/long-tamp/issues/162) R7b All six conditions with the simulated camera (row B; needs #247, #151, #145)
 - [x] [#163](https://github.com/thanhndv212/long-tamp/issues/163) R8 Continuous variant and results tables
-      (row C on Ideal in: 83.0% by Eq. 1; the other conditions wait on #162)
+      (row C on Ideal in: 83.0% by Eq. 1; the other conditions wait on #247)
 - [x] [#186](https://github.com/thanhndv212/long-tamp/issues/186) R9 Whole-task planning on `long_tamp.mission` (row D)
       (row D on Ideal in: 81.2% by Eq. 1; follow-ups #187 place on an object done, #188 flat-object grasp, #189 held start in collision, #190 tracker stall)
 
@@ -372,9 +396,10 @@ unsupported: row A passes 713 of 760 segments (93.8%), row C completes 83.0% and
 81.2%, with 44 and 46 of 100 rollouts with every step done
 (`script/robocerebra/results/2026-11-03-r12-ideal-hpp-articulated.json`,
 `…-r13-ideal-hpp-continuous.json`, `…-r14-ideal-hpp-mission.json`; these also take in
-#158, #188, #190, #194 and #195). The other five conditions (#162) are the critical path to the full table.
+#158, #188, #190, #194 and #195). The other five conditions (#247,
+then #162) are the critical path to the full table.
 
-**Exit test:** RoboCerebra results for all six conditions committed with seeds (rows A privileged state, B simulated camera, C continuous variant), each with an assumptions table and compared with the published numbers.
+**Exit test:** RoboCerebra results for all six conditions committed with seeds (row B, simulated camera); rows A (privileged state) and C (continuous variant) cover the four without the memory conditions, which privileged state makes trivial. Each row comes with an assumptions table and is compared with the published numbers.
 
 ## M12 — SO-101 simulation showcase (0.14.0)
 

@@ -23,7 +23,7 @@ Operations (``{"op": name, "args": [...]}`` → ``{"ok": true, "value": ...}``):
 
 ``hello`` (``version``), ``ping``, ``bye``, ``cases()``, ``load(case)``, ``set_goal(goal)``,
 ``reset(step=0, settle=None, restore_demo=False)``, ``resume(step)``,
-``step(actions)`` (with the checker's ``[Monitor]`` lines), ``check()``, ``get_state()``,
+``shift_object(obj, y)`` (the benchmark's disturbance), ``step(actions)`` (with the checker's ``[Monitor]`` lines), ``check()``, ``get_state()``,
 ``set_state(sim_state, controller=None)``, ``render(cameras=None, size=256)``,
 ``demo()``, ``export_scene()`` (the scene as URDF/SRDF, ``scene_export.py``).
 
@@ -67,6 +67,39 @@ DUMMY_ACTION = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0)
 # RoboCerebra's evaluation/config.py.
 NUM_STEPS_WAIT = 15
 SWITCH_STEPS = 150
+# MOVABLE_OBJECT_LIST: what its disturbance may shift.
+MOVABLE_OBJECTS = (
+    "alphabet_soup",
+    "bbq_sauce",
+    "butter",
+    "chocolate_pudding",
+    "cookies",
+    "cream_cheese",
+    "ketchup",
+    "macaroni_and_cheese",
+    "milk",
+    "orange_juice",
+    "popcorn",
+    "salad_dressing",
+    "new_salad_dressing",
+    "tomato_sauce",
+    "white_bowl",
+    "akita_black_bowl",
+    "plate",
+    "glazed_rim_porcelain_ramekin",
+    "red_coffee_mug",
+    "porcelain_mug",
+    "white_yellow_mug",
+    "chefmate_8_frypan",
+    "bowl_drainer",
+    "moka_pot",
+    "window",
+    "faucet",
+    "black_book",
+    "yellow_book",
+    "desk_caddy",
+    "wine_bottle",
+)
 # Task types that the benchmark runs on the Ideal cases' files
 # (evaluation/utils.py: get_task_directories, load_init_state).
 USES_IDEAL = ("Ideal", "Observation_Mismatching", "Random_Disturbance")
@@ -157,6 +190,7 @@ OPS = (
     "set_goal",
     "reset",
     "resume",
+    "shift_object",
     "step",
     "check",
     "regions",
@@ -359,6 +393,7 @@ class RoboCerebraEnv:
             "goal_steps": self.goal_steps,
             "demo_length": len(self.demo_actions),
             "objects": list(self.env.object_names),
+            "movable": _movable(self.env.sim, case_dir / "task_description.json", self.steps),
             "regions": list(self.env.regions),
             "articulations": _articulations(self.env),
             "distractor": distractor.read_text().strip() if distractor.exists() else None,
@@ -460,6 +495,20 @@ class RoboCerebraEnv:
         resumed = self._resume_progress(step)
         completion = self.check()
         return {"step": step, "resumed": resumed, **completion, "obs": self._obs()}
+
+    def shift_object(self, obj: str, y: float) -> dict[str, Any]:
+        """The benchmark's disturbance (``episode.py``:
+        ``handle_dynamic_movement``): put ``obj`` at ``y`` in the world, at
+        once and even out of the hand; the rest of its state is kept."""
+        env = self._need()
+        address = _y_address(env.sim, obj)
+        if address is None:
+            raise ValueError(f"no free joint for {obj!r}")
+        env.sim.data.qpos[address] = float(y)
+        env.sim.forward()
+        env._post_process()
+        env._update_observables(force=True)
+        return {"object": obj, "y": float(y), "obs": self._obs()}
 
     def _demo_orientation_goal(self, begin: int) -> np.ndarray | None:
         """The orientation goal the demo's controller held at ``begin``: OSC
@@ -633,6 +682,42 @@ class RoboCerebraEnv:
         )
         export["manifest"].update(case=self.case, model=self.model, t=self.t)
         return export
+
+
+def _y_address(sim: Any, obj: str) -> int | None:
+    """Where ``obj``'s y is in ``qpos`` (evaluation/utils.py:
+    ``_find_obj_y_addr``), or ``None`` without a free joint."""
+    for joint in (f"{obj}_joint0", f"{obj}_joint"):
+        if joint in sim.model.joint_names:
+            address = sim.model.get_joint_qpos_addr(joint)
+            return address[0] + 1 if isinstance(address, tuple) else None
+    return None
+
+
+def _movable(sim: Any, path: Path, steps: list[str]) -> dict[str, Any] | None:
+    """What the disturbance may shift (evaluation/utils.py:
+    ``setup_dynamic_distractor_info``): the movable object of each step in
+    ``path`` (or ``None``), the movable ones no step names, and the y of each
+    now, as the env was built."""
+    if not path.is_file():
+        return None
+    entries = json.loads(path.read_text(encoding="utf-8"))
+    named = {e["step"]: e["object"] for e in entries if "step" in e}
+    of_step = [named.get(f"Step: {step}", "") for step in steps]
+    found: dict[str, str] = {}
+    y: dict[str, float] = {}
+    for name in MOVABLE_OBJECTS:
+        for obj in (f"{name}_1", name):
+            address = _y_address(sim, obj)
+            if address is not None:
+                found[name] = obj
+                y[obj] = float(sim.data.qpos[address])
+                break
+    return {
+        "steps": [found.get(name) for name in of_step],
+        "unrelated": [obj for name, obj in found.items() if name not in of_step],
+        "y": y,
+    }
 
 
 def _articulations(env: Any) -> dict[str, dict[str, Any]]:

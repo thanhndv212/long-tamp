@@ -100,6 +100,12 @@ nav:
           - "0011 Mission domains": adr/0011-mission-domain.md
           - "0012 Mission runner": adr/0012-mission-runner.md
           - "0013 Splitting the two large classes": adr/0013-splitting-the-two-large-classes.md
+          - "0014 Observed object poses": adr/0014-observed-object-poses.md
+          - "0015 Simulated camera": adr/0015-simulated-camera.md
+          - "0016 Observed planning scene": adr/0016-observed-planning-scene.md
+          - "0017 Object drift": adr/0017-object-drift.md
+          - "0018 Observation and belief": adr/0018-observation-and-belief.md
+          - "0019 Checking released objects": adr/0019-checking-released-objects.md
   - Plans:
       - Roadmap: plans/roadmap.md
       - "Simulation benchmark selection": plans/sim-benchmark-selection.md

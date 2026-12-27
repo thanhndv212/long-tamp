@@ -78,6 +78,14 @@ def retry_missed_grasp(failure: Failure) -> bool:
     )
 
 
+def retry_world_drift(failure: Failure) -> bool:
+    """Retry a step that failed with ``world_drift`` (ADR-0017): an object
+    moved, and the step could not be replanned from what was seen then."""
+    return any(
+        parse_atom(fact).name == "world_drift" for fact in failure.get("facts", [])
+    )
+
+
 def plan_execute_repair(
     plan: Callable[[list[Binding]], dict[str, Any]],
     execute: Callable[[dict[str, Any]], Failure | None],
@@ -144,4 +152,5 @@ __all__ = [
     "block_failed_step",
     "plan_execute_repair",
     "retry_missed_grasp",
+    "retry_world_drift",
 ]

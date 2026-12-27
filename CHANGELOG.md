@@ -8,6 +8,101 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-27
+
+Milestone M9: the world state comes from what a camera sees. A mission can start from
+observed object poses, notices an object that was moved, dropped or missed by the gripper,
+and replans from where it is. The exit test pushes a part mid-mission in MuJoCo: 10/10 seeds
+complete with noisy poses, with contact grasps and on rendered images.
+
+The checks are opt-in: pass `max_object_drift` (and `object_source`) to `run_mission`. Also in:
+images and vision roles for the model gateway (part of M10), and RoboCerebra's disturbance
+conditions and goal writers (part of M11, whose results come in 0.11.0).
+
+### Added
+
+- Observed object poses (#137, ADR-0014): the `ObjectPoseSource` protocol, and
+  `GeometricState`, a world-state source that reads `at(o, spot)`, `on(a, b)` and `clear(o)`
+  from it with tolerances per predicate.
+- Planning from observed poses (#138, ADR-0016): `MissionRunner.observe_start(source)` starts a
+  mission with the objects where an `ObjectPoseSource` sees them, levelled and settled on their
+  supports. A pose inside another body, tipped over or out of bounds raises
+  `ObservationRejected` with facts such as `penetrates(part1, workbench)`.
+  `long_tamp.planning.place_observed` does the same on plain Pinocchio models.
+  `ProcessBackend` and `RemoteBackend` forward `object_poses`.
+- Objects moved mid-mission (#139, ADR-0017): with `run_mission(max_object_drift=...)`, the
+  objects nobody holds are compared before each step with where its plan assumes them. One that
+  moved emits a `world_drift` event and the step is planned again from the observation; if it
+  can't be, the step fails with `world_drift(object)` and is retried. `PlanExecutor` takes
+  `moved_objects` and `on_world_drift`; the screw assembly takes `--max-object-drift` and
+  `--inject-move`.
+- Rules for observations that contradict the belief (#140, ADR-0018): `FreePoses` leaves out the
+  objects the grasp tracker says are held, and `FreshPoses` those seen too long ago. A held
+  object seen away from its gripper becomes the fact `seen_away(object, gripper)`, in
+  `run_mission`'s `disagreements`, the supervisor's `Situation` and the escalation report.
+- Released objects are checked (#262, ADR-0019): with `max_object_drift`, an object a step let
+  go of and that is seen elsewhere fails the step with `world_drift(object)` before its effects
+  are recorded, so one dropped in the last step no longer ends in success. After the last step
+  every free object is compared, and one that moved is in `disagreements`. `PlanExecutor` takes
+  `before_commit`.
+- Missed grasps are retried from the object source (#263): with `run_mission(object_source=...)`
+  the robot's joints still come from the backend, but the objects from the source, not from
+  `observed_config(like, True)`. An object that is not seen, or seen where it can't be, keeps its
+  believed pose and is in `disagreements`. `perception_batch.py` takes `--miss` and `--grasp`.
+- The M9 exit test (#141): `script/screw_assembly/perception_batch.py` pushes a part mid-mission
+  under a noisy simulated camera and checks that every seed completes or escalates cleanly
+  (10/10 completed); the `m9_seeds` input of `pypi.yml` runs it on GitHub, one machine per
+  seed. The screw assembly takes `--pose-noise MM,DEG[,DROPOUT]`, and `--supervise` works
+  without `--instruction`: with no model it escalates as soon as repair gives up.
+- The M9 exit test with contact grasps (#264): 10/10 seeds completed with 5% and with 20% missed
+  observations, no false alarms. `perception_batch.py --grasp contact --noise 2,0.6,0.2`.
+- The M9 exit test on synthetic images (#265): `MuJoCoBackend(camera=)` renders the scene in the
+  simulator's own process and offers the markers it finds as `seen_poses()`, also through
+  `ProcessBackend` and `RemoteBackend`. The screw assembly and `perception_batch.py` take
+  `--camera`, and `measure_camera.py` measures its error. 10/10 seeds completed, no
+  false alarms.
+- The V3 and V4 validation gates run on GitHub on demand: the `gate_baseline` input of
+  `pypi.yml` compares a branch with any tag, both on the same machine for each seed.
+- RoboCerebra's `Random_Disturbance`, `Observation_Mismatching` and `Mix` conditions (#247)
+  in `evaluate_case` and `evaluate.py`: objects are shifted and the instruction lags as in
+  the benchmark, seeded. An object seen to jump makes the policy plan again
+  (`replan_on_shift`, `--no-shift-replan`).
+- A simulated camera (#151, ADR-0015): `long_tamp.sim.CameraView` renders RGB frames of a
+  MuJoCo scene from any pose, and `MarkerPoses` reads object poses from ArUco markers in them
+  (`MuJoCoBackend(markers=...)`; needs the new `vision` extra). `MuJoCoBackend.object_poses()`
+  gives the exact poses, and `NoisyPoses` adds noise and misses to any source.
+- Image inputs in the model gateway: `complete_json(..., images=[Image.from_file(...)])` for
+  Anthropic and OpenAI-compatible models, and `ModelRole.images`. `CallRecord` records each
+  image's SHA-256, and `ModelClient.image_dir` keeps the images (#143).
+- Three model roles that look at the scene (#145): a visual grounder, a verifier of each
+  step's outcome and a diagnoser of failures, chosen per mission with
+  `MissionRunner(vision=VisionRoles(...))`. Off by default.
+- A local model profile: how to run the model roles on Ollama with `qwen3-vl:8b-instruct`, with an
+  env file preset, `docs/usage/ai-local.env` (#144).
+- RoboCerebra row B (#162): `evaluate.py --pose-noise MM --angle-noise DEG` gives the policy
+  noisy object poses, and `--goals FILE` step goals a model wrote from the step texts
+  (`write_goals.py`, which also scores them). Goals from `claude-opus-5-6` and
+  `qwen3-vl:8b-instruct` are included, each with 88% of the steps right.
+- RoboCerebra straight reach (#158): when HPP plans no handle that OSC can track, the pick
+  moves the hand straight to a grasp from where the arm stands, and `add_grasp_handles`
+  adds tilted handles leaning other ways (`max_spread`). moka_pot is now held, so all 25
+  classes are grasped and lifted (19 picked, 6 held;
+  `results/2026-12-26-r3-direct-reach.json`), the plate past 150 steps.
+
+### Fixed
+
+- Contact grasps no longer creep (#264): an object held by friction moved about 2 mm in the hand
+  with every arm motion, whatever the grip force, so a tool carried through a mission ended
+  too far off to drive a screw. The slip came from the time stepping; it now stays below 1 mm.
+- A model client drops the JSON schema for later calls only when asking without it worked,
+  not after any rejected request (#143).
+- `MarkerPoses` finds an object by a single marker far from the object's origin (#265). The
+  solver started tens of pixels off and could end centimetres to metres away, with a
+  confidence high enough to be used.
+- Contact grasps hold again with MuJoCo 4.1 and later (#264): the fingers closed through the
+  object, because the backend changed the geoms' collision bits but not the per-body ones
+  that MuJoCo now skips pairs by.
+
 ## [0.9.1] - 2026-12-13
 
 Fixes and hardening after 0.9.0; no new features. Missions plan faster: the 4-part screw
@@ -1372,7 +1467,8 @@ First public release, on PyPI as `long-tamp`.
   in ~18s as the *second* phase of a multi-grasp sequence but failed 6/6 draws when built as
   the *only* phase of a single-gripper session. Not root-caused.
 
-[Unreleased]: https://github.com/thanhndv212/long-tamp/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/thanhndv212/long-tamp/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/thanhndv212/long-tamp/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/thanhndv212/long-tamp/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/thanhndv212/long-tamp/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/thanhndv212/long-tamp/compare/v0.7.0...v0.8.0

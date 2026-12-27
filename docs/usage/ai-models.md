@@ -50,6 +50,41 @@ export LONG_TAMP_GOAL_MODEL="openai:my-model"  # the default model
 The file is read the way a shell reads it (`export`, quotes, trailing comments). Variables
 already set in the environment win over the file.
 
+### A local model
+
+Any server that speaks OpenAI Chat Completions works: Ollama, vLLM, llama.cpp's server. No
+code changes, no key, and nothing leaves the machine. With [Ollama](https://ollama.com):
+
+```bash
+ollama serve                       # listens on 127.0.0.1:11434
+ollama pull qwen3-vl:8b-instruct
+```
+
+The env file (`docs/usage/ai-local.env` in the repository is this preset):
+
+```bash
+export OPENAI_API_KEY="ollama"                 # any text: Ollama ignores it, the SDK wants one
+export OPENAI_BASE_URL="http://localhost:11434/v1"
+export LONG_TAMP_GOAL_MODEL="openai:qwen3-vl:8b-instruct"
+```
+
+Tested on an Apple M3 Pro (36 GB), Ollama 0.30.10, 4-bit weights:
+
+| Model | Memory in use | Result |
+|---|---|---|
+| `qwen3-vl:8b-instruct` | 10 GB | works. Wrote the goal and constraints of a one-part screw assembly (5–14 s a call), and the mission completed |
+| `qwen3-vl:8b` | | **don't use**: it reasons before it answers, 47 s to 5 min a call, often past the timeout |
+
+- **Take the `instruct` variant** of a model that has both.
+- **One call at a time** on a laptop: parallel calls share the same GPU.
+- **Read the goal and constraints it prints.** long-tamp checks names, types and
+  reachability, not intent. For "assemble part 1, leave part 2 alone, and rack the driver when
+  done", this model wrote the right goal and kept part 2 out, but also forbade the left arm to
+  rack, which nobody asked.
+- **Images work through the same endpoint**, but a 512 px benchmark view came back as "robot
+  arm, cubes" for three small packages and a box. The roles that look at the scene haven't
+  been measured on a local model.
+
 ### In a container
 
 - **`localhost`:** an endpoint on `localhost` or `127.0.0.1` means the host's, so inside a
@@ -80,6 +115,21 @@ goal = goal_from_instruction("assemble part 2", ModelGoalWriter(client), vocabul
 - **Claude on Anthropic's own endpoint** also gets an effort level and the server-side
   refusal fallback. Other models and gateways get a plain request.
 
+### Images
+
+Both APIs take images (PNG, JPEG, GIF, WebP), if the model does:
+
+```python
+from long_tamp.ai import Image
+
+client = make_client("openai:my-model", image_dir="run/images")
+client.complete_json(system, user, schema, images=[Image.from_file("wrist.png")])
+```
+
+They come before the text, in order. A role shows images by setting `ModelRole.images`, a
+function from its request to the images. A model that takes no images fails with the
+endpoint's error, usually `AIRequestError`.
+
 ## Errors
 
 Failures are typed, whichever SDK raised them:
@@ -104,6 +154,10 @@ Every call, successful or not, produces a `CallRecord`: role, model, seconds, to
  "metrics": {"model": "openai:cx/gpt-6.1-sol", "input_tokens": 620, "output_tokens": 386, "seconds": 23.8}}
 ```
 
+A call with images also records `images`, the SHA-256 of each. With `image_dir` set, the
+client keeps the images there as `<sha256>.png` (or `.jpg`, `.gif`, `.webp`), one file per
+distinct image. Without it, only the hashes remain.
+
 ## Roles
 
 Models act through roles (`long_tamp.ai.roles`). In each role, the model proposes and long-tamp
@@ -121,6 +175,47 @@ of rounds. The supervisor (`--supervise`) also runs under limits (decisions, tim
 tokens). When it stops, it writes `escalation.md` and `escalation.json` to the run folder. No role writes plan steps. A new role is a `ModelRole` (system prompt, JSON
 schema, how a request becomes a prompt, how an answer becomes a value), a checker and a
 fallback, run with `refine`.
+
+## Roles that look at the scene
+
+Three roles work from camera images (`long_tamp.tasks.task_planning.vision`). They are off
+unless the mission gives them a camera and a model:
+
+```python
+from long_tamp.ai import Image
+from long_tamp.mission import MissionRunner
+from long_tamp.tasks.task_planning.vision import VisionRoles
+
+vision = VisionRoles.from_models(
+    capture=lambda: Image(camera_png()),        # the current view, encoded
+    models={"ground": "anthropic:claude-opus-5-5", "verify": "openai:my-model"},
+)                                                # no "diagnose": that role is off
+runner = MissionRunner(domain, scene, vision=vision)
+```
+
+| Role | Sees | Writes | Checked by | Fallback |
+|---|---|---|---|---|
+| `ground` | the scene, once per instruction | the objects the instruction means | known objects | the text grounder |
+| `verify` | before and after each step's motion | success, failure with the effects that don't hold, or unsure | only effects the step declares | unsure: the executor's result stands |
+| `diagnose` | the scene after a failure | one cause, or none | a closed list built from the step and the objects | no cause |
+
+- **The verifier can only fail a step.** It never turns a failure into a success. A grasp it
+  sees missing becomes `grasp_missed(gripper, object)`, which the repair loop retries. Any
+  other effect becomes `not_achieved(predicate, ...)` or `still_holds(predicate, ...)`, and
+  the domain's `repair_policy` decides.
+- **The diagnoser runs only when repair wouldn't already retry.** Its causes are
+  `grasp_missed(gripper, object)` and `in_the_way(object)`. The default policy doesn't use
+  `in_the_way`, but the supervisor and the escalation report show it.
+- **`verify` costs a model call per executed step**, and excludes `plan_ahead`.
+- **The grounder must be able to tell the objects apart.** It sees the image and the names,
+  not which is which. If the names don't say it, describe the objects in the domain's
+  `goal_notes` ("cube1 is red").
+- `vision.log` keeps every verdict and diagnosis with its reason.
+
+After a failed place, the world state still says the hand is empty. With an `ObjectPoseSource`
+and `max_object_drift`, the next step's check sees that the object is not where it was placed
+([Objects that moved](execution.md#objects-that-moved)). An object believed held but seen
+elsewhere reaches the supervisor as `seen_away(object, gripper)`.
 
 ## The screw-assembly mission
 
@@ -169,6 +264,8 @@ python3 task_screw_assembly.py --backend mujoco --ai-env FILE --goal-model API:M
 
 The roles turn the instruction into a goal and constraints. Each repair loop handles what
 the motion planner can explain. When repair gives up, the supervisor decides at goal level
-within its limits; when it can't decide, it stops with a report. `autonomy_batch.py` runs
+within its limits; when it can't decide, it stops with a report. With
+`--planner up --supervise` and no instruction there is no model: it stops with the report as
+soon as repair gives up. `autonomy_batch.py` runs
 this over many seeds with an injected failure and audits every decision (the M6 exit test).
 

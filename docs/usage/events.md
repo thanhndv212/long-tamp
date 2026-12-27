@@ -40,6 +40,7 @@ Roles:
 | `execute` | one attempt at the step | `ExecuteTaskStep` |
 | `motion` | a command executed on a backend (Python executor only) | none |
 | `drift` | before a step's motion, the robot was further than `max_start_drift` from where the plan starts: `FAILURE`, with `start_drift`; the step is replanned (Python executor only) | none |
+| `world_drift` | before a step's motion, objects were not where its plan assumes them: `FAILURE`, with `objects` (how many), `object_drift` [m] and `object_turn` [rad]; the step is replanned (Python executor only) | none |
 | `pause` | execution held at a step boundary by an `ExecutionControl` (pause or breakpoint): `RUNNING`, then `SUCCESS` when resumed or `FAILURE` when stopped; `metrics.when` is `before` or `after` the step (Python executor only) | none |
 | `progress` | opt-in, from planning code (`long_tamp.execution.activity.progress`): what the step being planned is doing now (`RUNNING`, the `message`); `metrics.elapsed` since its attempt started, `metrics.search` while in a search that `skip` may abandon, plus the caller's numbers (Python executor only) | none |
 | `watchdog` | a `StepWatchdog` decision on a step that planned too long: `SUCCESS`, the `message` is the action and why; `metrics`: `action` (`wait`, `skip`, `abort_step`), `by` (`model` or `rule`), `elapsed`, `wait_s` | none |

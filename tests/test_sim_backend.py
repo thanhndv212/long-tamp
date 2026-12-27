@@ -310,3 +310,10 @@ def test_a_retry_observes_a_moved_object_a_drift_replan_does_not(tmp_path):
     seen = backend.observed_config(REST, True)
     assert seen[:2] == pytest.approx(REST[:2])
     assert seen[2:5] - REST[2:5] == pytest.approx([0.0, 0.2, 0.0], abs=1e-9)
+
+
+def test_objects_have_no_pose_before_the_simulation_starts(backend):
+    """#138: not a zero quaternion, which is no pose at all."""
+    assert backend.object_poses() == {}
+    backend.reset(REST)
+    assert list(backend.object_poses()) == ["box"]

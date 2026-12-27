@@ -1,0 +1,90 @@
+[
+ {
+  "scenario": "nominal",
+  "seed": 1,
+  "pass": true,
+  "reason": "",
+  "setup_seconds": 0.0,
+  "mission_seconds": 146.71,
+  "skipped": [],
+  "planned": [
+   "bootstrap: pick driver",
+   "ur10_right home (bootstrap)",
+   "part1 A0: grasp",
+   "part1 A: clamp + screw",
+   "ur10_right home (part1)",
+   "part1 B: release",
+   "part2 A0: grasp",
+   "part2 A: clamp + screw",
+   "ur10_right home (part2)",
+   "part2 B: release",
+   "return: rack driver"
+  ]
+ },
+ {
+  "scenario": "driver_in_hand",
+  "seed": 1,
+  "pass": true,
+  "reason": "",
+  "setup_seconds": 7.15,
+  "mission_seconds": 314.52,
+  "skipped": [
+   "bootstrap: pick driver"
+  ],
+  "planned": [
+   "ur10_right home (bootstrap)",
+   "part1 A0: grasp",
+   "part1 A: clamp + screw",
+   "ur10_right home (part1)",
+   "part1 B: release",
+   "part2 A0: grasp",
+   "part2 A: clamp + screw",
+   "ur10_right home (part2)",
+   "part2 B: release",
+   "return: rack driver"
+  ]
+ },
+ {
+  "scenario": "part_in_hand",
+  "seed": 1,
+  "pass": true,
+  "reason": "",
+  "setup_seconds": 7.16,
+  "mission_seconds": 153.18,
+  "skipped": [
+   "part1 A0: grasp"
+  ],
+  "planned": [
+   "bootstrap: pick driver",
+   "ur10_right home (bootstrap)",
+   "part1 A: clamp + screw",
+   "ur10_right home (part1)",
+   "part1 B: release",
+   "part2 A0: grasp",
+   "part2 A: clamp + screw",
+   "ur10_right home (part2)",
+   "part2 B: release",
+   "return: rack driver"
+  ]
+ },
+ {
+  "scenario": "part1_assembled",
+  "seed": 1,
+  "pass": true,
+  "reason": "",
+  "setup_seconds": 80.59,
+  "mission_seconds": 74.55,
+  "skipped": [
+   "bootstrap: pick driver",
+   "part1 assembled"
+  ],
+  "planned": [
+   "ur10_right home (bootstrap)",
+   "part2 A0: grasp",
+   "part2 A: clamp + screw",
+   "ur10_right home (part2)",
+   "part2 B: release",
+   "return: rack driver"
+  ]
+ }
+]
