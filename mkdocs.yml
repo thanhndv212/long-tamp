@@ -105,6 +105,7 @@ nav:
           - "0016 Observed planning scene": adr/0016-observed-planning-scene.md
           - "0017 Object drift": adr/0017-object-drift.md
           - "0018 Observation and belief": adr/0018-observation-and-belief.md
+          - "0019 Checking released objects": adr/0019-checking-released-objects.md
   - Plans:
       - Roadmap: plans/roadmap.md
       - "Simulation benchmark selection": plans/sim-benchmark-selection.md

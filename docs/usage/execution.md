@@ -216,6 +216,11 @@ again after that, up to three replans per step.
 
 - **It can't be replanned:** the step fails with facts such as `world_drift(part1)` and
   `penetrates(part1, workbench)`. `run_with_repair` retries it like a missed grasp.
+- **Released objects** are also compared after the motion (ADR-0019), with where the plan puts
+  them. One seen elsewhere, dropped on the way for example, fails the step with
+  `world_drift(object)` before its effects are recorded, and `run_with_repair` plans again.
+- **After the last step** every free object is compared once more. One that moved is reported in
+  the result's `disagreements`; the mission still succeeds.
 - **Held objects** are believed to be in their gripper. One seen elsewhere is only reported (below).
 - **Not checked:** objects the source doesn't see, and the first step in MuJoCo,
   which has no poses before its first command unless you call `reset(q)`.
@@ -223,10 +228,14 @@ again after that, up to three replans per step.
 
 With your own `PlanExecutor`, pass `moved_objects(nodes)` (name -> `Displacement`, which
 `displaced(expected, seen, ...)` computes) and `on_world_drift(nodes, moved)`, which returns the
-new commands. Without the second, the step fails with reason `world_drift`.
+new commands. Without the second, the step fails with reason `world_drift`. `before_commit(nodes)`
+runs after the motion, and returns why the step failed after all, or None.
 
 The screw assembly checks with `--backend mujoco`: `--max-object-drift M` (default 0.02), and
 `--inject-move "bootstrap: pick driver:part1:0,-0.03,0"` moves an object after a step's motion.
+`--pose-noise 2,0.6,0.05` watches the objects through a simulated camera: noise of 2 mm and
+0.6° per axis, and 5% of the objects missed. `perception_batch.py` runs all of this over many
+seeds (the M9 exit test).
 
 ### When observation and belief disagree
 

@@ -166,6 +166,15 @@ def test_a_parallel_group_runs_as_merged_motion(plan_ahead):
     assert run.timing["merged_groups"] == 1
 
 
+@pytest.mark.parametrize("plan_ahead", [False, True])
+def test_a_group_is_checked_as_a_whole_before_it_commits(plan_ahead):
+    executor, _ = _mission(MockBackend(rtf=1000.0), plan_ahead=plan_ahead)
+    checked = []
+    executor.before_commit = lambda nodes: checked.append([n["id"] for n in nodes])
+    assert executor.run().success
+    assert checked == [["s1", "s3", "s2"]]
+
+
 def test_a_group_that_would_collide_runs_one_step_after_another():
     executor, _ = _mission(MockBackend(rtf=1000.0), validate=lambda q: q[0] < 0.5)
     run = executor.run()
