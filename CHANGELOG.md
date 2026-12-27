@@ -43,6 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (10/10 completed); the `m9_seeds` input of `pypi.yml` runs it on GitHub, one machine per
   seed. The screw assembly takes `--pose-noise MM,DEG[,DROPOUT]`, and `--supervise` works
   without `--instruction`: with no model it escalates as soon as repair gives up.
+- The M9 exit test with contact grasps (#264): 10/10 seeds completed with 5% and with 20% missed
+  observations, no false alarms. `perception_batch.py --grasp contact --noise 2,0.6,0.2`.
 - RoboCerebra's `Random_Disturbance`, `Observation_Mismatching` and `Mix` conditions (#247)
   in `evaluate_case` and `evaluate.py`: objects are shifted and the instruction lags as in
   the benchmark, seeded. An object seen to jump makes the policy plan again
