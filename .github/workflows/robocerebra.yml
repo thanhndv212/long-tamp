@@ -45,15 +45,14 @@ jobs:
       - name: Install HPP and the simulator
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends libegl1 libgl1 libgles2 libglib2.0-0t64
+          sudo apt-get install -y -q --no-install-recommends libegl1 libgl1 libgles2 libglib2.0-0t64 libgomp1
           script/robocerebra/ci_setup.sh "$RUNNER_TEMP/code" rc
       - name: Roll out
         env:
           CONDITION: ${{ matrix.condition }}
         run: |
           export RC=$PWD/rc OUT=$PWD/out/$CONDITION-B; mkdir -p "$OUT"
-          export RC_BENCH=$RC/RoboCerebra_Bench
-          source rc/hpp/bin/activate
+          source rc/hpp.sh
           cd "$RUNNER_TEMP/code"; nproc; free -m
           for c in $CASES; do for s in $SEEDS; do echo "$c $s"; done; done |
           xargs -P "$JOBS" -L 1 bash -c '

@@ -41,5 +41,12 @@ source $RC/sim/bin/activate
 export LIBERO_CONFIG_PATH=$RC/libero_config RC_BENCH=$RC/RoboCerebra_Bench
 export MUJOCO_GL=egl PYOPENGL_PLATFORM=egl EGL_PLATFORM=surfaceless
 Y
-"$RC/hpp/bin/python" -c "import pyhpp.manipulation, pinocchio, long_tamp; print('long_tamp', long_tamp.__file__, 'pinocchio', pinocchio.__version__)"
+# The wheels' libraries sit in the cmeel prefix, off the loader's path.
+cat > "$RC/hpp.sh" <<Y
+source $RC/hpp/bin/activate
+export LD_LIBRARY_PATH=$RC/hpp/lib/python3.11/site-packages/cmeel.prefix/lib:$RC/hpp/lib/python3.11/site-packages/cmeel.prefix/lib64
+export RC_BENCH=$RC/RoboCerebra_Bench
+Y
+source "$RC/hpp.sh"
+python -c "import pyhpp.manipulation, pinocchio, long_tamp; print('long_tamp', long_tamp.__file__, 'pinocchio', pinocchio.__version__)"
 uv pip list -q --python "$RC/hpp/bin/python" | grep -i -E "hpp|pinocchio|coal|numpy|mujoco"
