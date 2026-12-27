@@ -307,9 +307,11 @@ Object poses from sensors feed the predicates and the planning scene, and an obj
 - [x] [#139](https://github.com/thanhndv212/long-tamp/issues/139) Object drift check and replan
 - [x] [#140](https://github.com/thanhndv212/long-tamp/issues/140) Reconcile observation with belief
 - [x] [#151](https://github.com/thanhndv212/long-tamp/issues/151) Simulated camera, rendered views and marker poses (moved from M11: the exit test below needs it)
-- [ ] [#141](https://github.com/thanhndv212/long-tamp/issues/141) M9 exit test, object moved mid-mission in MuJoCo
+- [x] [#141](https://github.com/thanhndv212/long-tamp/issues/141) M9 exit test, object moved mid-mission in MuJoCo
 
 **Exit test:** with a simulated camera in MuJoCo, an object moved mid-mission triggers a replan; 10/10 seeds complete or escalate cleanly.
+
+**Passed 2026-12-27 (#141):** 10/10 seeds of the two-part screw assembly completed, each after one replan for a part pushed 29–54 mm; no false `world_drift` or `seen_away` in 120 steps. A push into the other part escalated with `penetrates(part2, part1)`. The camera was MuJoCo's poses plus noise (2 mm, 0.6° per axis, 5% misses), not rendered images, and grasps were welds. Results: `script/screw_assembly/results/2026-12-27-m9-exit-test.json`.
 
 ## M10 — Open VLM/VLA models in the loop (0.12.0)
 

@@ -227,6 +227,9 @@ new commands. Without the second, the step fails with reason `world_drift`.
 
 The screw assembly checks with `--backend mujoco`: `--max-object-drift M` (default 0.02), and
 `--inject-move "bootstrap: pick driver:part1:0,-0.03,0"` moves an object after a step's motion.
+`--pose-noise 2,0.6,0.05` watches the objects through a simulated camera: noise of 2 mm and
+0.6° per axis, and 5% of the objects missed. `perception_batch.py` runs all of this over many
+seeds (the M9 exit test).
 
 ### When observation and belief disagree
 
