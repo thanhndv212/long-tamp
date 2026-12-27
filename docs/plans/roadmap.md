@@ -326,6 +326,8 @@ Extended after the exit test, before the release:
 
 **On synthetic images (#265):** the same ten pushes, seen through markers in rendered frames: 10/10 completed, no false `world_drift` or `seen_away` in 120 steps. Grasps were welds. Results: `script/screw_assembly/results/2026-12-27-m9-camera-exit-test.json`; the camera's own error is in `2026-12-27-m9-camera-error.json`.
 
+**Release gates (2026-12-27, PyPI wheels on GitHub, 0.9.1 on the same machines):** V3 passed, 10/10 missions, 0/140 replanning blocks, 15/15 recoveries, median 527 s (0.9.1: 510 s); V4 passed, all scenarios and kill-and-resume runs. Results: `script/screw_assembly/results/2026-12-27-release-0.10.0-*.json` and `script/twin/results/2026-12-27-release-0.10.0-twin-scenarios.json`.
+
 ## M10 — Open VLM/VLA models in the loop (0.13.0)
 
 [Milestone 10](https://github.com/thanhndv212/long-tamp/milestone/10)
