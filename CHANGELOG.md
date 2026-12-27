@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- RoboCerebra results for all six conditions (#247, #162, #154): rows A and C on
+  Random_Disturbance, Observation_Mismatching and Mix, and row B (noisy poses, goals a model
+  writes from the step text) on all six with two models, 100 rollouts per condition, with an
+  assumptions table per row and the published numbers beside row C.
+- RoboCerebra rollouts on GitHub's arm64 runners: `.github/workflows/robocerebra.yml`, started
+  by pushing a `ci/robocerebra*` branch, and `script/robocerebra/ci_setup.sh`.
+  `evaluate.py --merge --compact` writes smaller results files.
+
 ## [0.10.0] - 2026-12-27
 
 Milestone M9: the world state comes from what a camera sees. A mission can start from
@@ -21,13 +31,6 @@ conditions and goal writers (part of M11, whose results come in 0.11.0).
 
 ### Added
 
-- RoboCerebra results for all six conditions (#247, #162, #154): rows A and C on
-  Random_Disturbance, Observation_Mismatching and Mix, and row B (noisy poses, goals a model
-  writes from the step text) on all six with two models, 100 rollouts per condition, with an
-  assumptions table per row and the published numbers beside row C.
-- RoboCerebra rollouts on GitHub's arm64 runners: `.github/workflows/robocerebra.yml`, started
-  by pushing a `ci/robocerebra*` branch, and `script/robocerebra/ci_setup.sh`.
-  `evaluate.py --merge --compact` writes smaller results files.
 - Observed object poses (#137, ADR-0014): the `ObjectPoseSource` protocol, and
   `GeometricState`, a world-state source that reads `at(o, spot)`, `on(a, b)` and `clear(o)`
   from it with tolerances per predicate.
