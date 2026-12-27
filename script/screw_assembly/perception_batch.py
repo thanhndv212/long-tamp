@@ -12,7 +12,7 @@ Each run is classified:
   was noticed (``world_drift``, or ``grasp_missed`` if the camera missed it);
 - **escalated**: it stopped with a named cause and ``escalation.md``;
 - **unclean**: anything else (a crash, a timeout, a stop without a cause, a
-  push nobody noticed).
+  push nobody noticed, a stop that has nothing to do with the push).
 
 With ``--miss`` the part is moved 10 cm just as its grasp starts instead, too
 late for the camera check: the hand closes on nothing, and the retry has to
@@ -181,7 +181,12 @@ def judge(
     elif not stopped or not (run_dir / "escalation.md").exists():
         why = "stopped without an escalation report"
     else:
-        outcome, why = "escalated", f"{failure.get('step')}: {', '.join(facts)}"
+        why = f"{failure.get('step')}: {', '.join(facts)}"
+        # A stop over something else, or before the push, tests nothing here.
+        if noticed or any(pushed in f for f in facts):
+            outcome = "escalated"
+        else:
+            why = f"stopped for another reason: {why}"
     return {
         "outcome": outcome,
         "why": why,

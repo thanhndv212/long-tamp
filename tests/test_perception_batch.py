@@ -69,6 +69,19 @@ def test_an_escalation_needs_a_cause_and_a_report(run_dir):
     assert B.judge(None, [], "part1", run_dir)["outcome"] == "unclean"
 
 
+def test_a_stop_that_has_nothing_to_do_with_the_push_is_unclean(run_dir):
+    (run_dir / "escalation.md").write_text("# Mission stopped")
+    facts = ["grasp_missed(ur10_right/gripper, driver)"]  # before the push
+    result = {
+        "success": False,
+        "failure": {"step": "ur10_right home (bootstrap)", "facts": facts},
+        "supervisor": {"stopped": "escalate: no model to decide"},
+    }
+    verdict = B.judge(result, [], "part1", run_dir)
+    assert verdict["outcome"] == "unclean"
+    assert "another reason" in verdict["why"]
+
+
 def test_false_alarms_are_counted(run_dir):
     away = {"step": "s", "facts": ["seen_away(part2, ur10_left/gripper)"]}
     result = {"success": True, "disagreements": [away]}

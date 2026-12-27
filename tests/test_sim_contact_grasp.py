@@ -202,6 +202,20 @@ def test_a_released_part_stays_where_it_was_let_go(scene):
     assert backend.data.qpos[scene.joint(FINGER)] < 0.05
 
 
+def test_each_body_collides_as_its_geoms_do(scene):
+    """MuJoCo 4.1+ skips body pairs by these bits, which the compiler sets
+    before the backend changes the geoms': stale, the fingers met nothing."""
+    model = make_backend(scene).model
+    for body in range(model.nbody):
+        geoms = model.geom_bodyid == body
+        assert model.body_contype[body] == np.bitwise_or.reduce(
+            model.geom_contype[geoms], initial=0
+        ), model.body(body).name
+        assert model.body_conaffinity[body] == np.bitwise_or.reduce(
+            model.geom_conaffinity[geoms], initial=0
+        ), model.body(body).name
+
+
 def test_welds_remain_the_default(scene):
     backend = make_backend(scene, grasp="weld")
     start = scene.start()
