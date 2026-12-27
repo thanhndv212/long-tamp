@@ -118,3 +118,20 @@ def test_a_miss_goes_away_from_the_other_part_and_needs_a_hand(monkeypatch):
     monkeypatch.setattr(sys, "argv", ["perception_batch.py", "--miss"])
     with pytest.raises(SystemExit):
         B.main()
+
+
+@pytest.mark.parametrize("camera", (False, True))
+def test_a_run_watches_noisy_poses_or_images_not_both(monkeypatch, tmp_path, camera):
+    ran = []
+    monkeypatch.setattr(
+        B.subprocess,
+        "run",
+        lambda cmd, **_: ran.append(cmd) or type("R", (), {"returncode": 1}),
+    )
+    argv = ["perception_batch.py", "--seeds", "1", "--out", str(tmp_path)]
+    monkeypatch.setattr(sys, "argv", argv + ["--camera"] * camera)
+    assert B.main() == 1  # no summary: unclean
+    assert ("--camera" in ran[0], "--pose-noise" in ran[0]) == (camera, not camera)
+    record = json.loads((tmp_path / "seed_001.json").read_text())
+    assert record["source"] == ("camera" if camera else "noise")
+    assert (record["noise"] is None) == camera

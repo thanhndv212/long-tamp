@@ -112,6 +112,8 @@ python3 task_screw_assembly.py --seed 1 --planner up --replan 3 \
 python3 build_scene.py --parts 2
 python3 perception_batch.py --seeds 10 --par 2
 python3 perception_batch.py --seeds 10 --par 2 --grasp contact --noise 2,0.6,0.2  # fingers, 20% misses
+python3 perception_batch.py --seeds 10 --par 2 --camera  # seen in rendered images (vision extra)
+python3 measure_camera.py perception                     # that camera's error on the recorded runs
 python3 task_screw_assembly.py --seed 1 --run-dir runs/<folder> --resume   # continue it
 python3 replay.py runs/<folder>/trajectory.json --loop   # watch it (viser, port 8081)
 ```

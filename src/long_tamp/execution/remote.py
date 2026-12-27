@@ -6,8 +6,8 @@ robot has its own controller PC. ``serve_backend(backend, port=...)`` serves a
 backend on the robot's side; ``RemoteBackend(host, port)`` is the planner's
 side, an :class:`ExecutionBackend` that forwards ``start``, ``poll``,
 ``cancel`` and the optional methods the served backend has (``start_error``,
-``observed_config``, ``object_poses``, ``disturb``, and a hand's ``open_gripper``,
-``close_gripper`` and ``gripper_state``).
+``observed_config``, ``object_poses``, ``seen_poses``, ``disturb``, and a hand's
+``open_gripper``, ``close_gripper`` and ``gripper_state``).
 
 The wire is length-prefixed JSON frames, **never pickle**: a socket is not a
 trust boundary pickle can cross. Commands carry their paths as sampled arrays

@@ -136,13 +136,16 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - run: python -m pip install -e ".[hpp,sim,planning]"
+      - run: python -m pip install -e ".[hpp,sim,planning,vision]"
       - run: python -m pip freeze | tee wheel-versions.txt
+      # Software rendering, for --camera.
+      - run: sudo apt-get update -q && sudo apt-get install -yq libosmesa6
       - name: Run the seed
         working-directory: script/screw_assembly
         env:
           SEED: ${{ matrix.seed }}
           ARGS: ${{ inputs.m9_args }}
+          MUJOCO_GL: osmesa
         run: |
           python build_scene.py --parts 2
           python perception_batch.py --first "$SEED" --seeds 1 $ARGS --out perception

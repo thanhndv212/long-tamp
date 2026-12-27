@@ -18,6 +18,9 @@ With ``--miss`` the part is moved 10 cm just as its grasp starts instead, too
 late for the camera check: the hand closes on nothing, and the retry has to
 find the part through the camera (#263). It needs ``--grasp contact``.
 
+With ``--camera`` the poses come from ArUco markers in rendered images instead
+(``screw_camera.py``, #265): real occlusion and real detection errors.
+
 The gate passes when no run is unclean. The runs also measure false alarms:
 ``world_drift`` for an object nobody pushed, and ``seen_away`` for an object
 that is in its gripper (true only for the pushed part, when its grasp missed).
@@ -82,7 +85,8 @@ def run_seed(seed: int, args: argparse.Namespace) -> dict[str, Any]:
         *(sys.executable, "-u", str(HERE / "task_screw_assembly.py")),
         *("--seed", str(seed), "--no-viewer", "--backend", "mujoco"),
         *("--planner", "up", "--replan", "3", "--supervise"),
-        *("--pose-noise", args.noise, option, move, "--grasp", args.grasp),
+        *(("--camera",) if args.camera else ("--pose-noise", args.noise)),
+        *(option, move, "--grasp", args.grasp),
         *("--run-dir", str(run_dir), "--summary", str(summary)),
     ]
     summary.unlink(missing_ok=True)
@@ -108,7 +112,8 @@ def run_seed(seed: int, args: argparse.Namespace) -> dict[str, Any]:
         "pushed": part,
         "push_mm": [round(1000 * v, 1) for v in delta],
         "injected": "miss" if args.miss else "move",
-        "noise": args.noise,
+        "source": "camera" if args.camera else "noise",
+        "noise": None if args.camera else args.noise,
         "grasp": args.grasp,
         "exit": code,
         "wall_s": round(time.monotonic() - t0, 1),
@@ -225,6 +230,11 @@ def main() -> int:
     ap.add_argument("--first", type=int, default=1)
     ap.add_argument("--par", type=int, default=1)
     ap.add_argument("--noise", default=NOISE, help="--pose-noise of every run")
+    ap.add_argument(
+        "--camera",
+        action="store_true",
+        help="watch the parts in rendered images instead of noisy poses",
+    )
     ap.add_argument("--push", metavar="DX,DY,DZ", help="this push [m] on every seed")
     ap.add_argument("--grasp", choices=("weld", "contact"), default="weld")
     ap.add_argument(
