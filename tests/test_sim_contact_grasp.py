@@ -185,6 +185,24 @@ def test_a_contact_grasp_holds_a_part_through_a_carry_move(scene):
     assert finger == pytest.approx(scene.closure[FINGER], abs=0.02)
 
 
+def test_a_held_part_does_not_creep_as_the_arm_keeps_moving(scene):
+    """Friction doesn't pull an object back, so a small error in every step
+    adds up over a mission: a tool held through one ended 6 mm off."""
+    backend = make_backend(scene)
+    start = scene.start()
+    end = scene.carried(start)
+    backend.reset(start)
+    hand = backend.model.body("ur10_left/gripper_tcp").id
+    part = backend.model.body(PART).id
+    held = []
+    for a, b in [(start, end), (end, start)] * 3:
+        result = run(backend, Carry(scene, a, b, 1.0))
+        assert result.status is ExecutionStatus.SUCCESS, result.message
+        held.append(backend._relative(backend.data, hand, part)[0])
+    crept = [float(np.linalg.norm(h - held[0])) for h in held]
+    assert max(crept) < 0.0005, crept
+
+
 def test_a_released_part_stays_where_it_was_let_go(scene):
     backend = make_backend(scene)
     start = scene.start()
