@@ -84,8 +84,9 @@ from long_tamp.grasping.objects import GripperBinding
 from long_tamp.tasks.task_planning.object_poses import ObservedPose
 from long_tamp.tasks.task_planning.skills import SkillCommand
 
+from .camera import Camera, CameraView
 from .mjcf import MjcfExport
-from .pose_sources import BodyPoses, Marker, add_markers
+from .pose_sources import BodyPoses, Marker, MarkerPoses, add_markers
 
 #: Samples along a path used to decide what carries each object.
 CARRIER_SAMPLES = 7
@@ -165,6 +166,7 @@ class MuJoCoBackend:
         display: Any = None,
         display_fps: float = 30.0,
         markers: Sequence[Marker] = (),
+        camera: Camera | None = None,
     ) -> None:
         import mujoco
 
@@ -221,6 +223,15 @@ class MuJoCoBackend:
         self.model, self._objects, self._actuated = self._build(
             path, timestep, contacts, fingers if grasp == "contact" else (), markers
         )
+        if camera is not None:
+            if not markers:
+                raise ValueError("a camera needs markers to find the objects by")
+            #: The objects' poses as ``camera`` sees their ``markers``. Only
+            #: there with a camera, so that ``ProcessBackend`` and
+            #: ``RemoteBackend`` offer it exactly when it works.
+            self.seen_poses = self._seen_poses
+        self._camera, self._markers = camera, tuple(markers)
+        self._eye: MarkerPoses | None = None  # made on the first look
         self._omega = 2.0 * math.pi * bandwidth
         self._qadr = self.model.jnt_qposadr[self._actuated]
         self._vadr = self.model.jnt_dofadr[self._actuated]
@@ -1256,6 +1267,16 @@ class MuJoCoBackend:
             return {}
         objects = {name.split("/")[0]: name for name in self._objects}
         return BodyPoses(self.model, self.data, objects).object_poses()
+
+    def _seen_poses(self) -> dict[str, ObservedPose]:
+        """The poses of the marked objects ``camera`` sees now, from a rendered
+        image; a hidden object is absent. ``object_poses`` stays exact."""
+        if not self.data.xquat[0].any():  # as in object_poses
+            return {}
+        if self._eye is None:
+            view = CameraView(self.model, self.data, self._camera)
+            self._eye = MarkerPoses(view.capture, self._markers)
+        return self._eye.object_poses()
 
     def displace(self, obj: str, delta) -> None:
         """Move object ``obj`` (its root body, or the object it names) by

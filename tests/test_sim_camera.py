@@ -8,6 +8,7 @@ import pytest
 
 mujoco = pytest.importorskip("mujoco")
 
+from long_tamp.execution import ProcessBackend, RemoteBackend
 from long_tamp.sim import (
     BodyPoses,
     Camera,
@@ -245,6 +246,31 @@ def test_a_single_marker_says_how_sure_it_is(gl):
     assert 0.0 <= far.confidence < 0.5  # GeometricState leaves it out
 
 
+@pytest.mark.parametrize("position", [(0.0, 0.0, 0.0), (0.10, 0.0, 0.01)])
+def test_a_single_marker_away_from_the_origin(gl, position):
+    """OpenCV's solver for one square went metres wrong, with a high
+    confidence, when the object's origin was not at the marker's centre."""
+    pytest.importorskip("cv2")
+    spec = mujoco.MjSpec()
+    spec.worldbody.add_light(pos=[0, 0, 2], dir=[0, 0, -1])
+    body = spec.worldbody.add_body(name="plate", pos=[-0.21, -0.05, 0.41])
+    geom = body.add_geom()
+    geom.type, geom.size = mujoco.mjtGeom.mjGEOM_BOX, [0.18, 0.03, 0.01]
+    geom.pos = [0, 0, position[2] - 0.01]
+    marker = Marker(0, "plate", 0.045, position)
+    add_markers(spec, [marker])
+    model = spec.compile()
+    data = mujoco.MjData(model)
+    mujoco.mj_forward(model, data)
+    truth = BodyPoses(model, data, {"plate": "plate"}).object_poses()["plate"]
+    for eye in ((0, 0, 1.55), (0, -0.85, 1.25), (0.3, 0.2, 1.2)):
+        camera = Camera.look_at(eye, (0, 0, 0.41), (0, 1, 0), width=1280, height=960)
+        with CameraView(model, data, camera) as view:
+            seen = MarkerPoses(view.capture, [marker]).object_poses()["plate"]
+        # The tilt can be the mirrored one (the confidence says so).
+        assert errors(seen, truth)[0] < 0.03, eye
+
+
 def test_markers_leave_the_physics_alone():
     pytest.importorskip("cv2")
     plain, dressed = table()[0], table(MARKERS)[0]
@@ -284,3 +310,49 @@ def test_the_backend_reports_poses_and_wears_markers(tmp_path, gl):
     with CameraView(backend.model, backend.data, CAMERA) as view:
         seen = MarkerPoses(view.capture, markers).object_poses()["box"]
     assert errors(seen, exact)[0] < 0.003
+
+
+BOX_SCENE = """<mujoco><worldbody><light pos="0 0 2" dir="0 0 -1"/>
+    <body name="box/base_link" pos="0 0 0.015"><freejoint/>
+      <geom type="box" size="0.015 0.015 0.015" mass="0.1"/></body>
+    </worldbody></mujoco>"""
+
+
+def as_floats(q):
+    return np.asarray(q, float)
+
+
+def test_a_backend_with_a_camera_reports_what_it_sees(tmp_path, gl):
+    pytest.importorskip("cv2")
+    path = tmp_path / "scene.xml"
+    path.write_text(BOX_SCENE)
+    markers = box_markers("box", CUBE, 0.022, 0)
+    plain = MuJoCoBackend(path, as_floats, markers=markers)
+    assert not hasattr(plain, "seen_poses")
+    with pytest.raises(ValueError, match="needs markers"):
+        MuJoCoBackend(path, as_floats, camera=CAMERA)
+    backend = MuJoCoBackend(path, as_floats, markers=markers, camera=CAMERA)
+    assert backend.seen_poses() == {}  # nothing is anywhere yet
+    backend.reset([0, 0, 0.015, 1, 0, 0, 0])
+    for delta in ((0, 0, 0), (0.04, 0.02, 0)):
+        backend.displace("box", delta)
+        seen, exact = backend.seen_poses()["box"], backend.object_poses()["box"]
+        assert 0 < errors(seen, exact)[0] < 0.003  # an image, not the truth
+    backend.displace("box", (3, 0, 0))
+    assert backend.seen_poses() == {} and set(backend.object_poses()) == {"box"}
+
+
+@pytest.mark.parametrize("serve", [ProcessBackend, RemoteBackend.spawn])
+def test_the_camera_works_from_another_process(tmp_path, gl, serve):
+    pytest.importorskip("cv2")
+    path = tmp_path / "scene.xml"
+    path.write_text(BOX_SCENE)
+    options = {"markers": box_markers("box", CUBE, 0.022, 0), "camera": CAMERA}
+    backend = serve(MuJoCoBackend, path, as_floats, **options)
+    try:
+        assert backend.seen_poses() == {}
+        backend.displace("box", (0.04, 0.02, 0))  # computes the kinematics
+        seen, exact = backend.seen_poses()["box"], backend.object_poses()["box"]
+        assert 0 < errors(seen, exact)[0] < 0.003
+    finally:
+        backend.close()
