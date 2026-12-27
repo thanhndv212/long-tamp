@@ -1,0 +1,75 @@
+name: RoboCerebra rollouts
+
+# RoboCerebra row B (#162) on GitHub's runners. Each job runs one condition's rollouts, one
+# process per (case, seed), and uploads one JSON a rollout. Not part of a PR's checks: it runs
+# only when `ci/robocerebra*` is pushed.
+on:
+  push:
+    branches: ["ci/robocerebra*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+env:
+  # The code the rollouts run: the commit the local row B runs are frozen at.
+  CODE_REF: ebd734c
+  GOALS: script/robocerebra/results/2026-12-26-goals-qwen3-vl-8b-instruct.json
+  CASES: "1 7"
+  SEEDS: "0 1"
+  JOBS: "3"
+
+jobs:
+  rollouts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+        condition: [Ideal, Random_Disturbance, Observation_Mismatching, Mix, Memory_Exploration, Memory_Execution]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check out the rollouts' code
+        run: git worktree add --detach "$RUNNER_TEMP/code" "$CODE_REF"
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/cache@v5
+        with:
+          path: rc/RoboCerebra_Bench
+          key: robocerebra-bench-4e386b9
+          enableCrossOsArchive: true
+      - name: Install HPP and the simulator
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libegl1 libgl1 libgles2 libglib2.0-0t64
+          script/robocerebra/ci_setup.sh "$RUNNER_TEMP/code" rc
+      - name: Roll out
+        env:
+          CONDITION: ${{ matrix.condition }}
+        run: |
+          export RC=$PWD/rc OUT=$PWD/out/$CONDITION-B; mkdir -p "$OUT"
+          export RC_BENCH=$RC/RoboCerebra_Bench
+          source rc/hpp/bin/activate
+          cd "$RUNNER_TEMP/code"; nproc; free -m
+          for c in $CASES; do for s in $SEEDS; do echo "$c $s"; done; done |
+          xargs -P "$JOBS" -L 1 bash -c '
+            out=$OUT/case$0-s$1; t0=$SECONDS
+            timeout 90m python script/robocerebra/evaluate.py $CONDITION/case$0 --rollouts 1 --seed $1 \
+              --pose-noise 5 --angle-noise 1 --goals "$GOALS" --env-sh "$RC/env.sh" \
+              --policy long_tamp.eval.robocerebra_policy:hpp_policy_continuous --out $out.json > $out.log 2>&1
+            code=$?; echo "$(date +%T) $CONDITION case$0 s$1 exit $code after $((SECONDS - t0)) s"
+            [ $code = 0 ] || tail -25 $out.log'
+          # A rollout that wrote no result, or whose planner was killed for memory, is not a result.
+          want=$(( $(echo $CASES | wc -w) * $(echo $SEEDS | wc -w) ))
+          have=$(find "$OUT" -name "*.json" -size +0 | wc -l); echo "$have/$want results"
+          if grep -l "exit code -9" "$OUT"/*.log; then exit 1; fi
+          [ "$have" = "$want" ]
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: ${{ matrix.condition }}-${{ matrix.os }}
+          path: out/
