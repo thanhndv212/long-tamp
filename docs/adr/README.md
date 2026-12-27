@@ -53,3 +53,4 @@ What becomes easier, harder, or required. What we give up.
 | [0016](0016-observed-planning-scene.md) | The planning scene from observed poses | Accepted |
 | [0017](0017-object-drift.md) | Objects that move mid-mission | Accepted |
 | [0018](0018-observation-and-belief.md) | When observation and belief disagree | Accepted |
+| [0019](0019-checking-released-objects.md) | Checking what a step released | Accepted |
