@@ -147,6 +147,10 @@ class PlanExecutor:
       Objects may move while it replans, so they are checked again after it:
       it raises to give up. Without it, the step fails with reason
       ``world_drift``.
+    - ``before_commit(nodes)``: once the motion of ``nodes`` has run, before
+      their effects are recorded: why they failed after all (an object they
+      put down is seen elsewhere), or None. With ``plan_ahead`` it runs at the
+      handoff, when the next step may already be planned.
     - ``plan_ahead``: plan step k+1 while step k's motion executes in a worker
       thread. At the handoff the executor waits for step k's motion, commits
       its recorded effects, checks drift, and only then starts step k+1's
@@ -186,10 +190,12 @@ class PlanExecutor:
         validate_config: Callable[[Any], bool] | None = None,
         before_motion: Callable[[list[dict[str, Any]]], None] | None = None,
         after_motion: Callable[[list[dict[str, Any]]], str | None] | None = None,
+        before_commit: Callable[[list[dict[str, Any]]], str | None] | None = None,
     ) -> None:
         if plan_ahead and (before_motion is not None or after_motion is not None):
             raise ValueError("plan_ahead can't check a step after its motion")
         self.before_motion, self.after_motion = before_motion, after_motion
+        self.before_commit = before_commit
         self.session = session
         self.backend = backend
         self.policy = policy or ExecutionPolicy()
@@ -213,6 +219,8 @@ class PlanExecutor:
         #: go to, its error once done).
         self._in_flight: tuple[list[dict[str, Any]], dict[str, Any], str | None] | None
         self._in_flight = None
+        #: Whether the steps in flight have any motion.
+        self._moves = False
         #: The parallel group being planned: its node, each step's lane, and
         #: the planned steps' commands.
         self._group: dict[str, Any] | None = None
@@ -307,7 +315,7 @@ class PlanExecutor:
         if error:
             return error
         if self.plan_ahead:
-            self._in_flight = (nodes, node, None)
+            self._in_flight, self._moves = (nodes, node, None), bool(commands)
             self._worker = threading.Thread(
                 target=self._execute_async, args=(nodes, node, commands), daemon=True
             )
@@ -318,8 +326,17 @@ class PlanExecutor:
         error = self._execute(node, commands)
         if not error and commands and self.after_motion is not None:
             error = self.after_motion(nodes) or ""
-        if error:
-            return error
+        return error or self._finish(nodes, bool(commands))
+
+    def _finish(self, nodes: list[dict[str, Any]], moved: bool) -> str | None:
+        """Commit ``nodes``, whose motion ran, or return why they failed."""
+        if moved and self.before_commit is not None:
+            try:
+                error = self.before_commit(nodes)
+            except Exception as raised:  # noqa: BLE001 - perception boundary
+                error = f"execution failed (world_drift): can't check: {raised}"
+            if error:
+                return error
         for done in nodes:
             self._commit(done)
             self.control.checkpoint(done["id"], "after")
@@ -544,12 +561,8 @@ class PlanExecutor:
         self._worker = None
         nodes, node, error = self._in_flight
         self._in_flight = None
-        if error:
-            return node["id"], error
-        for done in nodes:
-            self._commit(done)
-            self.control.checkpoint(done["id"], "after")
-        return None
+        error = error or self._finish(nodes, self._moves)
+        return (node["id"], error) if error else None
 
     def _commit(self, node: dict[str, Any]) -> None:
         if getattr(self.session, "defer_recording", False):
