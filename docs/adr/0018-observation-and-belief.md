@@ -38,8 +38,8 @@ Without rules, every reader of the poses decides for itself.
 ## Consequences
 
 - An object dropped in transit is not recovered at once. The mission goes on to "place" it; then
-  it is free, seen away from where it should be, and the next step's check reports `world_drift`.
-  After the last step nothing checks.
+  it is free and seen away from where it should be, so that step fails with `world_drift`
+  before its effects are recorded (ADR-0019).
 - `seen_away` is only looked for when `max_object_drift` is given.
 - `FreshPoses` without a `clock` can't tell when the whole source stopped.
 - An expired pose and an object never seen look the same to the reader.

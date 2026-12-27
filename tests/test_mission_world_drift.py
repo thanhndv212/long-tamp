@@ -225,13 +225,131 @@ def test_an_expired_pose_is_neither_a_move_nor_a_disagreement():
         assert bool(result["disagreements"]) is moved
 
 
-def test_a_dropped_object_is_found_once_the_hand_lets_go():
+FALLEN = {"a": at(0.0, 0.3)}
+
+
+@pytest.mark.parametrize("plan_ahead", [False, True])
+def test_a_dropped_object_fails_the_step_that_let_go_of_it(plan_ahead):
     # a falls while it is carried, and stays there.
-    fallen = {"a": at(0.0, 0.3)}
-    runner, world = mission({"pick a": fallen, "place a": fallen})
-    result, events = run(runner, world)
+    runner, world = mission({"pick a": FALLEN, "place a": FALLEN})
+    result, events = run(runner, world, plan_ahead=plan_ahead)
+    failure = failed(result, "not where it was released: a by")
     assert [d["step"] for d in result["disagreements"]] == ["place a"]
-    assert len(events) == 1 and "a by" in events[0]["message"]
+    assert failure["step"] == "place a" and failure["capability"] == "place"
+    assert failure["parameters"]["object"] == "a"
+    assert failure["facts"] == ["world_drift(a)"] and events == []
+    assert runner.domain.retry(failure)
+    assert world.started == ["pick a", "place a"]
+    # The hand is empty, a is where it was seen, and it isn't on the tray:
+    # not even if "pick b" was planned meanwhile.
+    assert runner.planner.grasp_tracker.current_grasps == {GRIPPER: None}
+    for q in (result["final_config"], runner.scene.q_init):
+        assert xyz(q, "a")[:2] == pytest.approx([0.0, 0.3])
+        assert xyz(q, "b")[2] == pytest.approx(xyz(runner.scene.q_init, "b")[2])
+    assert "placed_at(a, tray)" not in runner.world_atoms()
+
+
+@pytest.mark.parametrize("plan_ahead", [False, True])
+def test_an_object_dropped_in_the_last_step_is_no_success(plan_ahead):
+    runner, world = mission({"place b": {"b": at(0.0, 0.3)}})
+    result, _ = run(runner, world, plan_ahead=plan_ahead)
+    failure = failed(result, "not where it was released: b by")
+    assert failure["step"] == "place b"
+    assert "placed_at(a, tray)" in runner.world_atoms()
+    assert "placed_at(b, tray)" not in runner.world_atoms()
+
+
+def test_a_dropped_object_is_picked_up_from_where_it_is_seen():
+    runner, world = mission({"place b": {"b": at(0.0, 0.3)}})
+    documents = []
+
+    def plan(state=None, *args, **kwargs):
+        if not documents:
+            documents.append(tray_plan(runner))
+        else:  # what a source of region facts would say: it is on the table
+            runner.recorded.apply([Literal.parse("placed_at(b, table)")])
+            cube = {"gripper": GRIPPER, "object": "b"}
+            steps = [
+                ("pick", {**cube, "region": "table"}),
+                ("place", {**cube, "region": "tray"}),
+            ]
+            documents.append(
+                runner.domain.planned_document(steps, runner.world_atoms())
+            )
+        return documents[-1]
+
+    runner.plan_from_goal = plan
+    options = {"backend": world, "max_object_drift": 0.02}
+    result = runner.run_with_repair(None, 3, options)
+    assert result["success"], result
+    assert result["retries"] == 1 and len(documents) == 2
+    q = [q for label, q in runner.refiner.refined if label == "pick b"][-1]
+    assert xyz(q, "b")[:2] == pytest.approx([0.0, 0.3])
+    assert "placed_at(b, tray)" in runner.world_atoms()
+
+
+def test_an_object_dropped_into_another_is_refused_with_its_cause():
+    runner, world = mission({"place b": {"b": at(0.39)}})
+    before = list(runner.scene.q_init)
+    result, _ = run(runner, world)
+    failure = failed(result, "not where it was released")
+    assert failure["facts"][0] == "world_drift(b)"
+    assert any(f.startswith("penetrates(") for f in failure["facts"])
+    assert runner.scene.q_init == before
+
+
+@pytest.mark.parametrize("hidden", [None, at(0.0, 0.3, confidence=0.1)])
+def test_a_released_object_nobody_sees_is_believed_placed(hidden):
+    runner, world = mission()
+
+    def hide(w):
+        if w.started == LABELS:
+            w.poses.pop("b", None)
+            if hidden is not None:
+                w.poses["b"] = hidden
+
+    world.on_check = hide
+    result, _ = run(runner, world)
+    assert result["success"] and result["disagreements"] == []
+
+
+@pytest.mark.parametrize("plan_ahead", [False, True])
+def test_an_object_moved_during_the_last_step_is_reported(plan_ahead):
+    runner, world = mission({"place b": {"a": at(0.0, 0.3)}})
+    result, events = run(runner, world, plan_ahead=plan_ahead)
+    assert result["success"] and events == []
+    (seen,) = result["disagreements"]
+    assert seen["step"] == "place b" and seen["facts"] == ["world_drift(a)"]
+    assert "from where the mission left it" in seen["message"]
+
+
+def test_a_source_that_breaks_after_the_last_step_is_reported():
+    runner, world = mission()
+    reads = []
+
+    def unplug(w):
+        reads.append(1)
+        if len(reads) == 7:  # four steps, two releases, then the end
+            raise RuntimeError("camera unplugged")
+
+    world.on_check = unplug
+    result, _ = run(runner, world)
+    assert result["success"]
+    (seen,) = result["disagreements"]
+    assert seen["facts"] == [] and "camera unplugged" in seen["message"]
+
+
+def test_a_source_that_breaks_at_a_release_fails_the_step():
+    runner, world = mission()
+
+    def unplug(w):
+        if w.started == LABELS:
+            raise RuntimeError("camera unplugged")
+
+    world.on_check = unplug
+    result, _ = run(runner, world)
+    assert not result["success"]
+    assert "placed_at(b, tray)" not in runner.world_atoms()
 
 
 def test_the_supervisor_sees_the_disagreement(tmp_path):
@@ -266,7 +384,12 @@ def test_settling_an_object_is_not_a_move():
     runner, world = mission()
     low = Poses(b=at(0.2, z=HALF - 0.008))
     runner.observe_start(low)
-    world.on_check = lambda w: w.poses.update(b=low.poses["b"])
+
+    def settle(w):  # until it is picked
+        if "pick b" not in w.started:
+            w.poses["b"] = low.poses["b"]
+
+    world.on_check = settle
     result, events = run(runner, world, max_object_drift=0.005)
     assert result["success"] and events == []
 
@@ -312,7 +435,7 @@ def test_a_step_that_no_longer_applies_is_not_replanned():
     runner, world = mission({"place a": {"b": at(0.7)}})
 
     def taken(w):  # perception also says b left the table
-        if w.started == ["pick a", "place a"]:
+        if refined(runner)[-1] == "pick b":  # planned, not started
             runner.recorded.apply([Literal.parse("not placed_at(b, table)")])
 
     world.on_check = taken

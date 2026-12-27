@@ -75,6 +75,10 @@ def test_false_alarms_are_counted(run_dir):
     verdict = B.judge(result, [drift("part1"), drift("part2")], "part1", run_dir)
     assert verdict["false_world_drift"] == 1
     assert verdict["false_seen_away"] == away["facts"]
+    late = {"step": "s", "facts": ["world_drift(part2)"]}  # after the last step
+    result = {"success": True, "disagreements": [late]}
+    verdict = B.judge(result, [drift("part1")], "part1", run_dir)
+    assert verdict["false_world_drift"] == 1 and verdict["false_seen_away"] == []
 
 
 def test_the_gate_wants_every_run_and_none_unclean():

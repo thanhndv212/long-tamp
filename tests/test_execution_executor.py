@@ -3,6 +3,8 @@ on a backend under the execution contract, with step-boundary control."""
 
 import threading
 
+import pytest
+
 from long_tamp.execution import (
     ExecutionCommand,
     ExecutionControl,
@@ -506,5 +508,33 @@ def test_a_failing_check_or_replan_fails_the_step():
 
     executor, _ = _executor(set(), backend=MockBackend(rtf=1000.0))
     executor.moved_objects = broken
+    run = executor.run()
+    assert not run.success and "can't check: camera unplugged" in run.message
+
+
+@pytest.mark.parametrize("plan_ahead", [False, True])
+def test_a_check_before_commit_can_still_fail_the_step(plan_ahead):
+    executor, _ = _executor(set(), backend=MockBackend(rtf=1000.0))
+    executor.plan_ahead = plan_ahead
+    checked = []
+
+    def check(nodes):
+        checked.extend(n["id"] for n in nodes)
+        return "ball fell" if checked[-1] == "release-1" else None
+
+    executor.before_commit = check
+    run = executor.run()
+    assert not run.success and "ball fell" in run.message
+    assert run.failed_step == "release-1"
+    assert checked == ["grasp-1", "release-1"]
+    assert len(run.executions) == 2  # its motion did run
+
+
+def test_a_broken_check_before_commit_fails_the_step():
+    def broken(nodes):
+        raise RuntimeError("camera unplugged")
+
+    executor, _ = _executor(set(), backend=MockBackend(rtf=1000.0))
+    executor.before_commit = broken
     run = executor.run()
     assert not run.success and "can't check: camera unplugged" in run.message

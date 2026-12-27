@@ -134,7 +134,10 @@ def judge(
     failures = result.get("failures") or []
     facts = [f for x in [*failures, failure] for f in x.get("facts", [])]
     drifts = [e["message"] for e in events if e["role"] == "world_drift"]
-    held = [f for d in result.get("disagreements", []) for f in d["facts"]]
+    seen = [f for d in result.get("disagreements", []) for f in d["facts"]]
+    held = [f for f in seen if f.startswith("seen_away(")]
+    # Moved once the last step had run: nothing is replanned, so no event.
+    late = [f for f in seen if f.startswith("world_drift(")]
     noticed = None
     if any(pushed in m for m in drifts):
         noticed = "world_drift"
@@ -163,7 +166,7 @@ def judge(
         "why": why,
         "noticed": noticed,
         "world_drift_events": drifts,
-        "false_world_drift": sum(pushed not in m for m in drifts),
+        "false_world_drift": sum(pushed not in m for m in [*drifts, *late]),
         "false_seen_away": held,
         "screws_driven": screws,
         "screws_expected": 2 * parts,
