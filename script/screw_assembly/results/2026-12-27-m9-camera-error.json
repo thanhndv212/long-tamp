@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-27",
+  "validation": "#265 camera of the screw cell: measure_camera.py, marker poses from rendered frames against MuJoCo's own",
+  "environment": "macOS, MuJoCo 3.9.0, on the trajectories of https://github.com/thanhndv212/long-tamp/actions/runs/52038462303",
+  "runs": 10,
+  "after_a_motion": {
+    "states": 210,
+    "looks": 420,
+    "seen": 420,
+    "seen_unsurely": 0,
+    "position_mm": {
+      "median": 0.34,
+      "p95": 0.78,
+      "max": 3.74
+    },
+    "angle_deg": {
+      "median": 0.27,
+      "p95": 0.42,
+      "max": 0.45
+    }
+  },
+  "during_motions": {
+    "states": 1500,
+    "looks": 3000,
+    "seen": 2896,
+    "seen_unsurely": 7,
+    "position_mm": {
+      "median": 0.25,
+      "p95": 0.82,
+      "max": 17.59
+    },
+    "angle_deg": {
+      "median": 0.29,
+      "p95": 0.42,
+      "max": 2.4
+    }
+  },
+  "pushed": {
+    "states": 100,
+    "looks": 200,
+    "seen": 200,
+    "seen_unsurely": 0,
+    "position_mm": {
+      "median": 0.28,
+      "p95": 0.78,
+      "max": 0.94
+    },
+    "angle_deg": {
+      "median": 0.37,
+      "p95": 0.6,
+      "max": 0.78
+    }
+  }
+}

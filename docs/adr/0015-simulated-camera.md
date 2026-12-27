@@ -37,5 +37,8 @@ Forces:
   to follow: not done.
 - `NoisyPoses` has independent errors at each instant. Real trackers also have slow bias,
   which it doesn't model.
+- A mission often runs the simulator in another process, where it can't hand out frames
+  cheaply. `MuJoCoBackend(camera=)` (#265) renders and detects there and offers the result as
+  `seen_poses()`; `object_poses()` stays exact, so a test can compare the two.
 - CI renders in software (OSMesa), so the tests need `libosmesa6` on Linux and skip without an
   OpenGL context.

@@ -43,6 +43,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (10/10 completed); the `m9_seeds` input of `pypi.yml` runs it on GitHub, one machine per
   seed. The screw assembly takes `--pose-noise MM,DEG[,DROPOUT]`, and `--supervise` works
   without `--instruction`: with no model it escalates as soon as repair gives up.
+- The M9 exit test on synthetic images (#265): `MuJoCoBackend(camera=)` renders the scene in the
+  simulator's own process and offers the markers it finds as `seen_poses()`, also through
+  `ProcessBackend` and `RemoteBackend`. The screw assembly and `perception_batch.py` take
+  `--camera`, and `measure_camera.py` measures its error.
 - RoboCerebra's `Random_Disturbance`, `Observation_Mismatching` and `Mix` conditions (#247)
   in `evaluate_case` and `evaluate.py`: objects are shifted and the instruction lags as in
   the benchmark, seeded. An object seen to jump makes the policy plan again
@@ -73,6 +77,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A model client drops the JSON schema for later calls only when asking without it worked,
   not after any rejected request (#143).
+- `MarkerPoses` finds an object by a single marker far from the object's origin (#265). The
+  solver started tens of pixels off and could end centimetres to metres away, with a
+  confidence high enough to be used.
 - Contact grasps hold again with MuJoCo 4.1 and later (#264): the fingers closed through the
   object, because the backend changed the geoms' collision bits but not the per-body ones
   that MuJoCo now skips pairs by.
